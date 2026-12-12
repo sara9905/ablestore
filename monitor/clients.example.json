@@ -1,0 +1,4 @@
+[
+  { "id": "example-store", "email": "owner@example.com",
+    "pages": ["https://example-store.myshopify.com/", "https://example-store.myshopify.com/products/example", "https://example-store.myshopify.com/cart"] }
+]

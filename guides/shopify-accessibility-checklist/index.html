@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify accessibility checklist (WCAG 2.2 AA): 20 checks you can do today | Ablestore</title>
+<meta name="description" content="A practical WCAG 2.2 AA accessibility checklist for Shopify stores: what to check on product pages, cart drawers, menus and forms, how to test it in minutes, and where in your theme to fix it.">
+
+<link rel="canonical" href="https://getablestore.com/guides/shopify-accessibility-checklist/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ablestore">
+<meta property="og:title" content="Shopify accessibility checklist (WCAG 2.2 AA): 20 checks you can do today | Ablestore">
+<meta property="og:description" content="A practical WCAG 2.2 AA accessibility checklist for Shopify stores: what to check on product pages, cart drawers, menus and forms, how to test it in minutes, and where in your theme to fix it.">
+<meta property="og:url" content="https://getablestore.com/guides/shopify-accessibility-checklist/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Check a Shopify store for WCAG 2.2 AA accessibility", "totalTime": "PT45M", "step": [{"@type": "HowToStep", "name": "Run an automated scan", "text": "Scan the home, collection, product and cart pages with an axe-core based scanner."}, {"@type": "HowToStep", "name": "Keyboard test", "text": "Unplug the mouse and complete a purchase with Tab, Shift+Tab, Enter, Space and arrow keys."}, {"@type": "HowToStep", "name": "Screen-reader test", "text": "Use NVDA (Windows) or VoiceOver (Mac/iOS) to add a product to the cart and reach checkout."}, {"@type": "HowToStep", "name": "Zoom and contrast", "text": "Zoom to 200% and 400% and check text contrast and sale badges."}, {"@type": "HowToStep", "name": "Publish a statement", "text": "Publish an accessibility statement with a feedback contact."}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://getablestore.com/"}, {"@type": "ListItem", "position": 2, "name": "Shopify accessibility checklist", "item": "https://getablestore.com/guides/shopify-accessibility-checklist/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+    <nav class="main" aria-label="Main"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/shopify-accessibility-checklist/" aria-current="page">Checklist</a></li></ul></nav>
+    <details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/shopify-accessibility-checklist/" aria-current="page">Checklist</a></li><li><a href="/#contact">Contact</a></li></ul></nav></details>
+    <a class="btn headcta" href="/#scan">Scan my store</a>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › Guides › Shopify accessibility checklist</p>
+  <h1>Shopify accessibility checklist: 20 checks for WCAG 2.2 AA</h1>
+  <p class="lede">The barriers that stop disabled shoppers on Shopify stores are remarkably consistent. Work through these on your home, collection, product and cart pages. Most take a minute each.</p>
+  <p><strong>You'll need:</strong> your store, a keyboard, and a free screen reader: NVDA on Windows or VoiceOver (built into Mac and iPhone). Start with the <a href="/#scan">free automated scan</a> to catch the quick wins.</p>
+
+  <h2>Images and media</h2>
+  <ol>
+    <li><strong>Product images have meaningful alt text.</strong> <em>Test:</em> scan, or right-click an image and inspect it. <em>Fix:</em> Products → image → Add alt text; make sure the theme outputs <code>{{ image.alt | escape }}</code>. (WCAG 1.1.1)</li>
+    <li><strong>Decorative images are hidden from screen readers</strong> with <code>alt=""</code>. (1.1.1)</li>
+    <li><strong>Product videos have captions</strong>, and autoplaying video can be paused. (1.2.2, 2.2.2)</li>
+  </ol>
+
+  <h2>Keyboard and focus</h2>
+  <ol start="4">
+    <li><strong>You can reach and use every control with Tab, Enter, Space and arrow keys</strong>: menu, search, variant picker, quantity, add to cart, cart drawer, checkout button. (2.1.1)</li>
+    <li><strong>No keyboard traps.</strong> Popups, newsletter modals and chat widgets can be closed with Escape and focus returns to where you were. (2.1.2)</li>
+    <li><strong>The focus indicator is always visible</strong> and not hidden by a sticky header or cookie banner. (2.4.7, 2.4.11 new in 2.2)</li>
+    <li><strong>Focus order follows the page</strong>; opening the cart drawer moves focus into it. (2.4.3)</li>
+    <li><strong>A "Skip to content" link</strong> appears on the first Tab press. (2.4.1)</li>
+  </ol>
+
+  <h2>Product page and cart</h2>
+  <ol start="9">
+    <li><strong>Variant pickers (size, colour swatches) have labels</strong> and announce the selected option. Colour swatches need the colour name, not just the colour. (1.3.1, 4.1.2)</li>
+    <li><strong>Quantity +/− buttons and icon buttons have names</strong> like "Increase quantity". (4.1.2)</li>
+    <li><strong>"Added to cart" and price changes are announced</strong> to screen readers through a live region. (4.1.3)</li>
+    <li><strong>Sale prices make sense when read aloud</strong>: "Regular price $89, sale price $59", not "$89 $59". (1.3.1)</li>
+    <li><strong>Tap targets are at least 24×24 px</strong>: swatches, quantity buttons, close icons. (2.5.8 new in 2.2)</li>
+  </ol>
+
+  <h2>Forms and search</h2>
+  <ol start="14">
+    <li><strong>Every input has a visible label</strong>, not only a placeholder: search, newsletter, contact, discount code. (1.3.1, 3.3.2)</li>
+    <li><strong>Errors are described in text</strong> and linked to the field, not just shown in red. (3.3.1)</li>
+    <li><strong>Help and contact links are in the same place on every page.</strong> (3.2.6 new in 2.2)</li>
+  </ol>
+
+  <h2>Visual design</h2>
+  <ol start="17">
+    <li><strong>Text contrast is at least 4.5:1</strong> (3:1 for large text). Check sale badges, grey "compare at" prices and text on images. (1.4.3)</li>
+    <li><strong>The page works at 200% zoom and on a 320px-wide screen</strong> without horizontal scrolling. (1.4.4, 1.4.10)</li>
+    <li><strong>Information isn't conveyed by colour alone</strong>: out-of-stock variants, required fields, links in text. (1.4.1)</li>
+  </ol>
+
+  <h2>Documentation</h2>
+  <ol start="20">
+    <li><strong>An accessibility statement is published</strong> with a working way to report problems. Required in practice for stores selling to EU consumers. <a href="/tools/accessibility-statement-generator/">Generate one free</a>.</li>
+  </ol>
+
+  <h2>What about checkout and apps?</h2>
+  <p>Shopify maintains its own checkout, so focus on everything before it. Third-party apps (reviews, popups, chat, upsells) are a frequent source of new barriers: test them too, and re-check after app or theme updates.</p>
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Rather have it done?</h2>
+    <p>A Fix Sprint covers this checklist on five key templates, with fixes in your theme code, for $490 fixed.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Last reviewed: December 2026. Success criteria from <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>.</p>
+</div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p></div>
+    <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+  </div>
+  <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
+</div></footer>
+<script src="/assets/site.js"></script>
+
+</body>
+</html>

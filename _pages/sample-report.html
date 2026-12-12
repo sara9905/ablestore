@@ -1,0 +1,55 @@
+<!--
+title: Sample Fix Sprint report | Ablestore
+description: What you receive from an Ablestore Fix Sprint: issues found, WCAG criteria, code changes, before/after results and manual test notes. Sample based on a demo product page, not a client.
+path: /sample-report/
+nav: Sample report
+-->
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › Sample report</p>
+  <h1>Sample Fix Sprint report</h1>
+  <p class="note"><strong>This is a sample.</strong> It's based on the demo product page built into our free scanner (try it under “Paste page HTML” → “Try a sample product page”). It is not a client's store, and the numbers below come from that demo page.</p>
+
+  <h2>Summary</h2>
+  <table>
+    <caption class="visually-hidden">Before and after summary</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody>
+      <tr><td>Automated issue types (axe-core 4.10, WCAG 2.2 AA)</td><td>14 issue types on 22 elements (7 critical, 8 serious, 7 moderate)</td><td>0</td></tr>
+      <tr><td>Keyboard purchase test (home → product → add to cart → checkout button)</td><td>Fail: quantity and cart icon unreachable by name</td><td>Pass</td></tr>
+      <tr><td>Screen-reader purchase test (NVDA + Firefox, VoiceOver + Safari)</td><td>Fail: unlabeled buttons, size picker unnamed</td><td>Pass</td></tr>
+      <tr><td>Zoom 200% / 320px reflow</td><td>Fail: zoom disabled</td><td>Pass</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Findings and changes</h2>
+  <h3>1. Cart link has no accessible name (WCAG 2.4.4, 4.1.2) · critical</h3>
+  <p><strong>Impact:</strong> a screen-reader user hears “link” with no destination and can't find the cart.</p>
+  <p><strong>Change</strong> in <code>sections/header.liquid</code>:</p>
+  <pre><code>- &lt;a href="/cart"&gt;{% render 'icon-cart' %}&lt;/a&gt;
++ &lt;a href="{{ routes.cart_url }}"&gt;{% render 'icon-cart' %}&lt;span class="visually-hidden"&gt;Cart ({{ cart.item_count }} items)&lt;/span&gt;&lt;/a&gt;</code></pre>
+  <h3>2. Quantity buttons have no names (4.1.2) · critical</h3>
+  <pre><code>- &lt;button&gt;−&lt;/button&gt;
++ &lt;button type="button" aria-label="Decrease quantity for {{ product.title | escape }}"&gt;−&lt;/button&gt;</code></pre>
+  <h3>3. Size picker unlabeled (1.3.1, 4.1.2) · critical</h3>
+  <pre><code>+ &lt;label for="Option-{{ section.id }}-size"&gt;Size&lt;/label&gt;
+  &lt;select id="Option-{{ section.id }}-size" name="Size"&gt;…</code></pre>
+  <h3>4. Zoom disabled on mobile (1.4.4) · critical</h3>
+  <pre><code>- &lt;meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no"&gt;
++ &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+  <h3>5. Product images missing alt text (1.1.1) · critical</h3>
+  <p>Theme now outputs <code>alt="{{ image.alt | escape }}"</code>; merchant to add alt text for 2 images in Shopify admin (list provided).</p>
+  <h3>6. Sale badge and compare-at price low contrast (1.4.3) · serious</h3>
+  <p>Badge colour changed from #ff6b6b to #B42318 (contrast 6.6:1 on white text); compare-at price from #bbb to #595959 (7:1), with “Regular price” and “Sale price” visually hidden labels.</p>
+  <p>…the full report continues for every finding, plus app-related issues with suggested wording to send the app developer.</p>
+
+  <h2>Manual test notes (excerpt)</h2>
+  <ul>
+    <li>Tab order: logo → search → cart → product images → size → quantity → add to cart → reviews. Logical.</li>
+    <li>Focus visible on all controls after change to <code>:focus-visible</code> outline in <code>base.css</code>.</li>
+    <li>“Added to cart” announced via <code>role="status"</code> live region in cart drawer.</li>
+  </ul>
+
+  <h2>Also included</h2>
+  <ul class="check"><li>Change log with file, line and reason for every edit</li><li>Preview link to the duplicate theme</li><li>Accessibility statement draft</li><li>List of content tasks for your team (alt text, video captions)</li></ul>
+  <p><a class="btn" href="/#contact" data-plan="Fix Sprint">Get a fixed quote for your store</a></p>
+</div>

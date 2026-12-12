@@ -3,127 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ablestore: real accessibility fixes for Shopify stores</title>
-<meta name="claude:search" content="Landing page for Ablestore, a service that fixes accessibility barriers in Shopify store themes instead of using overlay widgets. Visitors run a free in-browser WCAG scan by pasting page HTML or using a bookmarklet, see issues by severity with plain-English fixes, compare pricing for a one-time Fix Sprint and monthly monitoring, and send a request through an intake form.">
-<meta name="description" content="Free WCAG scan for your Shopify store, then real code fixes in your theme. No overlay widgets. Fix Sprint from $490, monitoring $49/month.">
-<style>
-:root{
-  --ink:#14213D; --ink-2:#3A4560; --teal:#0F766E; --teal-dark:#0B5A54; --bg:#FAF7F2; --card:#FFFFFF;
-  --line:#E4DED3; --crit:#B42318; --serious:#B54708; --moderate:#7A5AF8; --minor:#475467; --ok:#067647;
-  --radius:14px; --max:1080px;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6}
-a{color:var(--teal-dark)}
-:focus-visible{outline:3px solid #F59E0B;outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:10}
-.skip:focus{left:8px}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
-header.top{border-bottom:1px solid var(--line);background:var(--bg)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-.logo svg{width:30px;height:30px}
-nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
-nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
-nav a:hover{text-decoration:underline}
-.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--teal-dark)}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:#fff}
-.hero{padding:72px 0 48px}
-.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark);background:#E3F1EF;padding:4px 10px;border-radius:999px}
-h1{font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.03em;margin:16px 0 18px;max-width:17ch}
-.lede{font-size:20px;color:var(--ink-2);max-width:60ch;margin:0 0 28px}
-.cta-row{display:flex;gap:12px;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.stat b{display:block;font-size:30px;letter-spacing:-.02em}
-.stat span{color:var(--ink-2);font-size:14px}
-section{padding:56px 0}
-h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;line-height:1.15;margin:0 0 12px}
-.sub{color:var(--ink-2);max-width:62ch;margin:0 0 28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-/* scanner */
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{background:transparent;border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-label{font-weight:700;display:block;margin-bottom:6px}
-textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border:2px solid var(--line);border-radius:10px;padding:12px;background:#FFFDF9;color:var(--ink)}
-.hint{font-size:14px;color:var(--ink-2)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.bookmarklet{display:inline-block;background:#FFF4E5;border:2px dashed var(--serious);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}
-#results{margin-top:22px}
-.score{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.pill{border-radius:10px;padding:10px 14px;background:#F2EFE9;font-weight:700;font-size:14px}
-.pill b{font-size:22px;display:block}
-.pill.critical b{color:var(--crit)} .pill.serious b{color:var(--serious)} .pill.moderate b{color:var(--moderate)} .pill.minor b{color:var(--minor)} .pill.passes b{color:var(--ok)}
-details.issue{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
-details.issue summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.sev{font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;color:#fff}
-.sev.critical{background:var(--crit)} .sev.serious{background:var(--serious)} .sev.moderate{background:var(--moderate)} .sev.minor{background:var(--minor)}
-.issue .fix{background:#E3F1EF;border-radius:8px;padding:10px 12px;margin:10px 0}
-.issue code,.issue pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-.issue pre{background:#F6F3EE;padding:8px 10px;border-radius:8px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0}
-.wcag{font-size:13px;color:var(--ink-2);font-weight:600}
-.status{font-weight:700}
-.note{font-size:14px;color:var(--ink-2);border-left:4px solid var(--serious);padding:6px 12px;background:#FFF8EF;border-radius:0 8px 8px 0}
-/* compare / pricing */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.vs h3{margin:0 0 8px}
-ul.check{padding-left:0;list-style:none;margin:0}
-ul.check li{padding-left:28px;position:relative;margin-bottom:8px}
-ul.check li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:900}
-ul.cross li::before{content:"✕";color:var(--crit)}
-.price{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:6px 0}
-.price small{font-size:16px;color:var(--ink-2);font-weight:600}
-.plan.featured{border:3px solid var(--teal)}
-.plan .tag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--teal-dark)}
-.plan .btn{width:100%;text-align:center;margin-top:16px}
-ol.steps{counter-reset:s;list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;margin-bottom:8px}
-.faq details{border-bottom:1px solid var(--line);padding:14px 0}
-.faq summary{font-weight:700;cursor:pointer}
-form.intake{display:grid;gap:14px}
-input,select{width:100%;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--ink-2);font-size:14px}
-@media (max-width:860px){.grid3,.grid2,.stats,ol.steps{grid-template-columns:1fr} nav ul{display:none}}
-</style>
+<title>Ablestore: Shopify accessibility fixes in your theme code, tested by a person</title>
+<meta name="description" content="Free WCAG 2.2 scan for your Shopify store, then real fixes in your theme code with manual keyboard and screen-reader testing. No overlay widgets. Fix Sprint $490 fixed price.">
+
+<link rel="canonical" href="https://getablestore.com/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ablestore">
+<meta property="og:title" content="Ablestore: Shopify accessibility fixes in your theme code, tested by a person">
+<meta property="og:description" content="Free WCAG 2.2 scan for your Shopify store, then real fixes in your theme code with manual keyboard and screen-reader testing. No overlay widgets. Fix Sprint $490 fixed price.">
+<meta property="og:url" content="https://getablestore.com/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Shopify accessibility Fix Sprint", "provider": {"@type": "Organization", "name": "Ablestore"}, "serviceType": "Web accessibility remediation", "areaServed": ["US", "EU", "GB", "CA", "AU"], "description": "WCAG 2.2 AA barriers fixed in a duplicate of your Shopify theme on five key templates, with manual keyboard and screen-reader checks, a before/after report and an accessibility statement.", "offers": [{"@type": "Offer", "name": "Fix Sprint", "price": "490", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Fix Sprint Plus", "price": "990", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Monitor", "price": "49", "priceCurrency": "USD", "description": "Per month"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will this make my store 100% compliant or lawsuit-proof?", "acceptedAnswer": {"@type": "Answer", "text": "No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. We are not lawyers and this is not legal advice."}}, {"@type": "Question", "name": "Do you need my Shopify password?", "acceptedAnswer": {"@type": "Answer", "text": "No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it."}}, {"@type": "Question", "name": "How is this different from an accessibility app?", "acceptedAnswer": {"@type": "Answer", "text": "Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does."}}, {"@type": "Question", "name": "What about Shopify checkout?", "acceptedAnswer": {"@type": "Answer", "text": "Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#" aria-label="Ablestore home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>
-      Ablestore
-    </a>
-    <nav aria-label="Main"><ul>
-      <li><a href="#scan">Free scan</a></li>
-      <li><a href="#why">Why not a widget</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul></nav>
-    <a class="btn" href="#scan">Scan my store</a>
+    <a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+    <nav class="main" aria-label="Main"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/shopify-accessibility-checklist/">Checklist</a></li></ul></nav>
+    <details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/shopify-accessibility-checklist/">Checklist</a></li><li><a href="/#contact">Contact</a></li></ul></nav></details>
+    <a class="btn headcta" href="/#scan">Scan my store</a>
   </div>
 </header>
-
 <main id="main">
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">For Shopify stores selling into the US &amp; EU</span>
+    <span class="eyebrow">Shopify stores selling into the US, EU &amp; UK</span>
     <h1>Fix your store's accessibility in the code, not with a widget.</h1>
-    <p class="lede">Ablestore finds the WCAG 2.2 barriers that stop disabled shoppers from buying, then fixes them directly in your theme. You get a documented record of the work and a store more people can actually use.</p>
+    <p class="lede">Ablestore finds the WCAG 2.2 barriers that stop disabled shoppers from buying, fixes them in a copy of your theme, then tests the purchase path with a keyboard and a screen reader. Fixed price, documented, and you approve before anything goes live.</p>
     <div class="cta-row">
       <a class="btn" href="#scan">Run a free scan</a>
       <a class="btn ghost" href="#pricing">See the Fix Sprint</a>
     </div>
+    <ul class="trust">
+      <li>No overlay widget</li><li>No password needed</li><li>Work done in a duplicate theme</li><li>Tested by a person, not just a tool</li><li>Reply within one business day</li>
+    </ul>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>3,117</b><span>US federal website accessibility lawsuits in 2025, up 27% on 2024 (Seyfarth Shaw)</span></div>
-      <div class="stat" role="listitem"><b>~69%</b><span>of 2025 digital ADA suits named e-commerce sites, most under $25M revenue (UsableNet)</span></div>
-      <div class="stat" role="listitem"><b>Jun 2025</b><span>European Accessibility Act enforceable for stores selling to EU consumers</span></div>
+      <div class="stat" role="listitem"><b>3,117</b><span>US federal website accessibility lawsuits in 2025, up 27% on 2024 (<a href="https://www.adatitleiii.com/2026/03/federal-court-website-accessibility-lawsuit-filings-bounce-back-in-2025/">Seyfarth Shaw</a>)</span></div>
+      <div class="stat" role="listitem"><b>~70%</b><span>of 2025 US digital accessibility lawsuits named e-commerce businesses (<a href="https://info.usablenet.com/2025-year-end-digital-accessibility-lawsuit-report-plain-text">UsableNet</a>)</span></div>
+      <div class="stat" role="listitem"><b>Jun 2025</b><span>European Accessibility Act enforceable for online stores selling to EU consumers; first fines issued in 2026 (<a href="/eu-accessibility-act/">our guide</a>)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="callout">
+      <h2 style="font-size:24px">Received an ADA demand letter or an EU accessibility notice?</h2>
+      <p>Don't install a widget in a panic. We can start a documented code-level Fix Sprint within two business days and give your lawyer a dated record of what was found and fixed.</p>
+      <a class="btn" href="/demand-letter/">What to do next</a>
     </div>
   </div>
 </section>
@@ -131,54 +63,70 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--ink-2);f
 <section id="scan" aria-labelledby="scan-h">
   <div class="wrap">
     <h2 id="scan-h">Free WCAG scan</h2>
-    <p class="sub">Runs in your browser with the open-source axe-core engine. Nothing is uploaded to us. Automated checks catch roughly half of real-world issues, so read the result as a starting point, not a certificate.</p>
+    <p class="sub">Runs in your browser with the open-source axe-core engine. Results are not stored by us. Automated checks catch only part of real-world issues, so read the result as a starting point, not a certificate.</p>
     <div class="card">
       <div class="tabs" role="tablist" aria-label="Scan method">
-        <button role="tab" id="tab-live" aria-selected="true" aria-controls="panel-live">Scan your live store</button>
+        <button role="tab" id="tab-url" aria-selected="true" aria-controls="panel-url">Enter your store URL</button>
+        <button role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" tabindex="-1">Scan with a bookmark</button>
         <button role="tab" id="tab-paste" aria-selected="false" aria-controls="panel-paste" tabindex="-1">Paste page HTML</button>
       </div>
-      <div role="tabpanel" id="panel-live" aria-labelledby="tab-live">
+      <div role="tabpanel" id="panel-url" aria-labelledby="tab-url">
+        <form id="url-form" class="urlrow" novalidate>
+          <label for="store-url" class="visually-hidden">Store page address</label>
+          <input id="store-url" name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com or a product page URL">
+          <button class="btn" id="url-run" type="submit">Scan page</button>
+        </form>
+        <p class="status" id="url-status" role="status" aria-live="polite"></p>
+        <p class="hint">Works for public Shopify store pages. Password-protected stores: use the bookmark method.</p>
+      </div>
+      <div role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden>
         <p><strong>1.</strong> Drag this button to your bookmarks bar: <a class="bookmarklet" id="bm" href="#">Ablestore scan</a></p>
         <p><strong>2.</strong> Open your store (home, a product page, your cart) and click the bookmark. A results panel opens on that page.</p>
         <p class="status" id="bm-help" role="status" aria-live="polite"></p>
         <details><summary class="hint">Can't drag it? Copy the bookmark code</summary>
           <label for="bm-code" class="hint">Create a new bookmark and paste this as its URL</label>
           <textarea id="bm-code" readonly style="min-height:70px"></textarea>
-          <button class="btn ghost" id="bm-copy" type="button">Copy bookmark code</button>
+          <button class="btn ghost small" id="bm-copy" type="button">Copy bookmark code</button>
         </details>
-        <p class="hint">Works on most Shopify themes. If nothing happens, your store's security settings blocked it; use “Paste page HTML” instead.</p>
+        <p class="hint">Works on most Shopify themes, including password-protected stores you're logged into. If nothing happens, use “Paste page HTML”.</p>
       </div>
       <div role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" hidden>
         <label for="html">Page HTML</label>
         <textarea id="html" spellcheck="false" placeholder="In your browser, open a store page → right-click → View Page Source → select all → copy, then paste here."></textarea>
         <div class="row">
-          <button class="btn" id="run">Scan this HTML</button>
+          <button class="btn" id="run" type="button">Scan this HTML</button>
           <button class="btn ghost" id="sample" type="button">Try a sample product page</button>
           <span class="status" id="status" role="status" aria-live="polite"></span>
         </div>
         <p class="hint">Scripts in pasted HTML are removed before scanning. Styles that load from your store's CDN may not apply, so colour-contrast results can differ from the live store.</p>
       </div>
-      <div id="results" tabindex="-1"></div>
+      <div id="results"></div>
     </div>
   </div>
 </section>
 
 <section id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <h2 id="why-h">Why we don't sell an overlay widget</h2>
-    <p class="sub">In 2025 the US Federal Trade Commission fined accessiBe $1M for claiming its widget could make any site WCAG-compliant. Widgets sit on top of broken code, and the code is still broken underneath. Stores running them keep getting sued.</p>
-    <div class="grid2">
-      <div class="card vs"><h3>Overlay widget</h3><ul class="check cross">
-        <li>Adds a toolbar; leaves the theme's missing labels, alt text and focus traps in place</li>
+    <h2 id="why-h">Widgets, apps, audits, or Ablestore?</h2>
+    <p class="sub">In 2025 the US Federal Trade Commission ordered accessiBe to pay $1M for claiming its widget could make any site WCAG-compliant. A wave of new apps now promise automatic fixes instead. Here's the honest difference.</p>
+    <div class="grid3">
+      <div class="card"><h3>Overlay widget</h3><ul class="check cross">
+        <li>Adds a toolbar; the theme's missing labels, alt text and focus traps stay in place</li>
         <li>Often conflicts with screen readers shoppers already use</li>
-        <li>Monthly fee forever, little record of what was actually fixed</li>
+        <li>Monthly fee forever, little record of what was fixed</li>
       </ul></div>
-      <div class="card vs"><h3>Ablestore</h3><ul class="check">
-        <li>Fixes the Liquid, HTML and CSS in a duplicate of your theme, so you approve before it goes live</li>
-        <li>Keyboard and screen-reader checks on your key pages, done by a person</li>
+      <div class="card"><h3>Automated fix app</h3><ul class="check cross">
+        <li>Good at the issues a tool can detect, like missing alt text and labels</li>
+        <li>Can't tell whether your cart drawer, menu or variant picker actually works with a keyboard or screen reader</li>
+        <li>Automated code changes still need someone to review them</li>
+      </ul></div>
+      <div class="card"><h3>Ablestore</h3><ul class="check">
+        <li>Fixes the Liquid, HTML and CSS in a duplicate of your theme; you approve before it goes live</li>
+        <li>A person tests a full purchase with a keyboard and a screen reader</li>
         <li>Before/after report, change log and an accessibility statement you can publish</li>
       </ul></div>
     </div>
+    <p class="hint" style="margin-top:14px">Full manual audits from specialist firms typically start around $1,250 and often stop at a report. A Fix Sprint includes the fixes.</p>
   </div>
 </section>
 
@@ -186,60 +134,74 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--ink-2);f
   <div class="wrap">
     <h2 id="how-h">How a Fix Sprint works</h2>
     <ol class="steps">
-      <li><strong>Scan &amp; scope.</strong> Automated scan of your key templates plus a keyboard and screen-reader walkthrough of a purchase.</li>
-      <li><strong>Fix in a duplicate theme.</strong> We work on a copy using collaborator access. Your live store is untouched.</li>
-      <li><strong>You review.</strong> Before/after report and change log. You publish when you're happy.</li>
+      <li><strong>Scan &amp; scope.</strong> Automated scan of your key templates plus a keyboard and screen-reader walkthrough of a purchase. You get a fixed quote.</li>
+      <li><strong>Fix in a duplicate theme.</strong> You approve a collaborator request with theme access only. Your live store is untouched.</li>
+      <li><strong>You review.</strong> Before/after report and change log, with a preview link. You publish when you're happy.</li>
       <li><strong>Statement &amp; record.</strong> An accessibility statement and a dated record of the work completed.</li>
     </ol>
+    <p style="margin-top:18px"><a href="/sample-report/">See what the report looks like</a> (sample from a demo page, not a client).</p>
   </div>
 </section>
 
 <section id="pricing" aria-labelledby="pricing-h">
   <div class="wrap">
     <h2 id="pricing-h">Simple, fixed pricing</h2>
-    <p class="sub">Typical manual audits for small sites run $1,250–$7,000 and often stop at a report. A Fix Sprint includes the fixes.</p>
+    <p class="sub">You get a fixed quote before any work starts. Nothing is charged until you approve it.</p>
     <div class="grid3">
       <div class="card plan">
         <span class="tag">Start here</span>
         <h3>Free scan</h3>
         <div class="price">$0</div>
-        <ul class="check"><li>Automated WCAG 2.2 checks</li><li>Plain-English fix notes</li><li>Copyable report</li></ul>
+        <ul class="check"><li>Automated WCAG 2.2 checks</li><li>Plain-English fixes for Shopify</li><li>Download as Markdown, CSV or PDF</li></ul>
         <a class="btn ghost" href="#scan">Run a scan</a>
       </div>
       <div class="card plan featured">
-        <span class="tag">Most popular</span>
+        <span class="tag">Most stores start here</span>
         <h3>Fix Sprint</h3>
         <div class="price">$490 <small>one-time</small></div>
-        <ul class="check"><li>5 key templates: home, collection, product, cart, one content page</li><li>Fixes made in your theme code</li><li>Manual keyboard &amp; screen-reader pass</li><li>Accessibility statement</li><li>Delivered in 7 business days</li></ul>
-        <a class="btn" href="#contact" data-plan="Fix Sprint">Book a Fix Sprint</a>
+        <ul class="check"><li>5 key templates: home, collection, product, cart, one content page</li><li>Fixes made in your theme code</li><li>Manual keyboard &amp; screen-reader pass of a purchase</li><li>Before/after report and change log</li><li>Accessibility statement</li><li>Delivered in 7 business days</li></ul>
+        <a class="btn" href="#contact" data-plan="Fix Sprint">Get my fixed quote</a>
       </div>
       <div class="card plan">
         <span class="tag">Stay fixed</span>
         <h3>Monitor</h3>
         <div class="price">$49 <small>/ month</small></div>
-        <ul class="check"><li>Monthly rescans of key pages</li><li>Alerts when theme or app updates break something</li><li>Up to 1 hour of fixes a month</li><li>Updated statement &amp; work log</li></ul>
+        <ul class="check"><li>Monthly rescans of your key pages</li><li>Alert when a theme or app update adds new issues</li><li>Up to 1 hour of fixes a month</li><li>Updated statement &amp; work log</li><li>Or $490/year (2 months free)</li></ul>
         <a class="btn ghost" href="#contact" data-plan="Monitor">Start monitoring</a>
       </div>
     </div>
-    <p class="hint" style="margin-top:14px">Agencies managing several stores: ask about partner pricing.</p>
+    <h3 style="margin-top:34px">Bigger store or tighter deadline?</h3>
+    <table class="addons">
+      <caption class="visually-hidden">Larger packages and add-ons</caption>
+      <thead><tr><th scope="col">Option</th><th scope="col">Price</th><th scope="col">What it adds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Fix Sprint Plus</th><td>$990</td><td>Up to 12 templates, review of installed apps that inject storefront code, mobile screen-reader pass (VoiceOver on iOS), 10 business days</td></tr>
+        <tr><th scope="row">Priority start</th><td>+$290</td><td>Work starts within 2 business days. Useful if you've received a demand letter</td></tr>
+        <tr><th scope="row">Extra template</th><td>$90 each</td><td>Blog article, search results, account pages, custom landing pages</td></tr>
+        <tr><th scope="row">Agency partner</th><td>20% off</td><td>White-label reports for agencies and freelancers. <a href="/agencies/">Details</a></td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
 <section id="faq" class="faq" aria-labelledby="faq-h">
   <div class="wrap">
     <h2 id="faq-h">Questions</h2>
-    <details><summary>Will this make my store “100% compliant” or lawsuit-proof?</summary><p>No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. That is what disability advocates, courts and regulators look for. We are not lawyers and this is not legal advice.</p></details>
-    <details><summary>Do you need my Shopify password?</summary><p>No. You add us as a collaborator with theme permissions only. We work on a duplicate theme and you publish it.</p></details>
-    <details><summary>What about checkout?</summary><p>Shopify's own checkout is maintained by Shopify. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation, which is where most barriers in suits are found.</p></details>
-    <details><summary>Does the EU's accessibility law apply to me?</summary><p>It can apply to stores outside the EU that sell to EU consumers. Microenterprises (fewer than 10 staff and under €2M turnover) providing services are exempt. Check your own situation with a lawyer.</p></details>
+    <details><summary>Will this make my store “100% compliant” or lawsuit-proof?</summary><p>No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. Documented, ongoing work is what helps you respond if you're ever challenged. We are not lawyers and this is not legal advice.</p></details>
+    <details><summary>Do you need my Shopify password?</summary><p>No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it.</p></details>
+    <details><summary>How is this different from an accessibility app?</summary><p>Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does.</p></details>
+    <details><summary>What about checkout?</summary><p>Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation, which is where most barriers are found.</p></details>
+    <details><summary>What about apps I've installed (reviews, popups, chat)?</summary><p>We flag barriers caused by third-party apps and fix what's in your theme's control. Where an app's own code is the problem, we document it and give you wording to send the app's developer. Fix Sprint Plus includes a review of all storefront apps.</p></details>
+    <details><summary>Does the EU's accessibility law apply to me?</summary><p>It can apply to stores outside the EU that sell to EU consumers. Microenterprises (fewer than 10 staff and no more than €2M annual turnover or balance sheet) providing services are exempt. Read our <a href="/eu-accessibility-act/">EAA guide for Shopify stores</a> and check your situation with a lawyer.</p></details>
+    <details><summary>How do I pay?</summary><p>After you approve the fixed quote, we send an invoice you can pay online by card. Monitor is billed monthly or yearly and you can cancel any time.</p></details>
     <details><summary>What if a theme or app update breaks things again?</summary><p>That's what Monitor is for: monthly rescans, alerts, and up to an hour of fixes included.</p></details>
   </div>
 </section>
 
 <section id="contact" aria-labelledby="contact-h">
   <div class="wrap">
-    <h2 id="contact-h">Book a Fix Sprint or ask a question</h2>
-    <p class="sub">Tell us about your store. We reply within one business day with a scoped quote; nothing is charged until you approve. Prefer email? Write to <span id="addr"></span>.</p>
+    <h2 id="contact-h">Get a fixed quote or ask a question</h2>
+    <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p>
     <form class="card intake" id="intake">
       <div class="grid2">
         <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
@@ -247,189 +209,28 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--ink-2);f
       </div>
       <div class="grid2">
         <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="url" placeholder="https://" required></div>
-        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Fix Sprint</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
+        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
       </div>
       <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>
+      <input type="hidden" id="f-scan" name="scan"><input type="hidden" id="f-source" name="source">
+      <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="hint">We use your details only to reply to this request. See our <a href="/privacy/">privacy notice</a>.</p>
       <div><button class="btn" type="submit">Send request</button> <span class="status" id="form-status" role="status" aria-live="polite"></span></div>
     </form>
   </div>
 </section>
 </main>
-
 <footer><div class="wrap">
-  © 2026 Ablestore. Accessibility fixes for Shopify stores. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.
+  <div class="cols">
+    <div><a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p></div>
+    <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+  </div>
+  <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
 </div></footer>
-
-<script>
-/* ===== Config ===== */
-const CONTACT_EMAIL = "hello@getablestore.com";
-const AXE_SRC = window.__AXE_SRC || "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.3/axe.min.js";
-const AXE_TAGS = ["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa","best-practice"];
-
-/* Plain-English fixes for the rules that show up most on Shopify stores */
-const FIXES = {
-  "image-alt": ["Images are missing alt text, so screen-reader users hear nothing or a file name.", "In Shopify admin, add alt text to each product image (Products → image → Add alt text). In theme code, output it with {{ image.alt | escape }} in the img tag. Decorative images get alt=\"\"."],
-  "link-name": ["Some links have no readable name, e.g. icon-only links like a cart or social icon.", "Add visually hidden text inside the link (<span class=\"visually-hidden\">Cart</span>) or an aria-label on the <a>."],
-  "button-name": ["Buttons with no accessible name, often quantity +/- buttons, close (×) buttons or slider arrows.", "Give each icon button an aria-label, e.g. aria-label=\"Increase quantity for {{ product.title | escape }}\"."],
-  "label": ["Form fields without a label: newsletter signup, search, quantity or contact forms.", "Connect a <label for=\"id\"> to each input, or use a visually hidden label. A placeholder alone is not a label."],
-  "color-contrast": ["Text doesn't stand out enough from its background for low-vision shoppers.", "Raise contrast to at least 4.5:1 (3:1 for large text). In Shopify, adjust colour schemes in Theme settings → Colors; sale badges and grey ‘compare at’ prices are common offenders."],
-  "html-has-lang": ["The page doesn't declare its language, so screen readers may read it with the wrong voice.", "In layout/theme.liquid make sure the html tag has lang=\"{{ request.locale.iso_code }}\"."],
-  "document-title": ["The page has no title.", "Make sure theme.liquid outputs <title>{{ page_title }}</title>."],
-  "heading-order": ["Heading levels skip (e.g. h1 → h4), which breaks the page outline for screen-reader users.", "Use headings in order. In section settings, pick heading levels by structure, not by size; change the size with CSS."],
-  "page-has-heading-one": ["The page has no main heading (h1).", "Product templates should render the product title as the h1; the home page should have one h1."],
-  "region": ["Content sits outside page landmarks, making it harder to navigate by region.", "Wrap content in <header>, <nav>, <main> and <footer>. Most Shopify 2.0 themes have these; check custom sections."],
-  "landmark-one-main": ["The page has no <main> landmark.", "Wrap the {{ content_for_layout }} output in <main id=\"MainContent\"> in theme.liquid."],
-  "aria-allowed-attr": ["ARIA attributes are used on elements that don't support them.", "Remove or correct the attribute; often from third-party apps (reviews, popups). Report it to the app vendor too."],
-  "aria-hidden-focus": ["Elements hidden from screen readers can still receive keyboard focus, often in closed menus or drawers.", "When a drawer or menu is closed, also set tabindex=\"-1\" or use the inert attribute on its contents."],
-  "duplicate-id": ["The same id is used more than once, which can break labels and ARIA.", "Make ids unique, e.g. append {{ section.id }} or {{ forloop.index }}."],
-  "list": ["Lists contain things other than list items.", "Only <li> elements directly inside <ul>/<ol>."],
-  "listitem": ["List items are used outside a list.", "Wrap <li> elements in a <ul> or <ol>."],
-  "frame-title": ["Embedded frames (videos, maps, app widgets) have no title.", "Add title=\"Product video\" (or similar) to each iframe."],
-  "select-name": ["Dropdowns (often variant pickers or sort-by) have no label.", "Add a <label> connected to the <select>, e.g. ‘Size’ or ‘Sort by’."],
-  "input-image-alt": ["Image buttons have no alt text.", "Add alt text describing the action, e.g. alt=\"Search\"."],
-  "meta-viewport": ["Zooming is disabled on mobile.", "Remove maximum-scale=1 and user-scalable=no from the viewport meta tag in theme.liquid."],
-  "empty-heading": ["Headings with no text inside.", "Remove empty heading tags or fill them; often caused by blank section headings."],
-  "target-size": ["Some buttons or links are too small or too close together to tap reliably (WCAG 2.2).", "Make tap targets at least 24×24px, ideally 44×44px on mobile. Quantity +/- buttons and swatches are the usual culprits; increase padding in CSS."],
-  "nested-interactive": ["Interactive elements are nested inside each other (e.g. a button inside a link), which confuses assistive tech.", "Restructure so each control is separate."]
-};
-const SEV_ORDER = ["critical","serious","moderate","minor"];
-
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function wcagRefs(tags){
-  return tags.filter(t=>/^wcag\d{3,}$/.test(t)).map(t=>{const d=t.slice(4);return d[0]+"."+d[1]+"."+d.slice(2)}).join(", ");
-}
-
-/* ===== Results rendering ===== */
-function render(results, source){
-  const box = document.getElementById("results");
-  const v = results.violations.slice().sort((a,b)=>SEV_ORDER.indexOf(a.impact)-SEV_ORDER.indexOf(b.impact));
-  const counts = {critical:0,serious:0,moderate:0,minor:0};
-  v.forEach(x=>counts[x.impact||"minor"]+=x.nodes.length);
-  let h = `<h3>Results${source?` for ${esc(source)}`:""}</h3><div class="score">`;
-  SEV_ORDER.forEach(s=>h+=`<div class="pill ${s}"><b>${counts[s]}</b>${s}</div>`);
-  h += `<div class="pill passes"><b>${results.passes.length}</b>checks passed</div></div>`;
-  if(!v.length){
-    h += `<p>No automated violations found. Automated tools catch only part of real-world issues, so a keyboard and screen-reader check is still worth doing.</p>`;
-  }
-  v.forEach(x=>{
-    const f = FIXES[x.id];
-    const refs = wcagRefs(x.tags);
-    h += `<details class="issue"><summary><span class="sev ${x.impact}">${x.impact}</span> ${esc(f?f[0]:x.help)} <span class="wcag">${x.nodes.length} element${x.nodes.length>1?"s":""}${refs?` · WCAG ${refs}`:""}</span></summary>`;
-    h += `<div class="fix"><strong>How to fix:</strong> ${esc(f?f[1]:x.description)}</div>`;
-    h += `<p class="wcag">Rule: <a href="${esc(x.helpUrl)}" target="_blank" rel="noopener">${esc(x.id)}</a></p>`;
-    x.nodes.slice(0,5).forEach(n=>h+=`<pre>${esc(n.html.slice(0,300))}</pre>`);
-    if(x.nodes.length>5) h += `<p class="hint">…and ${x.nodes.length-5} more.</p>`;
-    h += `</details>`;
-  });
-  h += `<div class="row"><button class="btn ghost" id="copy">Copy report</button>
-        <a class="btn" href="#contact">Get these fixed: Fix Sprint $490</a></div>
-        <p class="note" style="margin-top:14px">Automated scans find roughly half of real-world issues. Keyboard traps, confusing focus order, unclear error messages and screen-reader problems in cart drawers need a person to test.</p>`;
-  box.innerHTML = h;
-  window.__lastReport = toMarkdown(v, results.passes.length, source);
-  document.getElementById("copy").onclick = async ()=>{
-    try{await navigator.clipboard.writeText(window.__lastReport);document.getElementById("copy").textContent="Copied ✓"}
-    catch(e){document.getElementById("copy").textContent="Copy failed: select the text manually"}
-  };
-  box.focus();
-}
-function toMarkdown(v, passes, source){
-  let m = `# Accessibility scan${source?` – ${source}`:""}\nDate: ${new Date().toISOString().slice(0,10)}\nEngine: axe-core 4.10 (WCAG 2.0/2.1/2.2 A & AA)\n\n`;
-  m += `Violations: ${v.length} rules, ${v.reduce((a,x)=>a+x.nodes.length,0)} elements. Passed checks: ${passes}\n\n`;
-  v.forEach(x=>{const f=FIXES[x.id];m+=`## [${x.impact}] ${x.help} (${x.id})\n${f?f[0]+"\nFix: "+f[1]:x.description}\nElements: ${x.nodes.length}\n${x.helpUrl}\n\n`});
-  return m;
-}
-
-/* ===== Paste-HTML scanner ===== */
-function sanitize(html){
-  return html.replace(/<script\b[\s\S]*?<\/script>/gi,"")
-             .replace(/<script\b[^>]*\/?>/gi,"")
-             .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,"")
-             .replace(/(href|src|action)\s*=\s*(["'])\s*javascript:[^"']*\2/gi,'$1="#"')
-             .replace(/<meta[^>]+http-equiv[^>]*>/gi,"");
-}
-function scanHTML(html, label){
-  const status = document.getElementById("status");
-  if(!html.trim()){status.textContent="Paste some HTML first.";return Promise.resolve()}
-  status.textContent = "Scanning…";
-  document.getElementById("results").innerHTML="";
-  const old = document.getElementById("scanframe"); if(old) old.remove();
-  const fr = document.createElement("iframe");
-  fr.id="scanframe"; fr.title="Page being scanned"; fr.setAttribute("aria-hidden","true"); fr.tabIndex=-1;
-  fr.style.cssText="position:absolute;left:-10000px;top:0;width:1280px;height:900px;border:0";
-  document.body.appendChild(fr);
-  return new Promise((resolve)=>{
-    fr.onload = ()=>{
-      const d = fr.contentDocument;
-      const s = d.createElement("script");
-      s.src = AXE_SRC;
-      s.onload = ()=>{
-        fr.contentWindow.axe.run(d, {runOnly:{type:"tag",values:AXE_TAGS}, resultTypes:["violations"]})
-          .then(r=>{status.textContent=`Done: ${r.violations.length} issue types found.`;render(r,label);resolve(r)})
-          .catch(e=>{status.textContent="Scan failed: "+e.message;resolve()});
-      };
-      s.onerror = ()=>{status.textContent="Couldn't load the scan engine. Check your connection and try again.";resolve()};
-      (d.head||d.documentElement).appendChild(s);
-    };
-    fr.srcdoc = sanitize(html);
-  });
-}
-
-/* ===== Bookmarklet (runs on the merchant's live store) ===== */
-function bookmarkletSource(){
-  const fixes = {}; Object.keys(FIXES).forEach(k=>fixes[k]=FIXES[k][1]);
-  const code = `(function(){
-var F=${JSON.stringify(fixes)};
-function go(){axe.run(document,{runOnly:{type:'tag',values:${JSON.stringify(AXE_TAGS)}}}).then(function(r){
-var o=['critical','serious','moderate','minor'];var v=r.violations.sort(function(a,b){return o.indexOf(a.impact)-o.indexOf(b.impact)});
-var p=document.getElementById('ablestore-panel');if(p)p.remove();p=document.createElement('div');p.id='ablestore-panel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Ablestore accessibility scan');
-p.style.cssText='position:fixed;top:12px;right:12px;width:380px;max-height:85vh;overflow:auto;z-index:2147483647;background:#fff;color:#14213D;border:3px solid #14213D;border-radius:12px;padding:16px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.3)';
-var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var n=v.reduce(function(a,x){return a+x.nodes.length},0);
-var h='<button id="ablestore-x" aria-label="Close scan panel" style="float:right;border:0;background:#14213D;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer">Close</button><strong style="font-size:17px">Ablestore scan</strong><p style="margin:6px 0 10px">'+v.length+' issue types · '+n+' elements · '+r.passes.length+' checks passed</p>';
-v.forEach(function(x){h+='<details style="border-top:1px solid #ddd;padding:8px 0"><summary style="cursor:pointer"><b style="color:'+({critical:'#B42318',serious:'#B54708',moderate:'#7A5AF8',minor:'#475467'}[x.impact])+'">'+x.impact.toUpperCase()+'</b> '+e(x.help)+' ('+x.nodes.length+')</summary><p style="background:#E3F1EF;padding:6px 8px;border-radius:6px">'+e(F[x.id]||x.description)+'</p></details>'});
-h+='<p style="margin-top:10px">Automated checks find roughly half of issues. Get them fixed in your theme with an Ablestore Fix Sprint.</p>';
-p.innerHTML=h;document.body.appendChild(p);document.getElementById('ablestore-x').onclick=function(){p.remove()};p.tabIndex=-1;p.focus();
-v.forEach(function(x){x.nodes.slice(0,20).forEach(function(nd){try{var el=document.querySelector(nd.target[0]);if(el)el.style.outline='3px solid #B42318'}catch(_){}})});
-})}
-if(window.axe){go()}else{var s=document.createElement('script');s.src='${AXE_SRC}';s.onload=go;s.onerror=function(){alert('Ablestore: this site blocked the scanner. Use the paste-HTML scan instead.')};document.head.appendChild(s)}
-})();`;
-  return "javascript:" + encodeURIComponent(code.replace(/\n/g,""));
-}
-
-/* ===== Sample page with typical Shopify theme problems ===== */
-const SAMPLE = `<!doctype html><html><head><title></title><meta name="viewport" content="width=device-width, maximum-scale=1, user-scalable=no">
-<style>body{font-family:sans-serif}.badge{background:#ff6b6b;color:#fff;padding:2px 6px}.compare{color:#bbb}</style></head><body>
-<div class="header"><a href="/"><img src="logo.png"></a><a href="/cart"><svg width="20" height="20"><circle cx="10" cy="10" r="8"/></svg></a>
-<input type="search" placeholder="Search"></div>
-<div class="product"><h3>Linen Summer Dress</h3><img src="dress-1.jpg"><img src="dress-2.jpg">
-<span class="badge">SALE</span> <span class="compare">$89.00</span> $59.00
-<select name="Size"><option>S</option><option>M</option></select>
-<button>−</button><input type="number" value="1"><button>+</button>
-<button class="add">Add to cart</button>
-<h5>Reviews</h5><div id="reviews"></div><div id="reviews"></div></div>
-<div class="newsletter"><input type="email" placeholder="Email"><button><svg width="10" height="10"></svg></button></div>
-</body></html>`;
-
-/* ===== Wiring ===== */
-document.getElementById("bm").href = bookmarkletSource();
-document.getElementById("bm").addEventListener("click", e=>{ e.preventDefault(); document.getElementById("bm-help").textContent="Drag the button to your bookmarks bar instead of clicking it here, then click the bookmark while you're on your store. Or copy the code below into a new bookmark's URL field."; });
-document.getElementById("bm-code").value = document.getElementById("bm").href;
-document.getElementById("bm-copy").onclick = async ()=>{try{await navigator.clipboard.writeText(document.getElementById("bm").href);document.getElementById("bm-copy").textContent="Copied ✓"}catch(e){document.getElementById("bm-code").select()}};
-document.getElementById("run").onclick = ()=>scanHTML(document.getElementById("html").value,"your pasted page");
-document.getElementById("sample").onclick = ()=>{document.getElementById("html").value=SAMPLE;scanHTML(SAMPLE,"sample product page")};
-
-const tabs=[...document.querySelectorAll('[role="tab"]')];
-function selectTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on});t.focus()}
-tabs.forEach((t,i)=>{t.addEventListener("click",()=>selectTab(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight")selectTab(tabs[(i+1)%tabs.length]);if(e.key==="ArrowLeft")selectTab(tabs[(i-1+tabs.length)%tabs.length])})});
-
-document.getElementById("addr").textContent = CONTACT_EMAIL;
-document.querySelectorAll("[data-plan]").forEach(a=>a.addEventListener("click",()=>{document.getElementById("f-plan").value=a.dataset.plan}));
-document.getElementById("intake").addEventListener("submit",e=>{
-  e.preventDefault(); const f=new FormData(e.target);
-  const body=`Name: ${f.get("name")}\nEmail: ${f.get("email")}\nStore: ${f.get("url")}\nInterested in: ${f.get("plan")}\n\n${f.get("msg")||""}`;
-  location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Ablestore: "+f.get("plan")+" request")}&body=${encodeURIComponent(body)}`;
-  document.getElementById("form-status").textContent="Your email app should open with the request filled in. If it doesn't, email us at "+CONTACT_EMAIL+".";
-});
-</script>
+<script src="/assets/site.js"></script>
+<script src="/assets/scanner.js"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+# Copy to .github/workflows/monitor.yml in a PRIVATE repo (e.g. ablestore-ops) together with monitor/.
+# Free: GitHub Free includes 2,000 Actions minutes/month for private repos; one store ≈ 1 minute.
+name: Monitor
+on:
+  schedule: [ { cron: "17 6 1 * *" } ]   # 06:17 UTC on the 1st of each month
+  workflow_dispatch: {}
+permissions: { contents: write, issues: write }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd monitor && npm install && npx playwright install --with-deps chromium
+      - run: cd monitor && node scan.mjs clients.json results
+      - name: Commit history
+        run: |
+          git config user.name "ablestore-monitor"; git config user.email "monitor@getablestore.com"
+          git add monitor/results && git commit -m "Monitor run $(date -u +%F)" || echo "no changes"
+          git push
+      - name: Open an issue with the summary (GitHub emails you about it — free alert)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue create --title "Monitor $(date -u +%F)" --body-file monitor/results/alerts.md

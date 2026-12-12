@@ -1,0 +1,201 @@
+<!--
+title: Ablestore: Shopify accessibility fixes in your theme code, tested by a person
+description: Free WCAG 2.2 scan for your Shopify store, then real fixes in your theme code with manual keyboard and screen-reader testing. No overlay widgets. Fix Sprint $490 fixed price.
+path: /
+schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify accessibility Fix Sprint","provider":{"@type":"Organization","name":"Ablestore"},"serviceType":"Web accessibility remediation","areaServed":["US","EU","GB","CA","AU"],"description":"WCAG 2.2 AA barriers fixed in a duplicate of your Shopify theme on five key templates, with manual keyboard and screen-reader checks, a before/after report and an accessibility statement.","offers":[{"@type":"Offer","name":"Fix Sprint","price":"490","priceCurrency":"USD"},{"@type":"Offer","name":"Fix Sprint Plus","price":"990","priceCurrency":"USD"},{"@type":"Offer","name":"Monitor","price":"49","priceCurrency":"USD","description":"Per month"}]},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Will this make my store 100% compliant or lawsuit-proof?","acceptedAnswer":{"@type":"Answer","text":"No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. We are not lawyers and this is not legal advice."}},
+{"@type":"Question","name":"Do you need my Shopify password?","acceptedAnswer":{"@type":"Answer","text":"No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it."}},
+{"@type":"Question","name":"How is this different from an accessibility app?","acceptedAnswer":{"@type":"Answer","text":"Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does."}},
+{"@type":"Question","name":"What about Shopify checkout?","acceptedAnswer":{"@type":"Answer","text":"Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation."}}
+]}]
+-->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Shopify stores selling into the US, EU &amp; UK</span>
+    <h1>Fix your store's accessibility in the code, not with a widget.</h1>
+    <p class="lede">Ablestore finds the WCAG 2.2 barriers that stop disabled shoppers from buying, fixes them in a copy of your theme, then tests the purchase path with a keyboard and a screen reader. Fixed price, documented, and you approve before anything goes live.</p>
+    <div class="cta-row">
+      <a class="btn" href="#scan">Run a free scan</a>
+      <a class="btn ghost" href="#pricing">See the Fix Sprint</a>
+    </div>
+    <ul class="trust">
+      <li>No overlay widget</li><li>No password needed</li><li>Work done in a duplicate theme</li><li>Tested by a person, not just a tool</li><li>Reply within one business day</li>
+    </ul>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><b>3,117</b><span>US federal website accessibility lawsuits in 2025, up 27% on 2024 (<a href="https://www.adatitleiii.com/2026/03/federal-court-website-accessibility-lawsuit-filings-bounce-back-in-2025/">Seyfarth Shaw</a>)</span></div>
+      <div class="stat" role="listitem"><b>~70%</b><span>of 2025 US digital accessibility lawsuits named e-commerce businesses (<a href="https://info.usablenet.com/2025-year-end-digital-accessibility-lawsuit-report-plain-text">UsableNet</a>)</span></div>
+      <div class="stat" role="listitem"><b>Jun 2025</b><span>European Accessibility Act enforceable for online stores selling to EU consumers; first fines issued in 2026 (<a href="/eu-accessibility-act/">our guide</a>)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="callout">
+      <h2 style="font-size:24px">Received an ADA demand letter or an EU accessibility notice?</h2>
+      <p>Don't install a widget in a panic. We can start a documented code-level Fix Sprint within two business days and give your lawyer a dated record of what was found and fixed.</p>
+      <a class="btn" href="/demand-letter/">What to do next</a>
+    </div>
+  </div>
+</section>
+
+<section id="scan" aria-labelledby="scan-h">
+  <div class="wrap">
+    <h2 id="scan-h">Free WCAG scan</h2>
+    <p class="sub">Runs in your browser with the open-source axe-core engine. Results are not stored by us. Automated checks catch only part of real-world issues, so read the result as a starting point, not a certificate.</p>
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="Scan method">
+        <button role="tab" id="tab-url" aria-selected="true" aria-controls="panel-url">Enter your store URL</button>
+        <button role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" tabindex="-1">Scan with a bookmark</button>
+        <button role="tab" id="tab-paste" aria-selected="false" aria-controls="panel-paste" tabindex="-1">Paste page HTML</button>
+      </div>
+      <div role="tabpanel" id="panel-url" aria-labelledby="tab-url">
+        <form id="url-form" class="urlrow" novalidate>
+          <label for="store-url" class="visually-hidden">Store page address</label>
+          <input id="store-url" name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com or a product page URL">
+          <button class="btn" id="url-run" type="submit">Scan page</button>
+        </form>
+        <p class="status" id="url-status" role="status" aria-live="polite"></p>
+        <p class="hint">Works for public Shopify store pages. Password-protected stores: use the bookmark method.</p>
+      </div>
+      <div role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden>
+        <p><strong>1.</strong> Drag this button to your bookmarks bar: <a class="bookmarklet" id="bm" href="#">Ablestore scan</a></p>
+        <p><strong>2.</strong> Open your store (home, a product page, your cart) and click the bookmark. A results panel opens on that page.</p>
+        <p class="status" id="bm-help" role="status" aria-live="polite"></p>
+        <details><summary class="hint">Can't drag it? Copy the bookmark code</summary>
+          <label for="bm-code" class="hint">Create a new bookmark and paste this as its URL</label>
+          <textarea id="bm-code" readonly style="min-height:70px"></textarea>
+          <button class="btn ghost small" id="bm-copy" type="button">Copy bookmark code</button>
+        </details>
+        <p class="hint">Works on most Shopify themes, including password-protected stores you're logged into. If nothing happens, use “Paste page HTML”.</p>
+      </div>
+      <div role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" hidden>
+        <label for="html">Page HTML</label>
+        <textarea id="html" spellcheck="false" placeholder="In your browser, open a store page → right-click → View Page Source → select all → copy, then paste here."></textarea>
+        <div class="row">
+          <button class="btn" id="run" type="button">Scan this HTML</button>
+          <button class="btn ghost" id="sample" type="button">Try a sample product page</button>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="hint">Scripts in pasted HTML are removed before scanning. Styles that load from your store's CDN may not apply, so colour-contrast results can differ from the live store.</p>
+      </div>
+      <div id="results"></div>
+    </div>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <h2 id="why-h">Widgets, apps, audits, or Ablestore?</h2>
+    <p class="sub">In 2025 the US Federal Trade Commission ordered accessiBe to pay $1M for claiming its widget could make any site WCAG-compliant. A wave of new apps now promise automatic fixes instead. Here's the honest difference.</p>
+    <div class="grid3">
+      <div class="card"><h3>Overlay widget</h3><ul class="check cross">
+        <li>Adds a toolbar; the theme's missing labels, alt text and focus traps stay in place</li>
+        <li>Often conflicts with screen readers shoppers already use</li>
+        <li>Monthly fee forever, little record of what was fixed</li>
+      </ul></div>
+      <div class="card"><h3>Automated fix app</h3><ul class="check cross">
+        <li>Good at the issues a tool can detect, like missing alt text and labels</li>
+        <li>Can't tell whether your cart drawer, menu or variant picker actually works with a keyboard or screen reader</li>
+        <li>Automated code changes still need someone to review them</li>
+      </ul></div>
+      <div class="card"><h3>Ablestore</h3><ul class="check">
+        <li>Fixes the Liquid, HTML and CSS in a duplicate of your theme; you approve before it goes live</li>
+        <li>A person tests a full purchase with a keyboard and a screen reader</li>
+        <li>Before/after report, change log and an accessibility statement you can publish</li>
+      </ul></div>
+    </div>
+    <p class="hint" style="margin-top:14px">Full manual audits from specialist firms typically start around $1,250 and often stop at a report. A Fix Sprint includes the fixes.</p>
+  </div>
+</section>
+
+<section aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">How a Fix Sprint works</h2>
+    <ol class="steps">
+      <li><strong>Scan &amp; scope.</strong> Automated scan of your key templates plus a keyboard and screen-reader walkthrough of a purchase. You get a fixed quote.</li>
+      <li><strong>Fix in a duplicate theme.</strong> You approve a collaborator request with theme access only. Your live store is untouched.</li>
+      <li><strong>You review.</strong> Before/after report and change log, with a preview link. You publish when you're happy.</li>
+      <li><strong>Statement &amp; record.</strong> An accessibility statement and a dated record of the work completed.</li>
+    </ol>
+    <p style="margin-top:18px"><a href="/sample-report/">See what the report looks like</a> (sample from a demo page, not a client).</p>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="pricing-h">
+  <div class="wrap">
+    <h2 id="pricing-h">Simple, fixed pricing</h2>
+    <p class="sub">You get a fixed quote before any work starts. Nothing is charged until you approve it.</p>
+    <div class="grid3">
+      <div class="card plan">
+        <span class="tag">Start here</span>
+        <h3>Free scan</h3>
+        <div class="price">$0</div>
+        <ul class="check"><li>Automated WCAG 2.2 checks</li><li>Plain-English fixes for Shopify</li><li>Download as Markdown, CSV or PDF</li></ul>
+        <a class="btn ghost" href="#scan">Run a scan</a>
+      </div>
+      <div class="card plan featured">
+        <span class="tag">Most stores start here</span>
+        <h3>Fix Sprint</h3>
+        <div class="price">$490 <small>one-time</small></div>
+        <ul class="check"><li>5 key templates: home, collection, product, cart, one content page</li><li>Fixes made in your theme code</li><li>Manual keyboard &amp; screen-reader pass of a purchase</li><li>Before/after report and change log</li><li>Accessibility statement</li><li>Delivered in 7 business days</li></ul>
+        <a class="btn" href="#contact" data-plan="Fix Sprint">Get my fixed quote</a>
+      </div>
+      <div class="card plan">
+        <span class="tag">Stay fixed</span>
+        <h3>Monitor</h3>
+        <div class="price">$49 <small>/ month</small></div>
+        <ul class="check"><li>Monthly rescans of your key pages</li><li>Alert when a theme or app update adds new issues</li><li>Up to 1 hour of fixes a month</li><li>Updated statement &amp; work log</li><li>Or $490/year (2 months free)</li></ul>
+        <a class="btn ghost" href="#contact" data-plan="Monitor">Start monitoring</a>
+      </div>
+    </div>
+    <h3 style="margin-top:34px">Bigger store or tighter deadline?</h3>
+    <table class="addons">
+      <caption class="visually-hidden">Larger packages and add-ons</caption>
+      <thead><tr><th scope="col">Option</th><th scope="col">Price</th><th scope="col">What it adds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Fix Sprint Plus</th><td>$990</td><td>Up to 12 templates, review of installed apps that inject storefront code, mobile screen-reader pass (VoiceOver on iOS), 10 business days</td></tr>
+        <tr><th scope="row">Priority start</th><td>+$290</td><td>Work starts within 2 business days. Useful if you've received a demand letter</td></tr>
+        <tr><th scope="row">Extra template</th><td>$90 each</td><td>Blog article, search results, account pages, custom landing pages</td></tr>
+        <tr><th scope="row">Agency partner</th><td>20% off</td><td>White-label reports for agencies and freelancers. <a href="/agencies/">Details</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h">Questions</h2>
+    <details><summary>Will this make my store “100% compliant” or lawsuit-proof?</summary><p>No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. Documented, ongoing work is what helps you respond if you're ever challenged. We are not lawyers and this is not legal advice.</p></details>
+    <details><summary>Do you need my Shopify password?</summary><p>No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it.</p></details>
+    <details><summary>How is this different from an accessibility app?</summary><p>Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does.</p></details>
+    <details><summary>What about checkout?</summary><p>Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation, which is where most barriers are found.</p></details>
+    <details><summary>What about apps I've installed (reviews, popups, chat)?</summary><p>We flag barriers caused by third-party apps and fix what's in your theme's control. Where an app's own code is the problem, we document it and give you wording to send the app's developer. Fix Sprint Plus includes a review of all storefront apps.</p></details>
+    <details><summary>Does the EU's accessibility law apply to me?</summary><p>It can apply to stores outside the EU that sell to EU consumers. Microenterprises (fewer than 10 staff and no more than €2M annual turnover or balance sheet) providing services are exempt. Read our <a href="/eu-accessibility-act/">EAA guide for Shopify stores</a> and check your situation with a lawyer.</p></details>
+    <details><summary>How do I pay?</summary><p>After you approve the fixed quote, we send an invoice you can pay online by card. Monitor is billed monthly or yearly and you can cancel any time.</p></details>
+    <details><summary>What if a theme or app update breaks things again?</summary><p>That's what Monitor is for: monthly rescans, alerts, and up to an hour of fixes included.</p></details>
+  </div>
+</section>
+
+<section id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 id="contact-h">Get a fixed quote or ask a question</h2>
+    <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p>
+    <form class="card intake" id="intake">
+      <div class="grid2">
+        <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="grid2">
+        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="url" placeholder="https://" required></div>
+        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
+      </div>
+      <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>
+      <input type="hidden" id="f-scan" name="scan"><input type="hidden" id="f-source" name="source">
+      <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="hint">We use your details only to reply to this request. See our <a href="/privacy/">privacy notice</a>.</p>
+      <div><button class="btn" type="submit">Send request</button> <span class="status" id="form-status" role="status" aria-live="polite"></span></div>
+    </form>
+  </div>
+</section>

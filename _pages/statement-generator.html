@@ -1,0 +1,82 @@
+<!--
+title: Free accessibility statement generator for Shopify stores (EAA & ADA) | Ablestore
+description: Generate an honest accessibility statement for your Shopify store in two minutes. Covers what the European Accessibility Act expects, a feedback contact and known limitations. Free, nothing stored.
+path: /tools/accessibility-statement-generator/
+nav: Accessibility statement generator
+schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Accessibility statement generator for Shopify stores","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"Ablestore"}}
+-->
+<div class="wrap narrow">
+  <p class="breadcrumb"><a href="/">Home</a> › Tools › Statement generator</p>
+  <h1>Accessibility statement generator for Shopify stores</h1>
+  <p class="lede">Fill in the form and copy the result into a new page in Shopify (Online Store → Pages). Nothing you type leaves your browser.</p>
+  <p class="note">A statement should describe reality. Don't claim conformance you haven't tested. This generator writes "partially conforms" by default, which is the honest position for most stores.</p>
+
+  <form id="sg" class="card intake" style="margin-top:22px">
+    <div class="grid2">
+      <div><label for="sg-name">Store or company name</label><input id="sg-name" required value=""></div>
+      <div><label for="sg-url">Store URL</label><input id="sg-url" type="url" placeholder="https://" required></div>
+    </div>
+    <div class="grid2">
+      <div><label for="sg-email">Accessibility contact email</label><input id="sg-email" type="email" required></div>
+      <div><label for="sg-phone">Phone <span class="hint">(optional)</span></label><input id="sg-phone" type="tel"></div>
+    </div>
+    <div class="grid2">
+      <div><label for="sg-status">Conformance status</label>
+        <select id="sg-status"><option value="partial">Partially conforms to WCAG 2.2 AA</option><option value="working">Working towards WCAG 2.2 AA (not yet assessed)</option><option value="full">Fully conforms to WCAG 2.2 AA (only if independently tested)</option></select></div>
+      <div><label for="sg-date">Date of last assessment</label><input id="sg-date" type="date"></div>
+    </div>
+    <div><label for="sg-method">How was it assessed?</label>
+      <select id="sg-method"><option value="self">Self-assessment with automated tools and manual checks</option><option value="external">External review by an accessibility specialist</option><option value="auto">Automated scan only</option></select></div>
+    <div><label for="sg-known">Known limitations <span class="hint">(one per line, optional)</span></label>
+      <textarea id="sg-known" style="min-height:90px;font-family:inherit;font-size:16px" placeholder="Some older product videos do not have captions yet.&#10;The third-party reviews widget is not fully keyboard accessible."></textarea></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:6px">Include</legend>
+      <label style="font-weight:400"><input type="checkbox" id="sg-eu" checked style="width:auto"> Section for EU customers (European Accessibility Act)</label>
+      <label style="font-weight:400"><input type="checkbox" id="sg-days" checked style="width:auto"> Commit to reply to accessibility feedback within 5 business days</label>
+    </fieldset>
+    <div><button class="btn" type="submit">Generate statement</button></div>
+  </form>
+
+  <div id="sg-out" hidden style="margin-top:22px">
+    <h2>Your statement</h2>
+    <output class="statement" id="sg-text" for="sg"></output>
+    <div class="row">
+      <button class="btn" type="button" id="sg-copy">Copy text</button>
+      <button class="btn ghost" type="button" id="sg-dl">Download (.txt)</button>
+      <span class="status" id="sg-status-msg" role="status" aria-live="polite"></span>
+    </div>
+    <div class="upsell">
+      <strong>Next: make the statement true.</strong>
+      <p style="margin:6px 0 12px">Run the free scan to find your known limitations, or let us fix them and update this statement with a dated record of the work.</p>
+      <a class="btn" href="/#scan">Scan my store</a> <a class="btn ghost" href="/#pricing">See the Fix Sprint</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  $("sg-date").value = new Date().toISOString().slice(0,10);
+  function fmt(d){try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
+  $("sg").addEventListener("submit", e=>{
+    e.preventDefault();
+    const n = $("sg-name").value.trim(), u = $("sg-url").value.trim(), em = $("sg-email").value.trim(), ph = $("sg-phone").value.trim();
+    const st = {partial:"partially conforms to", working:"is working towards conformance with", full:"fully conforms to"}[$("sg-status").value];
+    const method = {self:"a self-assessment using automated testing tools and manual keyboard and screen-reader checks", external:"an external review by an accessibility specialist, including manual keyboard and screen-reader testing", auto:"automated testing tools. Automated tools cover only part of the WCAG criteria, so further manual testing is planned"}[$("sg-method").value];
+    const known = $("sg-known").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    let t = `Accessibility statement for ${n}\n\n`;
+    t += `${n} wants everyone to be able to browse and buy from ${u}, including people who use assistive technologies such as screen readers, screen magnifiers, voice control or keyboard-only navigation.\n\n`;
+    t += `Conformance status\nOur website ${st} the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA. ${$("sg-status").value==="partial"?"Partially conforms means that some parts of the content do not yet fully conform.":""}\n\n`;
+    t += `How we assessed this website\nWe last assessed this website on ${fmt($("sg-date").value)} through ${method}.\n\n`;
+    if(known.length){ t += `Known limitations\nDespite our efforts, some content may not yet be fully accessible. We are aware of the following:\n` + known.map(k=>"- "+k).join("\n") + `\nWe are working to fix these issues.\n\n`; }
+    t += `Checkout\nOur checkout is provided by Shopify. Shopify publishes its own accessibility commitments for its checkout.\n\n`;
+    t += `Feedback and contact\nIf you have difficulty using any part of this website, or need information in another format, please contact us:\n- Email: ${em}\n${ph?"- Phone: "+ph+"\n":""}`;
+    if($("sg-days").checked) t += `We aim to reply to accessibility feedback within 5 business days.\n`;
+    t += `\n`;
+    if($("sg-eu").checked){ t += `Customers in the European Union\nThis statement describes how our online store meets the accessibility requirements that apply to e-commerce services under the European Accessibility Act (Directive (EU) 2019/882), as implemented in national law, assessed against WCAG 2.2 Level AA as referenced by EN 301 549. If you are not satisfied with our response to your feedback, you may contact the market surveillance authority responsible for accessibility in your country.\n\n`; }
+    t += `This statement was last updated on ${fmt(new Date().toISOString().slice(0,10))}.`;
+    $("sg-text").textContent = t; $("sg-out").hidden = false; $("sg-text").focus && $("sg-out").scrollIntoView({behavior:"smooth"});
+    try{ if(window.ABLESTORE && window.ABLESTORE.apiBase) navigator.sendBeacon(window.ABLESTORE.apiBase+"/api/event", JSON.stringify({e:"statement_generated",d:{},p:location.pathname})); }catch(_){}
+  });
+  $("sg-copy").onclick = async ()=>{try{await navigator.clipboard.writeText($("sg-text").textContent);$("sg-status-msg").textContent="Copied to clipboard."}catch(e){$("sg-status-msg").textContent="Copy failed: use Download instead."}};
+  $("sg-dl").onclick = ()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("sg-text").textContent],{type:"text/plain"}));a.download="accessibility-statement.txt";document.body.appendChild(a);a.click();a.remove()};
+})();
+</script>

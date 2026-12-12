@@ -1,9 +1,15 @@
-# Ablestore
+# Ablestore — getablestore.com
 
-Website and free WCAG scanner for Ablestore, an accessibility-fix service for Shopify stores.
+Static site (GitHub Pages) + free Cloudflare Worker API + free GitHub Actions monitor. Zero recurring cost.
 
-- `index.html`: the whole site (single self-contained page). Deploy as-is to GitHub Pages, Cloudflare Pages or Netlify.
-- Before going public, set `CONTACT_EMAIL` at the top of the script to the real business inbox.
-- Scanner engine: [axe-core](https://github.com/dequelabs/axe-core) 4.10.3, MPL-2.0, loaded unmodified from cdnjs. Because we don't modify or redistribute its source files, MPL obligations are met by attribution (see footer).
-- `tests/test_site.py`: Playwright test. It runs the sample scan, the bookmarklet, and an axe self-audit of the site (it must stay at 0 violations).
-  `python3 tests/test_site.py index.html path/to/axe.min.js`
+## Layout
+- `_pages/*.html` — page bodies with a metadata comment. **Edit these, then run `python3 build.py`**, which writes
+  the published HTML (`index.html`, `agencies/index.html`, …), `sitemap.xml` and `robots.txt`.
+- `assets/site.css`, `assets/site.js` (config: `contactEmail`, `apiBase`, `cfBeacon`), `assets/scanner.js` (free scanner).
+- `worker/` — Cloudflare Worker: contact form → D1 + email, URL fetch for the scanner, anonymous funnel counters. See `worker/README.md`.
+- `monitor/` — Monitor product: monthly axe-core scans with history and regression alerts on GitHub Actions (run it from a private repo).
+- `tests/test_site.py` — Playwright: axe self-audit of every page at desktop and mobile widths (must be 0 violations), scanner, downloads, bookmarklet, statement generator, form fallback.
+  `pip install playwright && playwright install chromium && python3 tests/test_site.py path/to/axe.min.js` (axe from `npm i axe-core@4.10.3`).
+
+Scanner engine: [axe-core](https://github.com/dequelabs/axe-core) 4.10.3 (MPL-2.0), loaded unmodified from cdnjs; attribution in the footer.
+Until `apiBase` is set, the form falls back to `mailto:` and the URL-scan tab is hidden, so the site works with or without the Worker.

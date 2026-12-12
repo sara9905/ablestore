@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /_pages/
+Disallow: /worker/
+Disallow: /monitor/
+
+Sitemap: https://getablestore.com/sitemap.xml

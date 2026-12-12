@@ -1,0 +1,24 @@
+name = "ablestore-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Optional (needs a DNS change, so it's off by default): serve on api.getablestore.com instead of *.workers.dev
+# routes = [ { pattern = "api.getablestore.com", custom_domain = true } ]
+
+[vars]
+ALLOWED_ORIGINS = "https://getablestore.com,https://www.getablestore.com"
+FORM_FROM = "forms@getablestore.com"
+# LEAD_TO must be a VERIFIED destination address in Email Routing (sending to it is free).
+LEAD_TO = "REPLACE_WITH_VERIFIED_INBOX@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ablestore"
+database_id = "ec4ea5c3-67db-4eea-b7ed-152cdbda0927"
+
+[[send_email]]
+name = "LEAD_MAIL"
+destination_address = "REPLACE_WITH_VERIFIED_INBOX@gmail.com"
+
+# Secret (set with: npx wrangler secret put HASH_SALT) — any random string, used to hash IPs for rate limiting.

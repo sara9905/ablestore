@@ -1,0 +1,2 @@
+{ "name": "ablestore-monitor", "private": true, "type": "module",
+  "dependencies": { "axe-core": "4.10.3", "playwright": "^1.49.0" } }
