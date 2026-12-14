@@ -69,7 +69,7 @@ schema: {"@context":"https://schema.org","@type":"Article","headline":"Shopify s
   <p>A badge placed over a product photo has a different background on every image. Put the text on a solid shape that meets 4.5:1, instead of checking photos one by one.</p>
 
   <h3>3. Add hidden labels for screen readers</h3>
-  <p>Many themes, including Shopify's own Dawn, already include these; open your theme's price snippet to check. If yours doesn't, wrap each price with a hidden label:</p>
+  <p>Many themes, including Shopify's own <a href="/guides/shopify-dawn-theme-accessibility/">Dawn</a>, already include these; open your theme's price snippet to check. If yours doesn't, wrap each price with a hidden label:</p>
 <pre><code>&lt;s class="price__compare"&gt;
   &lt;span class="visually-hidden"&gt;Regular price&lt;/span&gt;
   {{ product.compare_at_price | money }}

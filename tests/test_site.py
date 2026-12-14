@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AXE = pathlib.Path(sys.argv[1]).read_text()
-PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/",
+PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/", "/guides/shopify-dawn-theme-accessibility/",
          "/tools/accessibility-statement-generator/", "/sample-report/", "/accessibility/", "/privacy/", "/terms/", "/404.html"]
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
