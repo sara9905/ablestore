@@ -1,0 +1,23 @@
+name: Unpack Dawn guide (one-time)
+on:
+  push:
+    paths: ["dawn-update.zip"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack, commit, remove zip and this workflow
+        run: |
+          unzip -o dawn-update.zip -d .
+          git rm -q --cached dawn-update.zip
+          rm -f dawn-update.zip
+          git rm -q .github/workflows/unpack-dawn.yml
+          git add -A
+          git config user.name "ablestore-bot"
+          git config user.email "hello@getablestore.com"
+          git commit -m "New guide: Is Shopify's Dawn theme accessible?"
+          git push
