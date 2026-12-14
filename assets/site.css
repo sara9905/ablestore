@@ -135,6 +135,9 @@ form.intake{display:grid;gap:14px}
 .prose table{border-collapse:collapse;width:100%;font-size:15px}
 .prose th,.prose td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .prose th{background:#F2EFE9}
+.prose pre{background:#F6F3EE;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;max-width:100%}
+.prose code{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.prose pre code{font-size:inherit}
 .toc{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 22px}
 .breadcrumb{font-size:14px;color:var(--ink-2);margin-top:24px}
 .breadcrumb a{color:var(--ink-2)}

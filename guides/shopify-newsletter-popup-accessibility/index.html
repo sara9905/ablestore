@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessible Newsletter Popups on Shopify: Test and Fix</title>
+<meta name="description" content="Newsletter popups trap keyboard users and confuse screen readers. A 3-minute test, what to ask your popup app, and theme code for an accessible popup.">
+
+<link rel="canonical" href="https://getablestore.com/guides/shopify-newsletter-popup-accessibility/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ablestore">
+<meta property="og:title" content="Accessible Newsletter Popups on Shopify: Test and Fix">
+<meta property="og:description" content="Newsletter popups trap keyboard users and confuse screen readers. A 3-minute test, what to ask your popup app, and theme code for an accessible popup.">
+<meta property="og:url" content="https://getablestore.com/guides/shopify-newsletter-popup-accessibility/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Accessible newsletter popups on Shopify", "author": {"@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/"}, "publisher": {"@type": "Organization", "name": "Ablestore"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://getablestore.com/"}, {"@type": "ListItem", "position": 2, "name": "Newsletter popup accessibility", "item": "https://getablestore.com/guides/shopify-newsletter-popup-accessibility/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+    <nav class="main" aria-label="Main"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li></ul></nav>
+    <details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li><li><a href="/#contact">Contact</a></li></ul></nav></details>
+    <a class="btn headcta" href="/#scan">Scan my store</a>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Newsletter popup accessibility</p>
+  <h1>Accessible newsletter popups on Shopify</h1>
+  <p class="lede">A "10% off" popup is often the first thing a new visitor meets. If a keyboard or screen reader user can't find it, fill it in or close it, it isn't just a missed signup: it can block the whole store.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#fail">How popups fail</a></li><li><a href="#test">Test it in 3 minutes</a></li><li><a href="#app">If the popup comes from an app</a></li><li><a href="#code">If the popup is in your theme</a></li></ul></nav>
+
+  <h2 id="fail">How popups fail</h2>
+  <ul>
+    <li><strong>Focus stays behind the popup.</strong> The popup appears, but keyboard focus is still on the page underneath, so a keyboard user tabs through links they can't see and a screen reader user may not know the popup exists (2.4.3, Focus Order).</li>
+    <li><strong>No way out.</strong> The close button is an icon with no name, can't be reached with Tab, or Escape does nothing. If focus can't leave the popup, that's a keyboard trap (2.1.2, No Keyboard Trap).</li>
+    <li><strong>No label on the email field.</strong> Placeholder text like "Your email" disappears when you type and isn't a reliable label (3.3.2, Labels or Instructions; 1.3.1, Info and Relationships). Without <code>autocomplete="email"</code>, browsers also can't fill it in for people who rely on that (1.3.5, Identify Input Purpose).</li>
+    <li><strong>Silent success and errors.</strong> "Thanks for subscribing" or "Enter a valid email" appears on screen but a screen reader says nothing (4.1.3, Status Messages; 3.3.1, Error Identification).</li>
+    <li><strong>It doesn't fit on a phone.</strong> At 320px wide or 400% zoom, the close button is pushed off-screen (1.4.10, Reflow).</li>
+    <li><strong>Slide-in bars cover what you're focused on.</strong> A sticky bar at the bottom of the screen can hide the link or button a keyboard user is on. WCAG 2.2 added 2.4.11 (Focus Not Obscured, Minimum) for exactly this.</li>
+  </ul>
+
+  <h2 id="test">Test it in 3 minutes</h2>
+  <p>Open your store in a private window so the popup shows, and put the mouse aside.</p>
+  <ol>
+    <li>When the popup appears, press Tab. Does focus move into the popup, and can you see where it is?</li>
+    <li>Can you reach the email field, the submit button and the close button with Tab and Shift+Tab?</li>
+    <li>Press Escape. Does the popup close? After closing, are you back on the page where you were, rather than at the bottom or nowhere?</li>
+    <li>Submit an empty or wrong email. Is the error shown next to the field in words?</li>
+    <li>Zoom the browser to 400% (or use a phone). Can you still see and reach the close button?</li>
+  </ol>
+  <p>Then repeat steps 1 to 3 with a screen reader. Do you hear the popup's title, the field's label ("Email") and the close button's name? Our <a href="/guides/test-shopify-store-screen-reader/">screen reader test guide</a> covers the basic keys.</p>
+
+  <h2 id="app">If the popup comes from an app</h2>
+  <p>Most Shopify popups come from email marketing or form apps, and you can't edit their code. You still have options:</p>
+  <ul>
+    <li><strong>Check the settings.</strong> Many apps let you choose a delay, show the popup only once, or use a smaller embedded form instead. A form in the footer or on a page is easier for everyone than a popup.</li>
+    <li><strong>Report it to the app developer</strong> with exactly what failed in the test above. Specific reports ("Escape doesn't close the popup; the close button has no accessible name") get fixed faster than "it's not accessible".</li>
+    <li><strong>Switch off or replace</strong> the popup if a basic test fails and the developer can't fix it. A blocking popup costs you more customers than the signups it brings.</li>
+  </ul>
+
+  <h2 id="code">If the popup is in your theme</h2>
+  <p>The native HTML <code>&lt;dialog&gt;</code> element does most of the hard work. Opened with <code>showModal()</code>, it moves focus inside, makes the page behind it unreachable, and closes on Escape. Work in a duplicate theme first.</p>
+<pre><code>&lt;dialog id="newsletter" aria-labelledby="nl-title"&gt;
+  &lt;h2 id="nl-title"&gt;Get 10% off your first order&lt;/h2&gt;
+  {% form 'customer', id: 'nl-form' %}
+    &lt;input type="hidden" name="contact[tags]" value="newsletter"&gt;
+    &lt;label for="nl-email"&gt;Email&lt;/label&gt;
+    &lt;input id="nl-email" type="email" name="contact[email]"
+           autocomplete="email" required&gt;
+    &lt;button type="submit"&gt;Subscribe&lt;/button&gt;
+  {% endform %}
+  &lt;button type="button" class="nl-close"&gt;No thanks&lt;/button&gt;
+&lt;/dialog&gt;</code></pre>
+<pre><code>const dlg = document.getElementById('newsletter');
+let opener = null;
+
+function openNewsletter() {
+  try { if (localStorage.getItem('nl-seen')) return; } catch (e) {}
+  opener = document.activeElement;
+  dlg.showModal();
+}
+dlg.querySelector('.nl-close').addEventListener('click', () =&gt; dlg.close());
+dlg.addEventListener('close', () =&gt; {
+  try { localStorage.setItem('nl-seen', '1'); } catch (e) {}
+  if (opener &amp;&amp; opener.focus) opener.focus();   // back to where they were
+});
+setTimeout(openNewsletter, 8000);</code></pre>
+  <p>A few notes:</p>
+  <ul>
+    <li><strong>Use a visible text close button.</strong> "No thanks" or "Close" needs no extra ARIA. If you use an × icon, give the button <code>aria-label="Close"</code> and make it at least 24 by 24 pixels (2.5.8, Target Size).</li>
+    <li><strong>Announce the result.</strong> Shopify reloads the page after the form is sent. Show the message near the form inside an element with <code>role="status"</code>, and show errors as text next to the field. In Liquid, <code>form.posted_successfully?</code> and <code>form.errors</code> tell you which to show.</li>
+    <li><strong>Keep it small on mobile.</strong> Use <code>max-width</code> and <code>max-height</code> with scrolling inside the dialog, so the close button is always reachable.</li>
+    <li><strong>Show it once.</strong> The <code>localStorage</code> check above stops it from coming back on every page.</li>
+  </ul>
+
+  <p>This guide describes common barriers and fixes. It isn't legal advice, and following it doesn't guarantee that your store meets any standard or law. The <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a> covers the rest of the store.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Rather have it done?</h2>
+    <p>Start with a <a href="/#scan">free scan</a> of your home page. A Fix Sprint fixes popups, menus, product pages and the cart in a copy of your theme, with manual keyboard and screen-reader testing, for $490 fixed. Where an app's own code is the problem, we document it and give you wording to send its developer.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Published: December 2026. Success criteria from <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> (1.3.1, 1.3.5, 1.4.10, 2.1.2, 2.4.3, 2.4.11, 2.5.8, 3.3.1, 3.3.2, 4.1.3).</p>
+</div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p></div>
+    <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/shopify-variant-swatches-accessibility/">Swatch fixes</a></li><li><a href="/guides/shopify-sale-price-badge-contrast/">Price contrast checker</a></li><li><a href="/guides/shopify-newsletter-popup-accessibility/">Popup fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+  </div>
+  <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
+</div></footer>
+<script src="/assets/site.js"></script>
+
+</body>
+</html>
