@@ -1,0 +1,93 @@
+<!--
+title: Accessible Colour Swatches on Shopify: Test and Fix
+description: Why Shopify colour swatches and variant pickers block keyboard and screen reader shoppers, a 5-minute test, and theme-code fixes. WCAG 2.2 AA.
+path: /guides/shopify-variant-swatches-accessibility/
+updated: 2026-12-14
+nav: Swatch and variant accessibility
+schema: {"@context":"https://schema.org","@type":"Article","headline":"Accessible colour swatches and variant pickers on Shopify","author":{"@type":"Organization","name":"Ablestore","url":"https://getablestore.com/"},"publisher":{"@type":"Organization","name":"Ablestore"},"datePublished":"2026-12-14","dateModified":"2026-12-14"}
+-->
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Swatch and variant accessibility</p>
+  <h1>Accessible colour swatches and variant pickers on Shopify</h1>
+  <p class="lede">Colour swatches look great. For some shoppers they're also where buying stops: if a customer can't tell which colour they picked, or can't pick one without a mouse, they can't add the product to their cart.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#why">Why swatches fail</a></li><li><a href="#test">Test it in 5 minutes</a></li><li><a href="#fix">The fixes</a></li></ul></nav>
+
+  <h2 id="why">Why swatches fail</h2>
+  <h3>1. Colour is the only label</h3>
+  <p>A row of coloured circles tells a colour-blind or screen reader user nothing. WCAG 2.2 success criterion 1.4.1 (Use of Color) says colour can't be the only way to convey information. A visible text name fixes this.</p>
+  <h3>2. No name for screen readers</h3>
+  <p>Many themes build swatches from <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code> elements, so a screen reader may say only "clickable". Criterion 4.1.2 (Name, Role, Value) requires every control to have a name and a role, and 1.3.1 (Info and Relationships) requires a group like "Colour" to exist in the code, not just visually.</p>
+  <h3>3. Keyboard users get stuck</h3>
+  <p>If swatches only respond to the mouse, keyboard users can't choose them (2.1.1 Keyboard). If the focus ring is removed, they can't see where they are (2.4.7 Focus Visible). WCAG 2.2 adds 2.4.11 (Focus Not Obscured, Minimum): a sticky header shouldn't completely cover the focused swatch.</p>
+  <h3>4. The selected state is too faint</h3>
+  <p>A thin pale border is easy to miss. Criterion 1.4.11 (Non-text Contrast) asks for at least 3:1 contrast for the parts of a control needed to understand its state. Don't rely on colour alone (1.4.1): add a thicker border, a tick or bold text.</p>
+  <h3>5. Tiny targets</h3>
+  <p>Criterion 2.5.8 (Target Size, Minimum) asks for pointer targets of at least 24 by 24 CSS pixels, with some exceptions.</p>
+
+  <h2 id="test">Test it in 5 minutes</h2>
+  <p><strong>Keyboard (2 minutes).</strong> Open a product with variants and put the mouse aside.</p>
+  <ol>
+    <li>Press Tab to reach the options. Can you always see where focus is?</li>
+    <li>Can you choose each option with Space or the arrow keys?</li>
+    <li>Does the price or image update?</li>
+    <li>Can you then reach and press Add to cart?</li>
+  </ol>
+  <p><strong>Screen reader (3 minutes).</strong> Use VoiceOver (Mac or iPhone), TalkBack (Android) or NVDA (free, Windows). Our <a href="/guides/test-shopify-store-screen-reader/">screen reader test guide</a> covers the basic keys.</p>
+  <ol>
+    <li>Do you hear the group name ("Colour") and each option's name ("Navy")?</li>
+    <li>Do you hear which one is selected?</li>
+    <li>Do you hear when an option is sold out?</li>
+  </ol>
+  <p>Any "no" is a barrier worth fixing. This quick check doesn't cover everything; the <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a> covers the rest of the store.</p>
+
+  <h2 id="fix">The fixes</h2>
+  <p>Make changes in a duplicate theme first (Online Store › Themes › … › Duplicate), and retest after every change.</p>
+  <h3>1. Use a fieldset and legend for each option group</h3>
+<pre><code>{% for option in product.options_with_values %}
+  &lt;fieldset class="swatch-group"&gt;
+    &lt;legend&gt;{{ option.name }}&lt;/legend&gt;
+    {% for value in option.values %}
+      {%- comment -%} radio + label, see below {%- endcomment -%}
+    {% endfor %}
+  &lt;/fieldset&gt;
+{% endfor %}</code></pre>
+
+  <h3>2. Use real radio inputs with visible labels</h3>
+  <p>Radio buttons give you arrow-key support and announce their selected state for free. Style the label as the swatch.</p>
+<pre><code>{% assign id = 'opt-' | append: option.position | append: '-' | append: forloop.index %}
+&lt;input type="radio" id="{{ id }}"
+       name="{{ option.name | escape }}"
+       value="{{ value | escape }}"
+       {% if option.selected_value == value %}checked{% endif %}&gt;
+&lt;label for="{{ id }}"&gt;
+  &lt;span class="swatch" data-color="{{ value | handle }}" aria-hidden="true"&gt;&lt;/span&gt;
+  &lt;span class="swatch-name"&gt;{{ value }}&lt;/span&gt;
+&lt;/label&gt;</code></pre>
+  <p>The colour chip is decorative (<code>aria-hidden="true"</code>); the text name carries the meaning. How a colour name maps to a chip colour depends on your theme, so treat that part of the example as a placeholder.</p>
+
+  <h3>3. Make focus and the selected state obvious</h3>
+<pre><code>input[type="radio"]:focus-visible + label { outline: 3px solid #1a1a1a; outline-offset: 2px; }
+input[type="radio"]:checked + label { box-shadow: 0 0 0 3px #1a1a1a; }
+input[type="radio"]:checked + label .swatch-name { font-weight: 700; }
+.swatch { min-width: 24px; min-height: 24px; }</code></pre>
+  <p>Check the border against your background with a free contrast checker (3:1 or better). Don't hide the radio with <code>display: none</code>, because that removes it from the keyboard; hide it visually and keep it focusable.</p>
+
+  <h3>4. Add ARIA only where HTML can't say it</h3>
+  <p>Native radios with labels usually need no ARIA. Add it only for what HTML can't express:</p>
+  <ul>
+    <li><strong>Sold out:</strong> use <code>disabled</code> where the option can't be chosen, or put "(sold out)" in the label text.</li>
+    <li><strong>Price changes after a choice:</strong> announce them with a polite live region (<code>aria-live="polite"</code>), which relates to 4.1.3 (Status Messages).</li>
+  </ul>
+  <p>Don't add <code>role</code> or <code>aria-label</code> to elements that already have the right meaning. Wrong ARIA is worse than none.</p>
+
+  <p>This guide describes common barriers and fixes. It isn't legal advice, and following it doesn't guarantee that your store meets any standard or law.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Rather have it done?</h2>
+    <p>Start with a <a href="/#scan">free scan</a> of your product page. A Fix Sprint fixes variant pickers and four other key templates in a copy of your theme, with manual keyboard and screen-reader testing, for $490 fixed.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Published: December 2026. Success criteria from <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> (1.3.1, 1.4.1, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3).</p>
+</div>
