@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify Cart Drawer Accessibility: Test and Fix It</title>
+<meta name="description" content="Test your Shopify cart drawer with a keyboard and screen reader in five minutes, then fix focus, labels and announcements in your theme code. WCAG 2.2 AA.">
+
+<link rel="canonical" href="https://getablestore.com/guides/shopify-cart-drawer-accessibility/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ablestore">
+<meta property="og:title" content="Shopify Cart Drawer Accessibility: Test and Fix It">
+<meta property="og:description" content="Test your Shopify cart drawer with a keyboard and screen reader in five minutes, then fix focus, labels and announcements in your theme code. WCAG 2.2 AA.">
+<meta property="og:url" content="https://getablestore.com/guides/shopify-cart-drawer-accessibility/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Shopify cart drawer accessibility: test and fix it", "author": {"@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/"}, "publisher": {"@type": "Organization", "name": "Ablestore"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://getablestore.com/"}, {"@type": "ListItem", "position": 2, "name": "Cart drawer accessibility", "item": "https://getablestore.com/guides/shopify-cart-drawer-accessibility/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+    <nav class="main" aria-label="Main"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li></ul></nav>
+    <details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li><li><a href="/#contact">Contact</a></li></ul></nav></details>
+    <a class="btn headcta" href="/#scan">Scan my store</a>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Cart drawer accessibility</p>
+  <h1>Shopify cart drawer accessibility: test it and fix it</h1>
+  <p class="lede">The slide-out cart is the last step before checkout, and one of the most common places a keyboard or screen reader user gets stuck. Here's a five-minute test, and the code patterns that fix what it finds.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#test">The five-minute test</a></li><li><a href="#fix">How to fix each problem</a></li><li><a href="#apps">Apps and theme updates</a></li></ul></nav>
+
+  <h2 id="test">The five-minute test</h2>
+  <p>Open a product page, put the mouse aside, and use only the keyboard. Then repeat with a screen reader on (VoiceOver on a Mac: Command+F5; NVDA on Windows, free from NV Access). If you've never used one, our <a href="/guides/test-shopify-store-screen-reader/">screen reader test guide</a> covers the basic keys.</p>
+  <table>
+    <caption class="visually-hidden">Cart drawer checks</caption>
+    <thead><tr><th scope="col">Do this</th><th scope="col">A pass looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Tab to Add to cart and press Enter</td><td>The drawer opens and keyboard focus moves into it. A screen reader announces the cart, or that the item was added.</td></tr>
+      <tr><td>Press Tab repeatedly</td><td>Focus moves through the drawer's items and buttons and stays inside it. It doesn't wander into the page behind.</td></tr>
+      <tr><td>Listen to the quantity and remove buttons</td><td>Each has a name such as "Increase quantity for Linen Shirt" or "Remove Linen Shirt", not just "button".</td></tr>
+      <tr><td>Change the quantity or remove an item</td><td>The new quantity or total is announced, and focus lands somewhere sensible, not back at the top of the page.</td></tr>
+      <tr><td>Press Escape</td><td>The drawer closes and focus returns to the button that opened it.</td></tr>
+      <tr><td>Tab to the cart icon in the header</td><td>It's announced with a name and the item count, such as "Cart, 2 items".</td></tr>
+      <tr><td>Zoom the browser to 200% and narrow the window</td><td>The checkout button can still be reached and nothing is cut off.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="fix">How to fix each problem</h2>
+  <p>The file names vary by theme, but cart drawers usually live in a section or snippet named something like <code>cart-drawer.liquid</code>, with a matching JavaScript file. Always make changes in a duplicate theme first (Online Store › Themes › … › Duplicate).</p>
+
+  <h3>1. Tell assistive technology it's a dialog</h3>
+  <p>The drawer's container should be a modal dialog with a name (WCAG 1.3.1, 4.1.2):</p>
+  <pre><code>&lt;div id="CartDrawer" role="dialog" aria-modal="true" aria-labelledby="CartDrawer-Title" tabindex="-1"&gt;
+  &lt;h2 id="CartDrawer-Title"&gt;Your cart&lt;/h2&gt;
+  …
+&lt;/div&gt;</code></pre>
+  <p>The header cart link or button can say whether the drawer is open with <code>aria-expanded="true"</code> or <code>"false"</code>, updated by your script.</p>
+
+  <h3>2. Move focus in, keep it in, bring it back</h3>
+  <p>When the drawer opens, move focus to the drawer or its heading. While it's open, make the rest of the page unreachable: the simplest modern way is to add the <code>inert</code> attribute to the page's main content and header. On close, remove <code>inert</code> and return focus to the element that opened the drawer (WCAG 2.1.2, 2.4.3).</p>
+  <pre><code>let opener;
+function openCart(trigger) {
+  opener = trigger;
+  drawer.hidden = false;
+  document.querySelector('main').inert = true;
+  drawer.querySelector('#CartDrawer-Title').focus(); // give the heading tabindex="-1"
+}
+function closeCart() {
+  drawer.hidden = true;
+  document.querySelector('main').inert = false;
+  if (opener) opener.focus();
+}
+drawer.addEventListener('keydown', e =&gt; { if (e.key === 'Escape') closeCart(); });</code></pre>
+  <p>If the drawer is opened by Add to cart rather than the cart icon, return focus to the Add to cart button.</p>
+
+  <h3>3. Name every icon button</h3>
+  <p>Quantity, remove and close buttons often contain only an icon. Give each one a name that includes the product, so a list of buttons still makes sense (WCAG 4.1.2):</p>
+  <pre><code>&lt;button type="button" aria-label="Increase quantity for {{ item.product.title | escape }}"&gt;+&lt;/button&gt;
+&lt;button type="button" aria-label="Remove {{ item.product.title | escape }}"&gt;…&lt;/button&gt;
+&lt;button type="button" aria-label="Close cart"&gt;…&lt;/button&gt;</code></pre>
+  <p>Hide the decorative SVG icons inside them with <code>aria-hidden="true"</code>, and make sure each button is at least 24 by 24 pixels (WCAG 2.5.8).</p>
+
+  <h3>4. Announce changes</h3>
+  <p>Add a polite live region that exists when the page loads, and put a short message in it after each cart update (WCAG 4.1.3):</p>
+  <pre><code>&lt;div id="CartStatus" class="visually-hidden" role="status"&gt;&lt;/div&gt;
+
+document.getElementById('CartStatus').textContent = 'Linen Shirt added. Cart total $59.00.';</code></pre>
+  <p>Keep messages short, and don't announce on every keystroke.</p>
+
+  <h3>5. Give the cart icon a count</h3>
+  <p>A cart link that shows only an icon and a bubble needs a text name, for example a visually hidden span: <code>Cart, {{ cart.item_count }} items</code>. Update it whenever the bubble updates.</p>
+
+  <h3>6. Make prices read correctly</h3>
+  <p>Sale prices often read as "$89 $59". Add hidden labels such as "Regular price" and "Sale price", and check the contrast of struck-through prices and discount badges (WCAG 1.3.1, 1.4.3).</p>
+
+  <h2 id="apps">Apps and theme updates</h2>
+  <p>Many current themes already handle part of this. Upsell, free-shipping-bar and subscription apps often inject their own markup into the drawer, and that's where new barriers usually appear. Re-run this test after installing a cart app or updating your theme. For the rest of the store, use the <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a>.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Rather have it done?</h2>
+    <p>A Fix Sprint fixes the cart drawer and four other key templates in a copy of your theme, with manual keyboard and screen-reader testing, for $490 fixed. See a <a href="/sample-report/">sample report</a>.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Published: December 2026. Success criteria from <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>; dialog pattern from the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI-ARIA Authoring Practices</a>.</p>
+</div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p></div>
+    <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+  </div>
+  <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
+</div></footer>
+<script src="/assets/site.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!--
+title: How to Test Your Shopify Store With a Screen Reader
+description: A 15-minute screen reader test for Shopify stores using free VoiceOver or NVDA: the keys you need, the purchase path to follow, and what to write down.
+path: /guides/test-shopify-store-screen-reader/
+updated: 2026-12-14
+nav: Screen reader test
+schema: {"@context":"https://schema.org","@type":"HowTo","name":"Test a Shopify store with a screen reader","totalTime":"PT15M","tool":[{"@type":"HowToTool","name":"VoiceOver (Mac or iPhone) or NVDA (Windows)"}],"step":[{"@type":"HowToStep","name":"Turn on a screen reader","text":"Use VoiceOver on a Mac (Command+F5) or install the free NVDA screen reader on Windows."},{"@type":"HowToStep","name":"Check the home page structure","text":"Move by headings and landmarks and check the page makes sense."},{"@type":"HowToStep","name":"Search and open a product","text":"Use the search field and open a product from a collection."},{"@type":"HowToStep","name":"Choose options and add to cart","text":"Select a size and colour and add the product to the cart, listening for each announcement."},{"@type":"HowToStep","name":"Reach checkout","text":"Change the quantity in the cart and move on to checkout."},{"@type":"HowToStep","name":"Write down what failed","text":"Note the page, the control, what you heard and what you expected."}]}
+-->
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Screen reader test</p>
+  <h1>How to test your Shopify store with a screen reader</h1>
+  <p class="lede">Automated scanners catch only part of what stops blind shoppers. The rest you find by listening. You don't need to be an expert: follow one purchase from the home page to checkout and note where you get stuck.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#setup">Pick a screen reader</a></li><li><a href="#keys">The keys you need</a></li><li><a href="#path">The 15-minute purchase path</a></li><li><a href="#notes">What to write down</a></li></ul></nav>
+
+  <h2 id="setup">Pick a screen reader</h2>
+  <ul>
+    <li><strong>Mac:</strong> VoiceOver is built in. Press Command+F5 to turn it on and off. Use Safari, the pairing most VoiceOver users have.</li>
+    <li><strong>Windows:</strong> NVDA is free from <a href="https://www.nvaccess.org/">NV Access</a>. Use it with Chrome or Firefox.</li>
+    <li><strong>iPhone:</strong> VoiceOver is in Settings › Accessibility › VoiceOver. Many shoppers buy on their phone, so test there too once you're comfortable.</li>
+  </ul>
+  <p>Turn the speech rate down at first. Close extra tabs, and give yourself a quiet 15 minutes.</p>
+
+  <h2 id="keys">The keys you need</h2>
+  <table>
+    <caption class="visually-hidden">Basic screen reader keys</caption>
+    <thead><tr><th scope="col">To do this</th><th scope="col">VoiceOver (Mac)</th><th scope="col">NVDA (Windows)</th></tr></thead>
+    <tbody>
+      <tr><td>Read the next item</td><td>Control+Option+Right Arrow</td><td>Down Arrow</td></tr>
+      <tr><td>Move to the next control</td><td>Tab</td><td>Tab</td></tr>
+      <tr><td>Press a button or link</td><td>Control+Option+Space</td><td>Enter or Space</td></tr>
+      <tr><td>Jump between headings</td><td>Control+Option+Command+H</td><td>H</td></tr>
+      <tr><td>List headings, links or controls</td><td>Control+Option+U (the rotor)</td><td>Insert+F7</td></tr>
+      <tr><td>Stop speaking</td><td>Control</td><td>Control</td></tr>
+    </tbody>
+  </table>
+  <p>In NVDA, the single-letter keys such as H work in browse mode. If typing into a field, press Escape to go back to browse mode.</p>
+
+  <h2 id="path">The 15-minute purchase path</h2>
+  <ol>
+    <li><strong>Home page.</strong> Jump through the headings. Do they describe the page? Is there a "Skip to content" link on the first Tab? Do the menu and its sub-menus open with the keyboard and say whether they're expanded?</li>
+    <li><strong>Search.</strong> Is the search field announced with a label, not just "edit text"? When results appear, can you reach them?</li>
+    <li><strong>Collection page.</strong> Do product links read the product name, once, rather than "image, link, link"? Are filters and sort options labelled?</li>
+    <li><strong>Product page.</strong> Does the main image have useful alt text? Does the price read clearly, including sale prices? Can you choose each size and colour, and does it tell you which one is selected and whether it's sold out?</li>
+    <li><strong>Add to cart.</strong> After pressing it, do you hear that the item was added? If a cart drawer opens, are you inside it? Our <a href="/guides/shopify-cart-drawer-accessibility/">cart drawer guide</a> covers what should happen.</li>
+    <li><strong>Cart.</strong> Are the quantity and remove buttons named? Is the new total announced when you change something? Can you reach the checkout button?</li>
+    <li><strong>Popups along the way.</strong> Newsletter, cookie and chat popups: can you close them with Escape, and does focus go back where you were?</li>
+  </ol>
+  <p>Stop at Shopify's checkout itself. Shopify maintains it, so the barriers you can fix are on the pages before it.</p>
+
+  <h2 id="notes">What to write down</h2>
+  <p>For every problem, note four things: the page, the control, what you heard, and what you expected. For example: "Product page, colour swatches, heard 'button, button, button', expected the colour names and which is selected." That's enough for you or a developer to fix it, and a dated list like this is a useful record of your work.</p>
+  <p>Then run the <a href="/#scan">free automated scan</a> to catch the issues a tool finds faster, such as contrast and missing labels, and work through the <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a>.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Found more than you can fix?</h2>
+    <p>A Fix Sprint fixes the barriers on five key templates in a copy of your theme, and we repeat this test after the fixes, for $490 fixed.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Published: December 2026. Key commands from Apple's VoiceOver and NV Access's NVDA documentation.</p>
+</div>

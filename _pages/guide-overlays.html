@@ -1,0 +1,60 @@
+<!--
+title: Do Accessibility Widgets Stop ADA Lawsuits on Shopify?
+description: Thousands of 2025 ADA lawsuits named sites that already had an accessibility widget. What overlays can and can't fix on a Shopify store, and what to do instead.
+path: /guides/accessibility-overlays-shopify/
+updated: 2026-12-14
+nav: Accessibility widgets and lawsuits
+schema: {"@context":"https://schema.org","@type":"Article","headline":"Do accessibility widgets stop ADA lawsuits on Shopify?","author":{"@type":"Organization","name":"Ablestore","url":"https://getablestore.com/"},"publisher":{"@type":"Organization","name":"Ablestore"},"datePublished":"2026-12-14","dateModified":"2026-12-14"}
+-->
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Accessibility widgets and lawsuits</p>
+  <h1>Do accessibility widgets stop ADA lawsuits on Shopify?</h1>
+  <p class="lede">Short answer: no widget can promise that. In 2025, more than a thousand US accessibility lawsuits named businesses that already had a widget installed. Here's what an overlay actually does on a Shopify store, and what helps instead.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#what">What an accessibility widget is</a></li><li><a href="#numbers">What the 2025 numbers show</a></li><li><a href="#ftc">The FTC and accessiBe</a></li><li><a href="#cant">What a widget can't fix in your theme</a></li><li><a href="#instead">What to do instead</a></li><li><a href="#already">If you already have a widget</a></li></ul></nav>
+
+  <h2 id="what">What an accessibility widget is</h2>
+  <p>An accessibility widget, often called an overlay, is a script that adds a floating button to your store. Shoppers can open it to change font size, contrast or spacing. Some also run automated code that tries to repair problems in the page as it loads, such as guessing alt text or adding labels. Many are installed from the Shopify App Store for a monthly fee.</p>
+  <p>The appeal is easy to understand: one install, a badge, and a promise of compliance. The problem is that the barriers disabled shoppers run into usually live in the theme's code, and a script running on top of the page can't reliably fix them.</p>
+
+  <h2 id="numbers">What the 2025 numbers show</h2>
+  <ul>
+    <li><strong>5,114</strong> ADA digital accessibility lawsuits were filed in the US in 2025, by UsableNet's count, and e-commerce made up <strong>70%</strong> of them.</li>
+    <li>UsableNet also tracked lawsuits against companies that used a widget every month of 2025. Its monthly figures add up to <strong>1,416</strong>, more than a quarter of the year's total.</li>
+  </ul>
+  <p>In other words, having a widget installed did not stop these businesses from being named in a lawsuit. Source: <a href="https://info.usablenet.com/2025-year-end-digital-accessibility-lawsuit-report-plain-text">UsableNet 2025 year-end accessibility lawsuit report</a>.</p>
+
+  <h2 id="ftc">The FTC and accessiBe</h2>
+  <p>In January 2025 the US Federal Trade Commission brought a complaint against accessiBe, one of the best-known overlay makers, and in April 2025 it approved a final order requiring the company to pay $1 million. The FTC said accessiBe had claimed its accessWidget tool could make any website compliant with the Web Content Accessibility Guidelines (WCAG), and that this claim was false, misleading or unsubstantiated. The order bars the company from making that kind of claim without evidence. Source: <a href="https://ftc.gov/news-events/news/press-releases/2025/04/ftc-approves-final-order-requiring-accessibe-pay-1-million">FTC press release, 22 April 2025</a>.</p>
+
+  <h2 id="cant">What a widget can't fix in your theme</h2>
+  <p>Most complaints against online stores describe a blind shopper using a screen reader who couldn't finish a purchase. On Shopify, the cause is usually one of these:</p>
+  <ul>
+    <li><strong>Icon buttons with no name.</strong> The cart icon, quantity +/− and close buttons are announced as just "button".</li>
+    <li><strong>Variant pickers that don't say what's selected.</strong> Colour swatches with no colour name, or sizes that can't be chosen with a keyboard.</li>
+    <li><strong>Cart drawers and popups that trap or lose keyboard focus.</strong> Focus stays behind the drawer, or can't get out of a newsletter popup. See <a href="/guides/shopify-cart-drawer-accessibility/">how to test and fix a cart drawer</a>.</li>
+    <li><strong>"Added to cart" happening silently.</strong> Nothing tells a screen reader user that the cart changed.</li>
+    <li><strong>Missing or meaningless alt text</strong> on product images, and low-contrast sale badges and prices.</li>
+  </ul>
+  <p>Each of these is fixed by changing Liquid, HTML, CSS or JavaScript in the theme, then checking the result with a keyboard and a screen reader. A widget's toolbar doesn't touch them. Its automated repairs can guess at some, but can't confirm that a shopper can actually complete a purchase, and some screen reader users find that widgets get in the way of the settings they already use.</p>
+
+  <h2 id="instead">What to do instead</h2>
+  <ol>
+    <li><strong>Find what's broken.</strong> Run the <a href="/#scan">free scan</a> on your home, collection, product and cart pages. It uses axe-core and catches the issues a tool can detect.</li>
+    <li><strong>Test the purchase path yourself.</strong> Our <a href="/guides/test-shopify-store-screen-reader/">15-minute screen reader test</a> shows you how, with no special software to buy.</li>
+    <li><strong>Fix the code, not the surface.</strong> Work through the <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a>, ideally in a duplicate theme so your live store isn't affected while you work.</li>
+    <li><strong>Keep a dated record</strong> of what you found, what you changed and how you tested it.</li>
+    <li><strong>Publish an accessibility statement</strong> with a way for shoppers to report problems. Our <a href="/tools/accessibility-statement-generator/">free statement generator</a> takes two minutes.</li>
+  </ol>
+
+  <h2 id="already">If you already have a widget</h2>
+  <p>You don't have to remove it before fixing anything. Fix the underlying theme issues first, then test your store with the widget switched off and on, and make sure it doesn't interfere with keyboard or screen reader use. If you've received a demand letter, read <a href="/demand-letter/">what to do next</a> and speak to a lawyer before changing anything you might need as evidence.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Want the code fixed for you?</h2>
+    <p>A Fix Sprint fixes these barriers in a copy of your theme on five key templates, with manual keyboard and screen-reader testing and a before/after report, for $490 fixed.</p>
+    <a class="btn" href="/#pricing">See the Fix Sprint</a>
+  </div>
+  <p class="updated">Published: December 2026. No one can honestly promise a store won't be sued, and this isn't legal advice.</p>
+</div>
