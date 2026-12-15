@@ -1,0 +1,19 @@
+name: unpack-crofix
+on:
+  push:
+    paths: ['crofix.zip']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o crofix.zip
+          git rm -q crofix.zip .github/workflows/unpack-crofix.yml
+          git config user.name ablestore-bot
+          git config user.email bot@getablestore.com
+          git add -A
+          git commit -m "Conversion improvements on home page, guides and tools"
+          git push
