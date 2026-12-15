@@ -108,8 +108,8 @@ async function fetchPage(req, env, h){
 
 /* ---------- Alt text checker ----------
  * GET /api/products?store=<domain>&page=N  -> product handles from the store's public /products.json (250 per page)
- * GET /api/media?store=<domain>&handles=a,b -> image alt text for up to 25 products from /products/<handle>.js
- * Only public storefront data; nothing is stored. Free plan: <=50 subrequests per call, so batches stay at 25.
+ * GET /api/media?store=<domain>&handles=a,b -> image alt text for up to 20 products from /products/<handle>.js
+ * Only public storefront data; nothing is stored. Free plan: <=50 subrequests per call, so batches stay at 20 (2 tries each = 40 max).
  */
 const UA = {"user-agent":"AblestoreAltChecker/1.0 (+https://getablestore.com; free alt text check requested by a visitor)"};
 
@@ -126,9 +126,9 @@ async function cachedJSON(key, h, make){
   const k = new Request("https://cache.getablestore.internal/" + key);
   const hit = await cache.match(k);
   if (hit) { const r = new Response(hit.body, hit); Object.entries(h).forEach(([a,b])=>r.headers.set(a,b)); return r; }
-  const {status, body} = await make();
+  const {status, body, nocache} = await make();
   const res = new Response(JSON.stringify(body), {status, headers:{"content-type":"application/json","cache-control":"public, max-age=600", ...h}});
-  if (status === 200) { try { await cache.put(k, res.clone()); } catch {} }
+  if (status === 200 && !nocache) { try { await cache.put(k, res.clone()); } catch {} }
   return res;
 }
 
@@ -158,20 +158,27 @@ async function media(req, env, h){
   const q = new URL(req.url).searchParams;
   const host = storeHost(q.get("store"));
   if (!host) return json({error:"Please enter your store address."}, 400, h);
-  const handles = String(q.get("handles") || "").split(",").map(s => s.trim()).filter(s => /^[\p{L}\p{N}_-]{1,255}$/u.test(s)).slice(0, 25);
+  const handles = String(q.get("handles") || "").split(",").map(s => s.trim()).filter(s => /^[\p{L}\p{N}_-]{1,255}$/u.test(s)).slice(0, 20);
   if (!handles.length) return json({error:"No products to check."}, 400, h);
   return cachedJSON("media?h=" + encodeURIComponent(host) + "&p=" + encodeURIComponent(handles.join(",")), h, async () => {
-    const out = await Promise.all(handles.map(async handle => {
-      try {
-        const r = await fetch(`https://${host}/products/${encodeURIComponent(handle)}.js`, {redirect:"follow", headers:{...UA, accept:"application/json"}});
-        if (!r.ok) return {handle, error: r.status};
-        const p = await r.json();
-        const imgs = (Array.isArray(p.media) ? p.media.filter(m => m && m.media_type === "image") : []);
-        return {handle, title: String(p.title || "").slice(0,200), url: `https://${host}/products/${handle}`,
-          images: imgs.map(m => ({pos: m.position || 0, alt: m.alt == null ? "" : String(m.alt).slice(0,500), src: String(m.src || (m.preview_image && m.preview_image.src) || "")}))};
-      } catch { return {handle, error: "fetch"}; }
-    }));
-    return {status:200, body:{products: out}};
+    const one = async handle => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch(`https://${host}/products/${encodeURIComponent(handle)}.js`, {redirect:"follow", headers:{...UA, accept:"application/json"}});
+          if (r.status === 404) return {handle, error: 404};
+          if (!r.ok) { await r.body?.cancel(); continue; }
+          const p = await r.json();
+          const imgs = (Array.isArray(p.media) ? p.media.filter(m => m && m.media_type === "image") : []);
+          return {handle, title: String(p.title || "").slice(0,200), url: `https://${host}/products/${handle}`,
+            images: imgs.map(m => ({pos: m.position || 0, alt: m.alt == null ? "" : String(m.alt).slice(0,500), src: String(m.src || (m.preview_image && m.preview_image.src) || "")}))};
+        } catch {}
+      }
+      return {handle, error: "fetch"};
+    };
+    // The free plan allows 6 open connections at a time, so read 6 products at a time.
+    const out = []; let next = 0;
+    await Promise.all(Array.from({length: 6}, async () => { while (next < handles.length) out.push(await one(handles[next++])); }));
+    return {status:200, body:{products: out}, nocache: out.some(p => p.error === "fetch")};
   });
 }
 

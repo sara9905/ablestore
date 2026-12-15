@@ -88,12 +88,18 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
       var list=[],store=h,more=true,page=1;
       while(more&&page<=8){var j=await getJSON(api()+'/api/products?store='+encodeURIComponent(h)+'&page='+page);store=j.store||h;list=list.concat(j.products.filter(function(p){return p.handle}));more=j.more;page++}
       if(!list.length){st.textContent='No public products were found in this store.';btn.disabled=false;return}
-      var out=[],batches=[];for(var i=0;i<list.length;i+=25)batches.push(list.slice(i,i+25).map(function(p){return p.handle}));
-      var done=0;
-      async function worker(){while(batches.length){var b=batches.shift();var j=await getJSON(api()+'/api/media?store='+encodeURIComponent(store)+'&handles='+encodeURIComponent(b.join(',')));
-        j.products.forEach(function(p){if(!p.error&&p.images){classify(p);out.push(p)}});done+=b.length;st.textContent='Checked '+Math.min(done,list.length)+' of '+list.length+' products…';}}
-      await Promise.all([worker(),worker(),worker()]);
-      last={store:store,products:out,capped:more};render();track('alt_audit_done');
+      var out=[],failed=[],done=0;
+      function chunk(a,n){var r=[];for(var i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r}
+      async function pass(batches,count){
+        async function worker(){while(batches.length){var b=batches.shift();var j;
+          try{j=await getJSON(api()+'/api/media?store='+encodeURIComponent(store)+'&handles='+encodeURIComponent(b.join(',')))}catch(e){b.forEach(function(h){failed.push(h)});continue}
+          j.products.forEach(function(p){if(!p.error&&p.images){classify(p);out.push(p)}else if(p.error==='fetch')failed.push(p.handle)});
+          if(count){done+=b.length;st.textContent='Checked '+Math.min(done,list.length)+' of '+list.length+' products…'}}}
+        await Promise.all([worker(),worker()]);
+      }
+      await pass(chunk(list.map(function(p){return p.handle}),20),true);
+      if(failed.length){var retry=failed;failed=[];st.textContent='Rechecking '+retry.length+' products…';await new Promise(function(r){setTimeout(r,1500)});await pass(chunk(retry,10),false)}
+      last={store:store,products:out,capped:more,unread:failed.length};render();track('alt_audit_done');
       st.textContent='Done: checked '+out.length+' products.';
     }catch(e){st.textContent=(e.message||'Something went wrong.')+' You can also try the free page scan.'}
     btn.disabled=false;
@@ -103,7 +109,7 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
     P.forEach(function(p){var m=0;p.images.forEach(function(i){imgs++;if(i.status==='Missing'){miss++;m++}else if(i.status!=='OK')rev++});if(m)missP++});
     $('ac-store-name').textContent=last.store;
     $('ac-pills').innerHTML='<div class="pill"><b>'+P.length+'</b> products</div><div class="pill"><b>'+imgs+'</b> images</div><div class="pill"><b>'+miss+'</b> missing alt</div><div class="pill"><b>'+rev+'</b> to review</div>';
-    $('ac-summary').textContent=(miss? miss+' of '+imgs+' product images have no alt text, across '+missP+(missP===1?' product.':' products.') : 'Every product image has alt text. ')+(rev?' '+rev+(rev===1?' more is':' more are')+' worth a second look.':'')+(last.capped?' Only the first 2,000 products were checked.':'');
+    $('ac-summary').textContent=(miss? miss+' of '+imgs+' product images have no alt text, across '+missP+(missP===1?' product.':' products.') : 'Every product image has alt text. ')+(rev?' '+rev+(rev===1?' more is':' more are')+' worth a second look.':'')+(last.capped?' Only the first 2,000 products were checked.':'')+(last.unread?' '+last.unread+(last.unread===1?' product':' products')+' couldn\'t be read this time, so run the check again later to include '+(last.unread===1?'it.':'them.'):'');
     var rows=P.filter(function(p){return p.images.some(function(i){return i.status!=='OK'})}).sort(function(a,b){return b.images.filter(x=>x.status==='Missing').length-a.images.filter(x=>x.status==='Missing').length});
     var shown=rows.slice(0,200);
     var html=rows.length?'<table><caption class="visually-hidden">Products with images that need alt text</caption><thead><tr><th scope="col">Product</th><th scope="col">Missing</th><th scope="col">To review</th></tr></thead><tbody>'+shown.map(function(p){
