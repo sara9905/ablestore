@@ -46,7 +46,7 @@ def parse(text):
         key = None
         for line in m.group(1).splitlines():
             km = re.match(r"^(\w+):\s?(.*)$", line)
-            if km and km.group(1) in ("title", "description", "path", "schema", "nav", "noindex", "updated"):
+            if km and km.group(1) in ("title", "description", "path", "schema", "nav", "noindex", "updated", "og"):
                 key = km.group(1); meta[key] = km.group(2)
             elif key == "schema":
                 meta[key] += "\n" + line
@@ -89,7 +89,11 @@ def layout(meta, body):
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://getablestore.com/assets/og/{meta.get('og') or 'og-default'}.png?v={_v('/assets/og/' + (meta.get('og') or 'og-default') + '.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{html.escape(title)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/site.css?v={_v('/assets/site.css')}">
 {ld}
 </head>
