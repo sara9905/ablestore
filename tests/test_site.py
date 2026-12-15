@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AXE = pathlib.Path(sys.argv[1]).read_text()
-PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/", "/guides/shopify-dawn-theme-accessibility/",
+PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/", "/guides/shopify-dawn-theme-accessibility/", "/tools/shopify-alt-text-checker/",
          "/tools/accessibility-statement-generator/", "/sample-report/", "/accessibility/", "/privacy/", "/terms/", "/404.html"]
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -98,6 +98,43 @@ with sync_playwright() as p:
     pg.click("#sg button[type=submit]")
     t = pg.text_content("#sg-text")
     check("Demo Co" in t and "partially conforms" in t and "European Accessibility Act" in t and "Videos lack captions" in t, "statement generator output")
+    pg.close()
+
+    # 6. alt text checker with a mocked API
+    API = "https://ablestore-api.dana-sara9905.workers.dev"
+    def api(route):
+        u = route.request.url
+        if "/api/products" in u:
+            body = {"store": "demo.example", "page": 1, "more": False, "products": [
+                {"handle": "linen-shirt", "title": "Linen <b>shirt</b>", "images": 3},
+                {"handle": "cap", "title": "Cap", "images": 1}]}
+        elif "/api/media" in u:
+            body = {"products": [
+                {"handle": "linen-shirt", "title": "Linen <b>shirt</b>", "url": "https://demo.example/products/linen-shirt", "images": [
+                    {"pos": 1, "alt": "", "src": "https://cdn.example/1.jpg"},
+                    {"pos": 2, "alt": "IMG_2041.jpg", "src": "https://cdn.example/2.jpg"},
+                    {"pos": 3, "alt": "", "src": "https://cdn.example/3.jpg"}]},
+                {"handle": "cap", "title": "Cap", "url": "https://demo.example/products/cap", "images": [
+                    {"pos": 1, "alt": "Red cap, front", "src": "https://cdn.example/4.jpg"}]}]}
+        else:
+            return route.fulfill(status=204, body="")
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+    pg = ctx.new_page(); pg.route(API + "/**", api)
+    pg.goto(BASE + "/tools/shopify-alt-text-checker/")
+    pg.click("#ac-run")
+    check("Enter your store address" in pg.text_content("#ac-status"), "alt checker asks for an address when empty")
+    pg.fill("#ac-store", "demo.example"); pg.click("#ac-run")
+    pg.wait_for_selector("#ac-results:not([hidden])", timeout=10000)
+    summ = pg.text_content("#ac-summary"); table = pg.text_content("#ac-table-wrap")
+    check("2 of 4 product images have no alt text, across 1 product." in summ and "1 more is" in summ, f"alt checker summary ({summ})")
+    check("image #1, #3" in table and "looks like a file name" in table and "Cap" not in table, "alt checker table lists the right images")
+    check(pg.locator("#ac-table-wrap b").count() == 0, "alt checker escapes product titles")
+    with pg.expect_download() as d: pg.click("#ac-csv")
+    c = pathlib.Path(d.value.path()).read_text()
+    check(c.count("\n") == 4 and "Missing" in c and "Red cap, front" in c, "alt checker CSV has every image")
+    pg.add_script_tag(content=AXE)
+    r = pg.evaluate("""() => axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})""")
+    check(not r["violations"], f"alt checker with results: 0 violations {[x['id'] for x in r['violations']]}")
     pg.close()
     b.close()
 

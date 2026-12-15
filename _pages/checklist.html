@@ -14,7 +14,7 @@ schema: {"@context":"https://schema.org","@type":"HowTo","name":"Check a Shopify
 
   <h2>Images and media</h2>
   <ol>
-    <li><strong>Product images have meaningful alt text.</strong> <em>Test:</em> scan, or right-click an image and inspect it. <em>Fix:</em> Products → image → Add alt text; make sure the theme outputs <code>{{ image.alt | escape }}</code>. (WCAG 1.1.1)</li>
+    <li><strong>Product images have meaningful alt text.</strong> <em>Test:</em> run our <a href="/tools/shopify-alt-text-checker/">alt text checker</a> on your whole store, or scan a page. <em>Fix:</em> Products → image → Add alt text; make sure the theme outputs <code>{{ image.alt | escape }}</code>. (WCAG 1.1.1)</li>
     <li><strong>Decorative images are hidden from screen readers</strong> with <code>alt=""</code>. (1.1.1)</li>
     <li><strong>Product videos have captions</strong>, and autoplaying video can be paused. (1.2.2, 2.2.2)</li>
   </ol>

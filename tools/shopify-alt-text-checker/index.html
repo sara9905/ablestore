@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Shopify Alt Text Checker: Find Missing Alt Text</title>
+<meta name="description" content="Enter your Shopify store address to list every product image with missing alt text. Free, no app to install, no login, with a CSV to fix them in bulk.">
+
+<link rel="canonical" href="https://getablestore.com/tools/shopify-alt-text-checker/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ablestore">
+<meta property="og:title" content="Free Shopify Alt Text Checker: Find Missing Alt Text">
+<meta property="og:description" content="Enter your Shopify store address to list every product image with missing alt text. Free, no app to install, no login, with a CSV to fix them in bulk.">
+<meta property="og:url" content="https://getablestore.com/tools/shopify-alt-text-checker/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css?v=948bf694">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shopify Alt Text Checker", "url": "https://getablestore.com/tools/shopify-alt-text-checker/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "provider": {"@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://getablestore.com/"}, {"@type": "ListItem", "position": 2, "name": "Alt text checker", "item": "https://getablestore.com/tools/shopify-alt-text-checker/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+    <nav class="main" aria-label="Main"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li></ul></nav>
+    <details class="menu"><summary>Menu</summary><nav aria-label="Main (mobile)"><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/agencies/">Agencies</a></li><li><a href="/eu-accessibility-act/">EU law</a></li><li><a href="/guides/">Guides</a></li><li><a href="/#contact">Contact</a></li></ul></nav></details>
+    <a class="btn headcta" href="/#scan">Scan my store</a>
+  </div>
+</header>
+<main id="main" class="page">
+<div class="wrap narrow prose">
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › Alt text checker</p>
+  <h1>Free Shopify alt text checker</h1>
+  <p class="lede">Find every product image in your store that has no alt text. Enter your store address: no app to install, no login, and nothing is stored.</p>
+
+  <form id="ac" class="card intake" novalidate style="margin-top:16px">
+    <label for="ac-store">Your store address</label>
+    <div class="urlrow">
+      <input id="ac-store" name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com" aria-describedby="ac-hint">
+      <button class="btn" id="ac-run" type="submit">Check alt text</button>
+    </div>
+    <p id="ac-hint" class="hint">Works with public Shopify stores, up to 2,000 products. It reads the same product data your store already shows to every visitor.</p>
+    <p class="status" id="ac-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <div id="ac-results" hidden>
+    <h2 id="ac-res-h" tabindex="-1">Results for <span id="ac-store-name"></span></h2>
+    <div class="score" id="ac-pills"></div>
+    <p id="ac-summary"></p>
+    <p><button class="btn ghost small" type="button" id="ac-csv">Download all images (.csv)</button></p>
+    <div id="ac-table-wrap"></div>
+  </div>
+
+  <h2>What the results mean</h2>
+  <ul>
+    <li><strong>Missing:</strong> the image has no alt text. A screen reader user hears nothing, or only the file name, so they don't know what the product looks like. Missing alt text is one of the issues demand letters cite most often (WCAG 1.1.1, Non-text Content).</li>
+    <li><strong>Looks like a file name:</strong> text such as "IMG_2041.jpg" or "DSC0032" isn't a description. Replace it.</li>
+    <li><strong>Same text on several images:</strong> if five photos of one product all say "Linen shirt", a shopper can't tell the front from the back or the detail shot. Describe what each image adds.</li>
+  </ul>
+  <p>The checker looks at product images only. Banners, collection images and images inside page text are set elsewhere, so the <a href="/#scan">free page scan</a> is the way to check those.</p>
+
+  <h2>How to fix it in Shopify</h2>
+  <h3>A few products: in the admin</h3>
+  <ol>
+    <li>In your Shopify admin, go to Products and open the product.</li>
+    <li>In the Media section, click the image.</li>
+    <li>Click "Add alt text", write the description, and click "Save alt text".</li>
+  </ol>
+  <h3>Many products: with a CSV file</h3>
+  <p>Shopify's product CSV has an "Image Alt Text" column. Export your products, fill in that column, and import the file again. Export a backup first, and test with a few products before you import the whole catalogue, because an import can overwrite other product details too.</p>
+
+  <h2>Writing good alt text</h2>
+  <ul>
+    <li>Describe what a shopper would want to know from the picture: colour, material, angle, how it's worn or used. For example, "Linen shirt in sage green, back view with a single pocket".</li>
+    <li>Keep it short. Shopify allows up to 512 characters and recommends 125 or fewer.</li>
+    <li>Don't start with "Image of" or "Photo of"; screen readers already say it's an image.</li>
+    <li>Some themes fill in the product title when alt text is empty. That's better than nothing, but every photo then sounds the same.</li>
+  </ul>
+  <p>This checker reports what your store's public product data contains. It isn't a full accessibility audit or legal advice. The <a href="/guides/shopify-accessibility-checklist/">20-point Shopify checklist</a> covers the rest.</p>
+
+  <div class="callout" style="margin:30px 0">
+    <h2 style="margin-top:0;font-size:24px">Want the rest of the store checked too?</h2>
+    <p>Alt text is one part. The <a href="/#scan">free scan</a> checks buttons, forms, contrast and more on any page. A Fix Sprint fixes the key barriers in a copy of your theme, with manual keyboard and screen-reader testing, at a fixed price.</p>
+    <a class="btn" href="/#pricing">See prices</a>
+  </div>
+  <p class="updated">Published: December 2026. Fix steps from Shopify's Help Center ("Adding alt text to media").</p>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var form=$('ac'), st=$('ac-status'), btn=$('ac-run'), last=null;
+  function api(){return (window.ABLESTORE&&window.ABLESTORE.apiBase)||''}
+  function track(e){try{if(api())navigator.sendBeacon(api()+'/api/event',JSON.stringify({e:e,d:{},p:location.pathname}))}catch(_){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function host(raw){raw=(raw||'').trim();if(!raw)return null;if(!/^https?:\/\//i.test(raw))raw='https://'+raw;try{return new URL(raw).hostname.toLowerCase()}catch(e){return null}}
+  var FILE=/(\.(jpe?g|png|webp|gif|avif|heic)$)|(^(img|dsc|dscn|image|photo|pic|untitled|screenshot)[\s_-]?\d+)|(^[a-z0-9]{2,}[_-]\d{3,}$)/i;
+  function classify(p){
+    var counts={};p.images.forEach(function(i){var a=i.alt.trim().toLowerCase();if(a)counts[a]=(counts[a]||0)+1});
+    p.images.forEach(function(i){var a=i.alt.trim();
+      if(!a)i.status='Missing';else if(FILE.test(a))i.status='Looks like a file name';else if(counts[a.toLowerCase()]>1)i.status='Same text on several images';else i.status='OK';});
+  }
+  async function getJSON(url){var r=await fetch(url);var j=await r.json().catch(function(){return {}});if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+  async function run(){
+    var h=host($('ac-store').value);
+    $('ac-store').setAttribute('aria-invalid',h?'false':'true');
+    if(!h){st.textContent='Enter your store address, for example yourstore.com.';$('ac-store').focus();return}
+    if(!api()){st.textContent='The checker is offline right now. Please try again later.';return}
+    btn.disabled=true;$('ac-results').hidden=true;st.textContent='Reading your product list…';
+    try{
+      var list=[],store=h,more=true,page=1;
+      while(more&&page<=8){var j=await getJSON(api()+'/api/products?store='+encodeURIComponent(h)+'&page='+page);store=j.store||h;list=list.concat(j.products.filter(function(p){return p.handle}));more=j.more;page++}
+      if(!list.length){st.textContent='No public products were found in this store.';btn.disabled=false;return}
+      var out=[],batches=[];for(var i=0;i<list.length;i+=25)batches.push(list.slice(i,i+25).map(function(p){return p.handle}));
+      var done=0;
+      async function worker(){while(batches.length){var b=batches.shift();var j=await getJSON(api()+'/api/media?store='+encodeURIComponent(store)+'&handles='+encodeURIComponent(b.join(',')));
+        j.products.forEach(function(p){if(!p.error&&p.images){classify(p);out.push(p)}});done+=b.length;st.textContent='Checked '+Math.min(done,list.length)+' of '+list.length+' products…';}}
+      await Promise.all([worker(),worker(),worker()]);
+      last={store:store,products:out,capped:more};render();track('alt_audit_done');
+      st.textContent='Done: checked '+out.length+' products.';
+    }catch(e){st.textContent=(e.message||'Something went wrong.')+' You can also try the free page scan.'}
+    btn.disabled=false;
+  }
+  function render(){
+    var P=last.products,imgs=0,miss=0,rev=0,missP=0;
+    P.forEach(function(p){var m=0;p.images.forEach(function(i){imgs++;if(i.status==='Missing'){miss++;m++}else if(i.status!=='OK')rev++});if(m)missP++});
+    $('ac-store-name').textContent=last.store;
+    $('ac-pills').innerHTML='<div class="pill"><b>'+P.length+'</b> products</div><div class="pill"><b>'+imgs+'</b> images</div><div class="pill"><b>'+miss+'</b> missing alt</div><div class="pill"><b>'+rev+'</b> to review</div>';
+    $('ac-summary').textContent=(miss? miss+' of '+imgs+' product images have no alt text, across '+missP+(missP===1?' product.':' products.') : 'Every product image has alt text. ')+(rev?' '+rev+(rev===1?' more is':' more are')+' worth a second look.':'')+(last.capped?' Only the first 2,000 products were checked.':'');
+    var rows=P.filter(function(p){return p.images.some(function(i){return i.status!=='OK'})}).sort(function(a,b){return b.images.filter(x=>x.status==='Missing').length-a.images.filter(x=>x.status==='Missing').length});
+    var shown=rows.slice(0,200);
+    var html=rows.length?'<table><caption class="visually-hidden">Products with images that need alt text</caption><thead><tr><th scope="col">Product</th><th scope="col">Missing</th><th scope="col">To review</th></tr></thead><tbody>'+shown.map(function(p){
+      var m=p.images.filter(function(i){return i.status==='Missing'}).map(function(i){return '#'+i.pos});
+      var r=p.images.filter(function(i){return i.status!=='OK'&&i.status!=='Missing'}).map(function(i){return '#'+i.pos+' '+i.status.toLowerCase()});
+      return '<tr><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.title||p.handle)+'<span class="visually-hidden"> (opens in a new tab)</span></a></td><td>'+(m.length?m.length+' of '+p.images.length+': image '+m.join(', '):'None')+'</td><td>'+(r.length?esc(r.join('; ')):'None')+'</td></tr>';
+    }).join('')+'</tbody></table>'+(rows.length>200?'<p class="hint">Showing the first 200 products. The CSV has all of them.</p>':''):'<p>Nothing to fix in product images.</p>';
+    $('ac-table-wrap').innerHTML=html;
+    $('ac-results').hidden=false;$('ac-res-h').focus();
+  }
+  function csv(){
+    var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var lines=['Product,Product URL,Image position,Status,Current alt text,Image URL'];
+    last.products.forEach(function(p){p.images.forEach(function(i){lines.push([p.title,p.url,i.pos,i.status,i.alt,i.src].map(q).join(','))})});
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='alt-text-'+last.store.replace(/[^a-z0-9.-]/gi,'')+'.csv';a.hidden=true;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);track('alt_csv');
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();run()});
+  $('ac-csv').addEventListener('click',function(){if(last)csv()});
+})();
+</script>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="/" aria-label="Ablestore home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213D"/><path d="M6 24 L16 8 L26 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24 H26" stroke="#2DD4BF" stroke-width="3.2" stroke-linecap="round"/></svg>Ablestore</a>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>. Phone or WhatsApp <a href="tel:+972522355079">+972 52-235-5079</a>. Jerusalem, Israel.</p></div>
+    <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/shopify-dawn-theme-accessibility/">Dawn theme accessibility</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/shopify-variant-swatches-accessibility/">Swatch fixes</a></li><li><a href="/guides/shopify-sale-price-badge-contrast/">Price contrast checker</a></li><li><a href="/guides/shopify-newsletter-popup-accessibility/">Popup fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/shopify-alt-text-checker/">Alt text checker</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+  </div>
+  <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
+</div></footer>
+<script src="/assets/site.js?v=944105f8"></script>
+
+</body>
+</html>

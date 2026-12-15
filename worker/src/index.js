@@ -3,13 +3,14 @@
  *  POST /api/lead   contact form -> D1 + email to the verified inbox (free: sends to verified destination only)
  *  GET  /api/fetch  fetch a public Shopify page for the in-browser scanner (Shopify stores only, cached 10 min)
  *  POST /api/event  anonymous funnel counters (no cookies, no IPs stored)
+ *  GET  /api/products, /api/media  public product and image alt data for the free alt text checker
  *  GET  /api/health
  * Secrets/vars: see wrangler.toml. No paid features used.
  */
 import { EmailMessage } from "cloudflare:email";
 
 const MAX_HTML = 3 * 1024 * 1024;
-const EVENTS = new Set(["scan_done","scan_url_start","scan_paste","scan_sample","report_download","upsell_click","statement_generated","form_view"]);
+const EVENTS = new Set(["scan_done","scan_url_start","scan_paste","scan_sample","report_download","upsell_click","statement_generated","form_view","alt_audit_done","alt_csv"]);
 
 function cors(env, req){
   const origin = req.headers.get("origin") || "";
@@ -105,6 +106,75 @@ async function fetchPage(req, env, h){
   return out;
 }
 
+/* ---------- Alt text checker ----------
+ * GET /api/products?store=<domain>&page=N  -> product handles from the store's public /products.json (250 per page)
+ * GET /api/media?store=<domain>&handles=a,b -> image alt text for up to 25 products from /products/<handle>.js
+ * Only public storefront data; nothing is stored. Free plan: <=50 subrequests per call, so batches stay at 25.
+ */
+const UA = {"user-agent":"AblestoreAltChecker/1.0 (+https://getablestore.com; free alt text check requested by a visitor)"};
+
+function storeHost(raw){
+  let s = String(raw || "").trim();
+  if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+  let u; try { u = new URL(s); } catch { return null; }
+  const host = u.hostname.toLowerCase();
+  return badHost(host) ? null : host;
+}
+
+async function cachedJSON(key, h, make){
+  const cache = caches.default;
+  const k = new Request("https://cache.getablestore.internal/" + key);
+  const hit = await cache.match(k);
+  if (hit) { const r = new Response(hit.body, hit); Object.entries(h).forEach(([a,b])=>r.headers.set(a,b)); return r; }
+  const {status, body} = await make();
+  const res = new Response(JSON.stringify(body), {status, headers:{"content-type":"application/json","cache-control":"public, max-age=600", ...h}});
+  if (status === 200) { try { await cache.put(k, res.clone()); } catch {} }
+  return res;
+}
+
+async function products(req, env, h){
+  const q = new URL(req.url).searchParams;
+  const host = storeHost(q.get("store"));
+  const page = Math.min(Math.max(parseInt(q.get("page") || "1", 10) || 1, 1), 20);
+  if (!host) return json({error:"Please enter your store address, like yourstore.com"}, 400, h);
+  return cachedJSON("products?h=" + encodeURIComponent(host) + "&p=" + page, h, async () => {
+    let r;
+    try { r = await fetch(`https://${host}/products.json?limit=250&page=${page}`, {redirect:"follow", headers:{...UA, accept:"application/json"}}); }
+    catch { return {status:502, body:{error:"We couldn't reach that store. Check the address and try again."}}; }
+    const finalHost = new URL(r.url || `https://${host}`).hostname;
+    if (/\/password/.test(new URL(r.url || "https://x/").pathname)) return {status:422, body:{error:"This store is password-protected, so its products aren't public yet."}};
+    const isShop = r.headers.has("x-shopid") || r.headers.has("x-shopify-stage") || /shopify/i.test(r.headers.get("powered-by")||"");
+    if (r.status === 404) return {status:422, body:{error: isShop ? "This store doesn't share its public product list, so the checker can't read it. Use the free scan on individual product pages instead." : "That doesn't look like a Shopify store. This checker works with Shopify stores only."}};
+    if (!r.ok) return {status:502, body:{error:`The store returned an error (${r.status}).`}};
+    let j; try { j = await r.json(); } catch { return {status:422, body:{error:"That doesn't look like a Shopify store. This checker works with Shopify stores only."}}; }
+    if (!j || !Array.isArray(j.products)) return {status:422, body:{error:"That doesn't look like a Shopify store. This checker works with Shopify stores only."}};
+    if (page === 1) await bump(env, "alt_audit_start");
+    return {status:200, body:{store: finalHost, page, more: j.products.length === 250,
+      products: j.products.map(p => ({handle: String(p.handle || ""), title: String(p.title || "").slice(0,200), images: Array.isArray(p.images) ? p.images.length : 0}))}};
+  });
+}
+
+async function media(req, env, h){
+  const q = new URL(req.url).searchParams;
+  const host = storeHost(q.get("store"));
+  if (!host) return json({error:"Please enter your store address."}, 400, h);
+  const handles = String(q.get("handles") || "").split(",").map(s => s.trim()).filter(s => /^[\p{L}\p{N}_-]{1,255}$/u.test(s)).slice(0, 25);
+  if (!handles.length) return json({error:"No products to check."}, 400, h);
+  return cachedJSON("media?h=" + encodeURIComponent(host) + "&p=" + encodeURIComponent(handles.join(",")), h, async () => {
+    const out = await Promise.all(handles.map(async handle => {
+      try {
+        const r = await fetch(`https://${host}/products/${encodeURIComponent(handle)}.js`, {redirect:"follow", headers:{...UA, accept:"application/json"}});
+        if (!r.ok) return {handle, error: r.status};
+        const p = await r.json();
+        const imgs = (Array.isArray(p.media) ? p.media.filter(m => m && m.media_type === "image") : []);
+        return {handle, title: String(p.title || "").slice(0,200), url: `https://${host}/products/${handle}`,
+          images: imgs.map(m => ({pos: m.position || 0, alt: m.alt == null ? "" : String(m.alt).slice(0,500), src: String(m.src || (m.preview_image && m.preview_image.src) || "")}))};
+      } catch { return {handle, error: "fetch"}; }
+    }));
+    return {status:200, body:{products: out}};
+  });
+}
+
 async function bump(env, name){
   try {
     await env.DB.prepare("INSERT INTO events (day,name,n) VALUES (date('now'),?,1) ON CONFLICT(day,name) DO UPDATE SET n=n+1").bind(name).run();
@@ -132,6 +202,8 @@ export default {
       if (p === "/api/lead" && req.method === "POST") return await lead(req, env, h);
       if (p === "/api/fetch" && req.method === "GET") return await fetchPage(req, env, h);
       if (p === "/api/event" && req.method === "POST") return await event(req, env, h);
+      if (p === "/api/products" && req.method === "GET") return await products(req, env, h);
+      if (p === "/api/media" && req.method === "GET") return await media(req, env, h);
       if (p === "/api/health") return json({ok:true}, 200, h);
     } catch (e) {
       console.log("error", e && e.stack);

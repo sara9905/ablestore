@@ -6,7 +6,11 @@ Each page file starts with an HTML comment holding `key: value` lines:
 Run: python3 build.py   (no dependencies). Output is written next to the repo root,
 e.g. path /agencies/ -> agencies/index.html, path / -> index.html.
 """
-import json, re, pathlib, datetime, html
+import json, re, pathlib, datetime, html, hashlib
+
+def _v(path):
+    """Short content hash so browsers fetch a fresh copy after each change."""
+    return hashlib.md5(pathlib.Path(path.lstrip('/')).read_bytes()).hexdigest()[:8]
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://getablestore.com"
@@ -86,7 +90,7 @@ def layout(meta, body):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={_v('/assets/site.css')}">
 {ld}
 </head>
 <body>
@@ -107,13 +111,13 @@ def layout(meta, body):
     <div><a class="logo" href="/" aria-label="Ablestore home">{LOGO}Ablestore</a>
       <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>. {PHONE_LABEL} <a href="tel:{TEL}">{html.escape(PHONE)}</a>. {html.escape(CITY)}, Israel.</p></div>
     <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
-    <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/shopify-dawn-theme-accessibility/">Dawn theme accessibility</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/shopify-variant-swatches-accessibility/">Swatch fixes</a></li><li><a href="/guides/shopify-sale-price-badge-contrast/">Price contrast checker</a></li><li><a href="/guides/shopify-newsletter-popup-accessibility/">Popup fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
+    <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/shopify-dawn-theme-accessibility/">Dawn theme accessibility</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/shopify-variant-swatches-accessibility/">Swatch fixes</a></li><li><a href="/guides/shopify-sale-price-badge-contrast/">Price contrast checker</a></li><li><a href="/guides/shopify-newsletter-popup-accessibility/">Popup fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/shopify-alt-text-checker/">Alt text checker</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
     <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
   </div>
   <p>© {datetime.date.today().year} Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
 </div></footer>
-<script src="/assets/site.js"></script>
-{'<script src="/assets/scanner.js"></script>' if 'id="results"' in body else ''}
+<script src="/assets/site.js?v={_v('/assets/site.js')}"></script>
+{'<script src="/assets/scanner.js?v='+_v('/assets/scanner.js')+'"></script>' if 'id="results"' in body else ''}
 </body>
 </html>
 """
