@@ -93,12 +93,12 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
       async function pass(batches,count){
         async function worker(){while(batches.length){var b=batches.shift();var j;
           try{j=await getJSON(api()+'/api/media?store='+encodeURIComponent(store)+'&handles='+encodeURIComponent(b.join(',')))}catch(e){b.forEach(function(h){failed.push(h)});continue}
-          j.products.forEach(function(p){if(!p.error&&p.images){classify(p);out.push(p)}else if(p.error==='fetch')failed.push(p.handle)});
+          j.products.forEach(function(p){if(!p.error&&p.images){classify(p);out.push(p)}else if(p.error&&p.error!==404)failed.push(p.handle)});
           if(count){done+=b.length;st.textContent='Checked '+Math.min(done,list.length)+' of '+list.length+' products…'}}}
-        await Promise.all([worker(),worker()]);
+        await worker();
       }
-      await pass(chunk(list.map(function(p){return p.handle}),20),true);
-      if(failed.length){var retry=failed;failed=[];st.textContent='Rechecking '+retry.length+' products…';await new Promise(function(r){setTimeout(r,1500)});await pass(chunk(retry,10),false)}
+      await pass(chunk(list.map(function(p){return p.handle}),15),true);
+      if(failed.length){var retry=failed;failed=[];st.textContent='Rechecking '+retry.length+' products…';await new Promise(function(r){setTimeout(r,4000)});await pass(chunk(retry,5),false)}
       last={store:store,products:out,capped:more,unread:failed.length};render();track('alt_audit_done');
       st.textContent='Done: checked '+out.length+' products.';
     }catch(e){st.textContent=(e.message||'Something went wrong.')+' You can also try the free page scan.'}

@@ -108,8 +108,8 @@ async function fetchPage(req, env, h){
 
 /* ---------- Alt text checker ----------
  * GET /api/products?store=<domain>&page=N  -> product handles from the store's public /products.json (250 per page)
- * GET /api/media?store=<domain>&handles=a,b -> image alt text for up to 20 products from /products/<handle>.js
- * Only public storefront data; nothing is stored. Free plan: <=50 subrequests per call, so batches stay at 20 (2 tries each = 40 max).
+ * GET /api/media?store=<domain>&handles=a,b -> image alt text for up to 15 products from /products/<handle>.js
+ * Only public storefront data; nothing is stored. Free plan: <=50 subrequests per call, so batches stay at 15 (3 tries each = 45 max). Waits and retries when the store says to slow down (429).
  */
 const UA = {"user-agent":"AblestoreAltChecker/1.0 (+https://getablestore.com; free alt text check requested by a visitor)"};
 
@@ -158,26 +158,27 @@ async function media(req, env, h){
   const q = new URL(req.url).searchParams;
   const host = storeHost(q.get("store"));
   if (!host) return json({error:"Please enter your store address."}, 400, h);
-  const handles = String(q.get("handles") || "").split(",").map(s => s.trim()).filter(s => /^[\p{L}\p{N}_-]{1,255}$/u.test(s)).slice(0, 20);
+  const handles = String(q.get("handles") || "").split(",").map(s => s.trim()).filter(s => /^[\p{L}\p{N}_-]{1,255}$/u.test(s)).slice(0, 15);
   if (!handles.length) return json({error:"No products to check."}, 400, h);
   return cachedJSON("media?h=" + encodeURIComponent(host) + "&p=" + encodeURIComponent(handles.join(",")), h, async () => {
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
     const one = async handle => {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const r = await fetch(`https://${host}/products/${encodeURIComponent(handle)}.js`, {redirect:"follow", headers:{...UA, accept:"application/json"}});
           if (r.status === 404) return {handle, error: 404};
-          if (!r.ok) { await r.body?.cancel(); continue; }
+          if (!r.ok) { await r.body?.cancel(); await sleep(r.status === 429 ? 1500 * (attempt + 1) : 300); continue; }
           const p = await r.json();
           const imgs = (Array.isArray(p.media) ? p.media.filter(m => m && m.media_type === "image") : []);
           return {handle, title: String(p.title || "").slice(0,200), url: `https://${host}/products/${handle}`,
             images: imgs.map(m => ({pos: m.position || 0, alt: m.alt == null ? "" : String(m.alt).slice(0,500), src: String(m.src || (m.preview_image && m.preview_image.src) || "")}))};
-        } catch {}
+        } catch { await sleep(300); }
       }
       return {handle, error: "fetch"};
     };
-    // The free plan allows 6 open connections at a time, so read 6 products at a time.
+    // Read 4 products at a time: well under the free plan's 6 open connections, and gentle on the store.
     const out = []; let next = 0;
-    await Promise.all(Array.from({length: 6}, async () => { while (next < handles.length) out.push(await one(handles[next++])); }));
+    await Promise.all(Array.from({length: 4}, async () => { while (next < handles.length) out.push(await one(handles[next++])); }));
     return {status:200, body:{products: out}, nocache: out.some(p => p.error === "fetch")};
   });
 }
