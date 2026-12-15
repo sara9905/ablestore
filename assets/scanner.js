@@ -93,7 +93,7 @@ function render(results, source){
     </div>
     <div class="upsell no-print">
       <strong>Want these fixed in your theme code?</strong>
-      <p style="margin:6px 0 12px">A Fix Sprint covers your home, collection, product, cart and one content page: code fixes in a duplicate theme, a manual keyboard and screen-reader pass, and a before/after report. Fixed price, $490.</p>
+      <p style="margin:6px 0 12px">A Starter Fix covers your menu, a product page and the cart for $249. A Fix Sprint covers your home, collection, product, cart and one content page for $490. Both include code fixes in a duplicate theme, a manual keyboard and screen-reader pass, and a before/after report. Your store's first fix is $50 off.</p>
       <a class="btn" href="#contact" id="upsell-btn">Get a fixed quote for these issues</a>
       <span class="hint" style="margin-left:8px">We reply within one business day. Nothing is charged until you approve the scope.</span>
     </div>
@@ -218,7 +218,7 @@ var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&a
 var n=v.reduce(function(a,x){return a+x.nodes.length},0);
 var h='<button id="ablestore-x" aria-label="Close scan panel" style="float:right;border:0;background:#14213D;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer">Close</button><strong style="font-size:17px">Ablestore scan</strong><p style="margin:6px 0 10px">'+v.length+' issue types · '+n+' elements · '+r.passes.length+' checks passed</p>';
 v.forEach(function(x){h+='<details style="border-top:1px solid #ddd;padding:8px 0"><summary style="cursor:pointer"><b style="color:'+({critical:'#B42318',serious:'#B54708',moderate:'#6941C6',minor:'#475467'}[x.impact])+'">'+x.impact.toUpperCase()+'</b> '+e(x.help)+' ('+x.nodes.length+')</summary><p style="background:#E3F1EF;padding:6px 8px;border-radius:6px">'+e(F[x.id]||x.description)+'</p></details>'});
-h+='<p style="margin-top:10px">Automated checks find only part of real issues. <a style="color:#0B5A54;font-weight:700" href="${SITE}/?ref=bookmarklet&issues='+n+'&store='+encodeURIComponent(location.hostname)+'#contact">Get these fixed in your theme (Fix Sprint, $490)</a></p>';
+h+='<p style="margin-top:10px">Automated checks find only part of real issues. <a style="color:#0B5A54;font-weight:700" href="${SITE}/?ref=bookmarklet&issues='+n+'&store='+encodeURIComponent(location.hostname)+'#contact">Get these fixed in your theme (Starter Fix $249, Fix Sprint $490)</a></p>';
 p.innerHTML=h;document.body.appendChild(p);document.getElementById('ablestore-x').onclick=function(){p.remove()};p.tabIndex=-1;p.focus();
 v.forEach(function(x){x.nodes.slice(0,20).forEach(function(nd){try{var el=document.querySelector(nd.target[0]);if(el)el.style.outline='3px solid #B42318'}catch(_){}})});
 })}
