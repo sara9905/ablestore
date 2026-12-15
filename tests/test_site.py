@@ -7,7 +7,7 @@ Serves the repo locally, routes the cdnjs axe-core URL to the local file, then:
   3. bookmarklet runs on a page and opens its panel
   4. statement generator produces text
   5. contact form falls back to mailto when no API is configured
-  6. scanner tabs: URL tab hidden when apiBase is empty
+  6. scanner tabs: URL tab shown when apiBase is set
 """
 import sys, threading, http.server, functools, pathlib, json
 from playwright.sync_api import sync_playwright
@@ -50,8 +50,8 @@ with sync_playwright() as p:
 
     # 2. sample scan
     pg = ctx.new_page(); pg.goto(BASE + "/")
-    check(pg.locator("#tab-url").count() == 0 and pg.locator("#tab-live").get_attribute("aria-selected") == "true",
-          "URL tab hidden and bookmark tab selected when apiBase is empty")
+    check(pg.locator("#tab-url").count() == 1 and pg.locator("#tab-url").get_attribute("aria-selected") == "true",
+          "URL tab shown and selected when apiBase is set")
     pg.click("#tab-paste"); pg.click("#sample")
     pg.wait_for_selector("#results details.issue", timeout=20000)
     n = pg.locator("#results details.issue").count()

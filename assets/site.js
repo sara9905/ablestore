@@ -2,7 +2,7 @@
 window.ABLESTORE = Object.assign({
   contactEmail: "hello@getablestore.com",
   /* Set to the deployed worker URL, e.g. "https://api.getablestore.com". Empty = forms fall back to email, URL scan tab hidden. */
-  apiBase: "",
+  apiBase: "https://ablestore-api.dana-sara9905.workers.dev",
   /* Optional Cloudflare Web Analytics token (free, cookie-less). Empty = no analytics script. */
   cfBeacon: ""
 }, window.ABLESTORE || {});

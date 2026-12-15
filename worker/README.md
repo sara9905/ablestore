@@ -5,7 +5,12 @@ Runs on the Cloudflare Workers **Free** plan: 100,000 requests/day, D1 free tier
 
 Already done: D1 database `ablestore` (id `ec4ea5c3-67db-4eea-b7ed-152cdbda0927`) created with `schema.sql`.
 
-## Deploy (about 5 minutes, one time)
+## Status
+Deployed 15 Dec 2026 from the Cloudflare dashboard as `ablestore-api` at https://ablestore-api.dana-sara9905.workers.dev
+(bindings DB + LEAD_MAIL, vars ALLOWED_ORIGINS/FORM_FROM/LEAD_TO, secret HASH_SALT). To change the code, paste
+`src/index.js` into the dashboard editor (Workers & Pages › ablestore-api › Edit code) and click Deploy.
+
+## Deploy with Wrangler instead (optional)
 1. Cloudflare dashboard → Email Routing for getablestore.com → Destination addresses:
    confirm your inbox (the one hello@ forwards to) shows **Verified**.
 2. Put that address in `wrangler.toml` in both `LEAD_TO` and `destination_address`.
