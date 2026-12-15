@@ -20,10 +20,11 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
     <p class="lede">Ablestore finds the WCAG 2.2 barriers that stop disabled shoppers from buying, fixes them in a copy of your theme, then tests the purchase path with a keyboard and a screen reader. Fixed price, documented, and you approve before anything goes live.</p>
     <div class="cta-row">
       <a class="btn" href="#scan">Run a free scan</a>
-      <a class="btn ghost" href="#pricing">See the Fix Sprint</a>
+      <a class="btn ghost" href="#contact">Get a fixed quote</a>
+      <a href="#pricing">See prices</a>
     </div>
     <ul class="trust">
-      <li>No overlay widget</li><li>No password needed</li><li>Work done in a duplicate theme</li><li>Tested by a person, not just a tool</li><li>Reply within one business day</li>
+      <li>No overlay widget</li><li>No password needed</li><li>Work done in a duplicate theme</li><li>Tested by a person, not just a tool</li><li>Reply within one business day</li><li>Nothing charged until you approve the quote</li>
     </ul>
     <div class="stats" role="list">
       <div class="stat" role="listitem"><b>3,117</b><span>US federal website accessibility lawsuits in 2025, up 27% on 2024 (<a href="https://www.adatitleiii.com/2026/03/federal-court-website-accessibility-lawsuit-filings-bounce-back-in-2025/">Seyfarth Shaw</a>)</span></div>
@@ -163,6 +164,7 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
         <a class="btn ghost" href="#contact" data-plan="Monitor">Start monitoring</a>
       </div>
     </div>
+    <p class="proof">We hold our own site to the standard we sell. Every change to getablestore.com must pass an automated axe-core audit with zero violations, and we check it with a keyboard, NVDA and VoiceOver. <a href="/accessibility/">How we test</a> · <a href="/sample-report/">See a sample report</a></p>
     <h3 style="margin-top:34px">Bigger store or tighter deadline?</h3>
     <table class="addons">
       <caption class="visually-hidden">Larger packages and add-ons</caption>
@@ -215,6 +217,11 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
   <div class="wrap">
     <h2 id="contact-h">Get a fixed quote or ask a question</h2>
     <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>, or reach us by {{PHONE_LABEL_LC}} on <a href="tel:{{PHONE_TEL}}">{{PHONE}}</a>.</p>
+    <ol class="next-steps" aria-label="What happens after you send this">
+      <li><strong>Within one business day</strong> we look at your store and reply with a fixed price and exactly what's included.</li>
+      <li><strong>If you approve,</strong> you accept a collaborator request with theme access only. We work in a duplicate theme, never your live one.</li>
+      <li><strong>You review</strong> the before/after report and publish when you're happy.</li>
+    </ol>
     <form class="card intake" id="intake">
       <div class="grid2">
         <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
@@ -222,13 +229,13 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
       </div>
       <div class="grid2">
         <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourstore.com" required></div>
-        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Starter Fix</option><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
+        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Not sure yet, recommend one</option><option>Starter Fix</option><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
       </div>
       <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>
       <input type="hidden" id="f-scan" name="scan"><input type="hidden" id="f-source" name="source">
       <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
       <p class="hint">We use your details only to reply to this request. See our <a href="/privacy/">privacy notice</a>.</p>
-      <div><button class="btn" type="submit">Send request</button> <span class="status" id="form-status" role="status" aria-live="polite"></span></div>
+      <div class="submit-row"><button class="btn" type="submit">Get my fixed quote</button> <span class="hint">Free, no obligation.</span> <span class="status" id="form-status" role="status" aria-live="polite"></span></div>
     </form>
   </div>
 </section>
