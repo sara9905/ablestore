@@ -97,6 +97,7 @@ function render(results, source){
       <a class="btn" href="#contact" id="upsell-btn">Get a fixed quote for these issues</a>
       <span class="hint" style="margin-left:8px">We reply within one business day. Nothing is charged until you approve the scope.</span>
     </div>
+    <p class="note no-print" style="margin-top:14px">To check every product image in the store at once, use the free <a href="/tools/shopify-alt-text-checker/">alt text checker</a>.</p>
     <p class="note" style="margin-top:14px">Automated scans find only part of real-world issues. Keyboard traps, confusing focus order, unclear error messages and screen-reader problems in cart drawers need a person to test.</p>`;
   box.innerHTML = h;
   $("dl-md").onclick = ()=>{download("ablestore-scan-"+last.date+".md", toMarkdown(), "text/markdown");track("report_download",{f:"md"})};

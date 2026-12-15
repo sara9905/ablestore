@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AXE = pathlib.Path(sys.argv[1]).read_text()
-PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/", "/guides/shopify-dawn-theme-accessibility/", "/tools/shopify-alt-text-checker/",
+PAGES = ["/", "/agencies/", "/demand-letter/", "/eu-accessibility-act/", "/guides/shopify-accessibility-checklist/", "/guides/", "/guides/accessibility-overlays-shopify/", "/guides/shopify-cart-drawer-accessibility/", "/guides/test-shopify-store-screen-reader/", "/guides/shopify-variant-swatches-accessibility/", "/guides/shopify-sale-price-badge-contrast/", "/guides/shopify-newsletter-popup-accessibility/", "/guides/shopify-dawn-theme-accessibility/", "/tools/shopify-alt-text-checker/", "/tools/",
          "/tools/accessibility-statement-generator/", "/sample-report/", "/accessibility/", "/privacy/", "/terms/", "/404.html"]
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -74,9 +74,10 @@ with sync_playwright() as p:
     pg.fill("#f-name", "Test"); pg.fill("#f-email", "t@example.com"); pg.fill("#f-url", "https://example.com")
     pg.evaluate("() => { window.__nav = null; const d = Object.getOwnPropertyDescriptor(Location.prototype,'href'); }")
     pg.route("mailto:*", lambda r: r.abort())
+    pg.route("https://ablestore-api.dana-sara9905.workers.dev/**", lambda r: r.abort())  # simulate the API being down
     pg.click("#intake button[type=submit]")
-    pg.wait_for_timeout(500)
-    check("email app" in pg.text_content("#form-status"), "form falls back to mailto without API")
+    pg.wait_for_function("document.getElementById('form-status').textContent.includes('email app')", timeout=5000)
+    check("email app" in pg.text_content("#form-status"), "form falls back to mailto when the API is down")
     pg.close()
 
     # 3. bookmarklet on a demo store page
@@ -129,9 +130,19 @@ with sync_playwright() as p:
     check("2 of 4 product images have no alt text, across 1 product." in summ and "1 more is" in summ, f"alt checker summary ({summ})")
     check("image #1, #3" in table and "looks like a file name" in table and "Cap" not in table, "alt checker table lists the right images")
     check(pg.locator("#ac-table-wrap b").count() == 0, "alt checker escapes product titles")
+    href = pg.get_attribute("#ac-quote", "href")
+    check(not pg.locator("#ac-upsell").is_hidden() and "ref=alt-checker" in href and "store=demo.example" in href and "missing" in href, f"alt checker quote link ({href})")
+    pg2 = ctx.new_page(); pg2.goto(BASE + href.split("#")[0] + "#contact")
+    check("Alt text check:" in pg2.input_value("#f-scan") and pg2.input_value("#f-url") == "https://demo.example", "quote form prefilled from the alt checker")
+    pg2.close()
     with pg.expect_download() as d: pg.click("#ac-csv")
     c = pathlib.Path(d.value.path()).read_text()
     check(c.count("\n") == 4 and "Missing" in c and "Red cap, front" in c, "alt checker CSV has every image")
+    pg3 = ctx.new_page(); pg3.route(API + "/**", api)
+    pg3.goto(BASE + "/tools/shopify-alt-text-checker/?store=demo.example")
+    pg3.wait_for_selector("#ac-results:not([hidden])", timeout=10000)
+    check("2 of 4" in pg3.text_content("#ac-summary"), "alt checker runs from a shared ?store= link")
+    pg3.close()
     pg.add_script_tag(content=AXE)
     r = pg.evaluate("""() => axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})""")
     check(not r["violations"], f"alt checker with results: 0 violations {[x['id'] for x in r['violations']]}")

@@ -29,6 +29,8 @@ const q = new URLSearchParams(location.search);
 if($("f-url") && q.get("store")) $("f-url").value = "https://" + q.get("store").replace(/^https?:\/\//,"");
 if($("f-scan") && q.get("issues")) $("f-scan").value = "Bookmarklet scan: " + q.get("issues") + " elements flagged";
 if($("f-plan") && q.get("plan")) $("f-plan").value = q.get("plan");
+if($("f-scan") && q.get("alt")) $("f-scan").value = ("Alt text check: " + q.get("alt")).slice(0,600);
+if($("f-msg") && q.get("alt") && !$("f-msg").value) $("f-msg").value = "I ran the free alt text checker and would like a quote to fix what it found.";
 if($("f-source")) $("f-source").value = (q.get("ref") || document.referrer || "direct").slice(0,120);
 
 const menu = document.querySelector("details.menu");

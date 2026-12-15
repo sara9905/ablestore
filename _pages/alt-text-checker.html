@@ -25,8 +25,14 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
     <h2 id="ac-res-h" tabindex="-1">Results for <span id="ac-store-name"></span></h2>
     <div class="score" id="ac-pills"></div>
     <p id="ac-summary"></p>
-    <p><button class="btn ghost small" type="button" id="ac-csv">Download all images (.csv)</button></p>
+    <p><button class="btn ghost small" type="button" id="ac-csv">Download all images (.csv)</button>
+      <button class="btn ghost small" type="button" id="ac-share">Copy a link to this check</button></p>
     <div id="ac-table-wrap"></div>
+    <div class="upsell" id="ac-upsell" hidden>
+      <strong>Want help fixing these?</strong>
+      <p style="margin:6px 0 12px">Send us your results. We reply within one business day with what's included and a fixed price, and nothing is charged until you approve the scope.</p>
+      <a class="btn" id="ac-quote" href="/#contact">Get a quote to fix these</a>
+    </div>
   </div>
 
   <h2>What the results mean</h2>
@@ -118,6 +124,9 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
       return '<tr><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.title||p.handle)+'<span class="visually-hidden"> (opens in a new tab)</span></a></td><td>'+(m.length?m.length+' of '+p.images.length+': image '+m.join(', '):'None')+'</td><td>'+(r.length?esc(r.join('; ')):'None')+'</td></tr>';
     }).join('')+'</tbody></table>'+(rows.length>200?'<p class="hint">Showing the first 200 products. The CSV has all of them.</p>':''):'<p>Nothing to fix in product images.</p>';
     $('ac-table-wrap').innerHTML=html;
+    var summary=P.length+' products, '+imgs+' images, '+miss+' missing alt text'+(rev?', '+rev+' to review':'');
+    $('ac-quote').href='/?ref=alt-checker&store='+encodeURIComponent(last.store)+'&alt='+encodeURIComponent(summary)+'#contact';
+    $('ac-upsell').hidden=!(miss||rev);
     $('ac-results').hidden=false;$('ac-res-h').focus();
   }
   function csv(){
@@ -128,5 +137,9 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Shopif
   }
   form.addEventListener('submit',function(e){e.preventDefault();run()});
   $('ac-csv').addEventListener('click',function(){if(last)csv()});
+  $('ac-share').addEventListener('click',async function(){if(!last)return;var u=location.origin+location.pathname+'?store='+encodeURIComponent(last.store);
+    try{await navigator.clipboard.writeText(u);st.textContent='Link copied: '+u}catch(e){st.textContent='Copy this link: '+u}});
+  var pre=new URLSearchParams(location.search).get('store');
+  if(pre){$('ac-store').value=pre.slice(0,200);window.addEventListener('load',function(){run()})}
 })();
 </script>
