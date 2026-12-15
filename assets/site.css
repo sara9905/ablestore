@@ -165,3 +165,7 @@ footer a{color:var(--ink-2)}
   details.issue{break-inside:avoid}
   details.issue:not([open]) > *:not(summary){display:block}
 }
+
+.paybox{margin-top:28px}
+.paylinks{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px}
+.paylinks li{margin:0}

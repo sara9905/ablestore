@@ -10,6 +10,16 @@ import json, re, pathlib, datetime, html
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://getablestore.com"
+# Allpay payment link (type "Customer indicates amount"), e.g. https://allpay.to/your-link. Required.
+PAY_LINK = "https://allpay.to/~ablestore/ablestore"
+# Show the "Pay by card" section (turn on once Allpay has verified the account).
+CARD_PAYMENTS = False
+# Business contact details shown on the site (Allpay requires phone, email and at least a city).
+PHONE = "+972 52-235-5079"          # e.g. +972 50-000-0000
+CITY = "Jerusalem"           # e.g. Haifa
+ADDRESS = "Mohammad Alfatih 6, Jerusalem, Israel"        # address on the business registration, e.g. 1 Example St, Haifa, Israel
+PHONE_LABEL = "Phone or WhatsApp"  # or "Phone" if the number has no WhatsApp
+TEL = "+" + re.sub(r"\D", "", PHONE)
 TODAY = datetime.date.today().isoformat()
 
 NAV = [("/#scan", "Free scan"), ("/#pricing", "Pricing"), ("/agencies/", "Agencies"),
@@ -95,7 +105,7 @@ def layout(meta, body):
 <footer><div class="wrap">
   <div class="cols">
     <div><a class="logo" href="/" aria-label="Ablestore home">{LOGO}Ablestore</a>
-      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p></div>
+      <p>Accessibility fixes in Shopify theme code, tested by a person. Email <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>. {PHONE_LABEL} <a href="tel:{TEL}">{html.escape(PHONE)}</a>. {html.escape(CITY)}, Israel.</p></div>
     <div><h2>Services</h2><ul><li><a href="/#scan">Free scan</a></li><li><a href="/#pricing">Fix Sprint</a></li><li><a href="/#pricing">Monitor</a></li><li><a href="/demand-letter/">Got a demand letter?</a></li><li><a href="/agencies/">For agencies</a></li></ul></div>
     <div><h2>Resources</h2><ul><li><a href="/guides/">All guides</a></li><li><a href="/guides/shopify-accessibility-checklist/">Shopify checklist</a></li><li><a href="/guides/shopify-dawn-theme-accessibility/">Dawn theme accessibility</a></li><li><a href="/guides/test-shopify-store-screen-reader/">Screen reader test</a></li><li><a href="/guides/shopify-cart-drawer-accessibility/">Cart drawer fixes</a></li><li><a href="/guides/shopify-variant-swatches-accessibility/">Swatch fixes</a></li><li><a href="/guides/shopify-sale-price-badge-contrast/">Price contrast checker</a></li><li><a href="/guides/shopify-newsletter-popup-accessibility/">Popup fixes</a></li><li><a href="/guides/accessibility-overlays-shopify/">Do widgets stop lawsuits?</a></li><li><a href="/eu-accessibility-act/">EAA for Shopify</a></li><li><a href="/tools/accessibility-statement-generator/">Statement generator</a></li><li><a href="/sample-report/">Sample report</a></li></ul></div>
     <div><h2>Company</h2><ul><li><a href="/accessibility/">Our accessibility</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/#contact">Contact</a></li></ul></div>
@@ -113,6 +123,18 @@ def main():
     urls = []
     for f in sorted((ROOT / "_pages").glob("*.html")):
         meta, body = parse(f.read_text(encoding="utf-8"))
+        keep, drop = ("card", "wire") if CARD_PAYMENTS else ("wire", "card")
+        body = re.sub(r"<!--%s:start-->.*?<!--%s:end-->\n?" % (drop, drop), "", body, flags=re.S)
+        body = body.replace("<!--%s:start-->\n" % keep, "").replace("<!--%s:end-->\n" % keep, "")
+        body = body.replace("<!--%s:start-->" % keep, "").replace("<!--%s:end-->" % keep, "")
+        if not (PHONE and CITY and ADDRESS):
+            raise SystemExit("Set PHONE, CITY and ADDRESS in build.py first.")
+        body = (body.replace("{{PHONE_LABEL}}", PHONE_LABEL).replace("{{PHONE_LABEL_LC}}", PHONE_LABEL[:1].lower() + PHONE_LABEL[1:]).replace("{{PHONE_TEL}}", TEL).replace("{{PHONE}}", html.escape(PHONE))
+                    .replace("{{CITY}}", html.escape(CITY)).replace("{{ADDRESS}}", html.escape(ADDRESS)))
+        if "{{PAY_LINK}}" in body:
+            if not PAY_LINK.startswith("https://allpay.to/"):
+                raise SystemExit("Set PAY_LINK in build.py to your Allpay payment link first.")
+            body = body.replace("{{PAY_LINK}}", html.escape(PAY_LINK, quote=True))
         out = ROOT / ("index.html" if meta["path"] == "/" else meta["path"].strip("/") + "/index.html")
         if meta["path"] == "/404":
             out = ROOT / "404.html"

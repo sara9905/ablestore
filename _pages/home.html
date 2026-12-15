@@ -9,7 +9,8 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
 {"@type":"Question","name":"Do you need my Shopify password?","acceptedAnswer":{"@type":"Answer","text":"No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it."}},
 {"@type":"Question","name":"How is this different from an accessibility app?","acceptedAnswer":{"@type":"Answer","text":"Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does."}},
 {"@type":"Question","name":"What about Shopify checkout?","acceptedAnswer":{"@type":"Answer","text":"Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation."}},
-{"@type":"Question","name":"Is there a smaller option for a small store?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it is your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it."}}
+{"@type":"Question","name":"Is there a smaller option for a small store?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it is your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it."}},
+{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"After you approve the fixed quote, we send payment details. A Starter Fix is paid in one payment. A Fix Sprint is paid half when you accept the quote and half on delivery."}}
 ]}]
 -->
 <section class="hero">
@@ -173,6 +174,20 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
         <tr><th scope="row">Agency partner</th><td>20% off</td><td>White-label reports for agencies and freelancers. <a href="/agencies/">Details</a></td></tr>
       </tbody>
     </table>
+<!--card:start-->
+    <div class="card paybox" id="pay">
+      <h3 id="pay-h">Approved your quote? Pay by card</h3>
+      <p>Pay with Visa, Mastercard or American Express on our secure payment page, run by Allpay. Pick the payment that matches your quote. You get a receipt by email, and we start work once the payment arrives.</p>
+      <ul class="paylinks">
+        <li><a class="btn" href="{{PAY_LINK}}?amount=249&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Starter Fix: pay $249</a></li>
+        <li><a class="btn" href="{{PAY_LINK}}?amount=199&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Starter Fix, first fix: pay $199</a></li>
+        <li><a class="btn" href="{{PAY_LINK}}?amount=245&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Fix Sprint, half payment: pay $245</a></li>
+        <li><a class="btn" href="{{PAY_LINK}}?amount=220&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Fix Sprint, first fix, half payment: pay $220</a></li>
+        <li><a class="btn ghost" href="{{PAY_LINK}}?currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Other amount from your quote</a></li>
+      </ul>
+      <p class="hint">Payment pages open on allpay.to. Your bank may show the charge from Israel and add a foreign transaction fee. Prefer a bank transfer? Ask for transfer details when you accept your quote.</p>
+    </div>
+<!--card:end-->
   </div>
 </section>
 
@@ -186,7 +201,12 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
     <details><summary>What about apps I've installed (reviews, popups, chat)?</summary><p>We flag barriers caused by third-party apps and fix what's in your theme's control. Where an app's own code is the problem, we document it and give you wording to send the app's developer. Fix Sprint Plus includes a review of all storefront apps.</p></details>
     <details><summary>Does the EU's accessibility law apply to me?</summary><p>It can apply to stores outside the EU that sell to EU consumers. Microenterprises (fewer than 10 staff and no more than €2M annual turnover or balance sheet) providing services are exempt. Read our <a href="/eu-accessibility-act/">EAA guide for Shopify stores</a> and check your situation with a lawyer.</p></details>
     <details><summary>Is there a smaller option for a small store?</summary><p>Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it's your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it.</p></details>
+<!--card:start-->
+    <details><summary>How do I pay?</summary><p>After you approve the fixed quote, you can pay by card on our secure Allpay payment page (see <a href="#pay">Pay by card</a>), or by international bank transfer (wire). A Starter Fix is paid in one payment. A Fix Sprint is paid half when you accept the quote and half on delivery. Monitor is invoiced monthly or yearly, and you can cancel any time.</p></details>
+<!--card:end-->
+<!--wire:start-->
     <details><summary>How do I pay?</summary><p>After you approve the fixed quote, we send an invoice you can pay by international bank transfer (wire). A Starter Fix is paid in one transfer. A Fix Sprint is paid half when you accept the quote and half on delivery. Monitor is invoiced monthly or yearly and you can cancel any time.</p></details>
+<!--wire:end-->
     <details><summary>What if a theme or app update breaks things again?</summary><p>That's what Monitor is for: monthly rescans, alerts, and up to an hour of fixes included.</p></details>
   </div>
 </section>
@@ -194,7 +214,7 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
 <section id="contact" aria-labelledby="contact-h">
   <div class="wrap">
     <h2 id="contact-h">Get a fixed quote or ask a question</h2>
-    <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>.</p>
+    <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>, or reach us by {{PHONE_LABEL_LC}} on <a href="tel:{{PHONE_TEL}}">{{PHONE}}</a>.</p>
     <form class="card intake" id="intake">
       <div class="grid2">
         <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
