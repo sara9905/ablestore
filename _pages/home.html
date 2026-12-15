@@ -218,10 +218,10 @@ schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify acce
     <form class="card intake" id="intake">
       <div class="grid2">
         <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
       </div>
       <div class="grid2">
-        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="url" placeholder="https://" required></div>
+        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourstore.com" required></div>
         <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Starter Fix</option><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
       </div>
       <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>

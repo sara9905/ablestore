@@ -8,19 +8,19 @@ nav: Accessibility statement generator
 schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Accessibility statement generator for Shopify stores","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"Ablestore"}}
 -->
 <div class="wrap narrow">
-  <p class="breadcrumb"><a href="/">Home</a> › Tools › Statement generator</p>
+  <p class="breadcrumb"><a href="/">Home</a> › <a href="/tools/">Free tools</a> › Statement generator</p>
   <h1>Accessibility statement generator for Shopify stores</h1>
   <p class="lede">Fill in the form and copy the result into a new page in Shopify (Online Store → Pages). Nothing you type leaves your browser.</p>
   <p class="note">A statement should describe reality. Don't claim conformance you haven't tested. This generator writes "partially conforms" by default, which is the honest position for most stores.</p>
 
   <form id="sg" class="card intake" style="margin-top:22px">
     <div class="grid2">
-      <div><label for="sg-name">Store or company name</label><input id="sg-name" required value=""></div>
-      <div><label for="sg-url">Store URL</label><input id="sg-url" type="url" placeholder="https://" required></div>
+      <div><label for="sg-name">Store or company name</label><input id="sg-name" name="organization" autocomplete="organization" required></div>
+      <div><label for="sg-url">Store URL</label><input id="sg-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourstore.com" required></div>
     </div>
     <div class="grid2">
-      <div><label for="sg-email">Accessibility contact email</label><input id="sg-email" type="email" required></div>
-      <div><label for="sg-phone">Phone <span class="hint">(optional)</span></label><input id="sg-phone" type="tel"></div>
+      <div><label for="sg-email">Accessibility contact email</label><input id="sg-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div><label for="sg-phone">Phone <span class="hint">(optional)</span></label><input id="sg-phone" name="phone" type="tel" autocomplete="tel"></div>
     </div>
     <div class="grid2">
       <div><label for="sg-status">Conformance status</label>
@@ -39,7 +39,7 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Access
   </form>
 
   <div id="sg-out" hidden style="margin-top:22px">
-    <h2>Your statement</h2>
+    <h2 id="sg-out-h" tabindex="-1">Your statement</h2>
     <output class="statement" id="sg-text" for="sg"></output>
     <div class="row">
       <button class="btn" type="button" id="sg-copy">Copy text</button>
@@ -60,7 +60,7 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Access
   function fmt(d){try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
   $("sg").addEventListener("submit", e=>{
     e.preventDefault();
-    const n = $("sg-name").value.trim(), u = $("sg-url").value.trim(), em = $("sg-email").value.trim(), ph = $("sg-phone").value.trim();
+    const n = $("sg-name").value.trim(), u = (v=>/^https?:\/\//i.test(v)?v:"https://"+v)($("sg-url").value.trim()), em = $("sg-email").value.trim(), ph = $("sg-phone").value.trim();
     const st = {partial:"partially conforms to", working:"is working towards conformance with", full:"fully conforms to"}[$("sg-status").value];
     const method = {self:"a self-assessment using automated testing tools and manual keyboard and screen-reader checks", external:"an external review by an accessibility specialist, including manual keyboard and screen-reader testing", auto:"automated testing tools. Automated tools cover only part of the WCAG criteria, so further manual testing is planned"}[$("sg-method").value];
     const known = $("sg-known").value.split("\n").map(s=>s.trim()).filter(Boolean);
@@ -75,7 +75,9 @@ schema: {"@context":"https://schema.org","@type":"WebApplication","name":"Access
     t += `\n`;
     if($("sg-eu").checked){ t += `Customers in the European Union\nThis statement describes how our online store meets the accessibility requirements that apply to e-commerce services under the European Accessibility Act (Directive (EU) 2019/882), as implemented in national law, assessed against WCAG 2.2 Level AA as referenced by EN 301 549. If you are not satisfied with our response to your feedback, you may contact the market surveillance authority responsible for accessibility in your country.\n\n`; }
     t += `This statement was last updated on ${fmt(new Date().toISOString().slice(0,10))}.`;
-    $("sg-text").textContent = t; $("sg-out").hidden = false; $("sg-text").focus && $("sg-out").scrollIntoView({behavior:"smooth"});
+    $("sg-text").textContent = t; $("sg-out").hidden = false;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("sg-out-h").focus({preventScroll:true}); $("sg-out").scrollIntoView({behavior: calm ? "auto" : "smooth", block:"start"});
     try{ if(window.ABLESTORE && window.ABLESTORE.apiBase) navigator.sendBeacon(window.ABLESTORE.apiBase+"/api/event", JSON.stringify({e:"statement_generated",d:{},p:location.pathname})); }catch(_){}
   });
   $("sg-copy").onclick = async ()=>{try{await navigator.clipboard.writeText($("sg-text").textContent);$("sg-status-msg").textContent="Copied to clipboard."}catch(e){$("sg-status-msg").textContent="Copy failed: use Download instead."}};

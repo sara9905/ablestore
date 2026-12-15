@@ -99,6 +99,33 @@ with sync_playwright() as p:
     pg.click("#sg button[type=submit]")
     t = pg.text_content("#sg-text")
     check("Demo Co" in t and "partially conforms" in t and "European Accessibility Act" in t and "Videos lack captions" in t, "statement generator output")
+    check(pg.evaluate("document.activeElement.id") == "sg-out-h", "statement generator moves focus to the result")
+    pg.fill("#sg-url", "demo.example"); pg.click("#sg button[type=submit]")
+    check("https://demo.example" in pg.text_content("#sg-text"), "statement generator accepts an address without https://")
+    pg.close()
+
+    # 4b. quote form accepts a bare store address and sends it with https://
+    sent = {}
+    def lead(route):
+        sent.update(json.loads(route.request.post_data or "{}"))
+        route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+    pg = ctx.new_page(); pg.route("https://ablestore-api.dana-sara9905.workers.dev/api/lead", lead); pg.goto(BASE + "/")
+    pg.fill("#f-name", "Test"); pg.fill("#f-email", "t@example.com"); pg.fill("#f-url", "mystore.com")
+    pg.click("#intake button[type=submit]")
+    pg.wait_for_function("document.getElementById('form-status').textContent.includes('Thanks')", timeout=5000)
+    check(sent.get("url") == "https://mystore.com", f"quote form accepts mystore.com ({sent.get('url')})")
+
+    # 4c. sticky header never covers the focused element (WCAG 2.2 2.4.11)
+    pg.set_viewport_size({"width": 1280, "height": 800}); pg.emulate_media(reduced_motion="reduce")
+    pg.goto(BASE + "/#contact"); pg.wait_for_timeout(300)
+    covered = []
+    for _ in range(25):
+        pg.keyboard.press("Shift+Tab"); pg.wait_for_timeout(120)
+        r = pg.evaluate("""() => { const a = document.activeElement; if(!a || a === document.body) return null;
+          const b = a.getBoundingClientRect(), h = document.querySelector('header.top').getBoundingClientRect();
+          return a.closest('header.top') ? null : (b.top < h.bottom - 2 ? (a.id || a.textContent.trim().slice(0,30)) : null) }""")
+        if r: covered.append(r)
+    check(not covered, f"focused elements not hidden under the sticky header {covered[:3]}")
     pg.close()
 
     # 6. alt text checker with a mocked API

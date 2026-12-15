@@ -49,6 +49,7 @@ if(form){
     const f = new FormData(form);
     const data = Object.fromEntries(f.entries());
     if(data.website) return; // honeypot
+    if(data.url && !/^https?:\/\//i.test(data.url.trim())) data.url = "https://" + data.url.trim();
     const mailto = ()=>{
       const body = `Name: ${data.name}\nEmail: ${data.email}\nStore: ${data.url}\nInterested in: ${data.plan}\n${data.scan?"Scan: "+data.scan+"\n":""}\n${data.msg||""}`;
       location.href = `mailto:${CFG.contactEmail}?subject=${encodeURIComponent("Ablestore: "+data.plan+" request")}&body=${encodeURIComponent(body)}`;

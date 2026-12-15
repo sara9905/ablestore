@@ -79,6 +79,7 @@ def layout(meta, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF7F2">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}
@@ -146,6 +147,7 @@ def main():
         out = ROOT / ("index.html" if meta["path"] == "/" else meta["path"].strip("/") + "/index.html")
         if meta["path"] == "/404":
             out = ROOT / "404.html"
+        body = re.sub(r'<p class="breadcrumb">(.*?)</p>', r'<nav class="breadcrumb" aria-label="Breadcrumb">\1</nav>', body, count=1, flags=re.S)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(layout(meta, body), encoding="utf-8")
         if not meta.get("noindex"):

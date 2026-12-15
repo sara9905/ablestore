@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF7F2">
 <title>Shopify Accessibility Fixes in Your Theme Code | Ablestore</title>
 <meta name="description" content="Free WCAG 2.2 scan for your Shopify store, then fixes in your theme code, tested by keyboard and screen reader. No overlay widgets. Fixes from $249.">
 
@@ -18,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Shopify Accessibility Fixes in Your Theme Code | Ablestore">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/assets/site.css?v=948bf694">
+<link rel="stylesheet" href="/assets/site.css?v=3fa78152">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": "https://getablestore.com/", "logo": "https://getablestore.com/assets/favicon.svg", "email": "hello@getablestore.com", "description": "Accessibility fixes in Shopify theme code, with manual keyboard and screen-reader testing. No overlay widgets."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Shopify accessibility Fix Sprint", "provider": {"@type": "Organization", "name": "Ablestore"}, "serviceType": "Web accessibility remediation", "areaServed": ["US", "EU", "GB", "CA", "AU"], "description": "WCAG 2.2 AA barriers fixed in a duplicate of your Shopify theme on five key templates, with manual keyboard and screen-reader checks, a before/after report and an accessibility statement.", "offers": [{"@type": "Offer", "name": "Starter Fix", "price": "249", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Fix Sprint", "price": "490", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Fix Sprint Plus", "price": "990", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Monitor", "price": "49", "priceCurrency": "USD", "description": "Per month"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will this make my store 100% compliant or lawsuit-proof?", "acceptedAnswer": {"@type": "Answer", "text": "No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. We are not lawyers and this is not legal advice."}}, {"@type": "Question", "name": "Do you need my Shopify password?", "acceptedAnswer": {"@type": "Answer", "text": "No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it."}}, {"@type": "Question", "name": "How is this different from an accessibility app?", "acceptedAnswer": {"@type": "Answer", "text": "Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does."}}, {"@type": "Question", "name": "What about Shopify checkout?", "acceptedAnswer": {"@type": "Answer", "text": "Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation."}}, {"@type": "Question", "name": "Is there a smaller option for a small store?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it is your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it."}}, {"@type": "Question", "name": "How do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "After you approve the fixed quote, we send payment details. A Starter Fix is paid in one payment. A Fix Sprint is paid half when you accept the quote and half on delivery."}}]}</script>
@@ -220,10 +221,10 @@
     <form class="card intake" id="intake">
       <div class="grid2">
         <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
       </div>
       <div class="grid2">
-        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="url" placeholder="https://" required></div>
+        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourstore.com" required></div>
         <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Starter Fix</option><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
       </div>
       <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>
@@ -245,7 +246,7 @@
   </div>
   <p>© 2026 Ablestore. Scanner powered by <a href="https://github.com/dequelabs/axe-core">axe-core</a> (MPL-2.0). Ablestore is not a law firm and does not provide legal advice. Not affiliated with Shopify.</p>
 </div></footer>
-<script src="/assets/site.js?v=a4a4f03f"></script>
+<script src="/assets/site.js?v=f81e3051"></script>
 <script src="/assets/scanner.js?v=f706179b"></script>
 </body>
 </html>
