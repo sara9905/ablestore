@@ -17,7 +17,7 @@ SITE = "https://getablestore.com"
 # Allpay payment link (type "Customer indicates amount"), e.g. https://allpay.to/your-link. Required.
 PAY_LINK = "https://allpay.to/~ablestore/ablestore"
 # Show the "Pay by card" section (turn on once Allpay has verified the account).
-CARD_PAYMENTS = False
+CARD_PAYMENTS = True
 # Business contact details shown on the site (Allpay requires phone, email and at least a city).
 PHONE = "+972 52-235-5079"          # e.g. +972 50-000-0000
 CITY = "Jerusalem"           # e.g. Haifa
