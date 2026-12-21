@@ -1,241 +1,148 @@
 <!--
-title: Shopify Accessibility Fixes in Your Theme Code | Ablestore
-description: Free WCAG 2.2 scan for your Shopify store, then fixes in your theme code, tested by keyboard and screen reader. No overlay widgets. Fixes from $249.
+title: Free UPC Barcode Generator (UPC-A, EAN-13, SKU) | Ablestore
+description: Free UPC barcode generator: type your product number and get a print-ready UPC-A, EAN-13 or SKU barcode with the check digit worked out. Download SVG or PNG, or print labels. Nothing is uploaded.
 path: /
-updated: 2026-12-15
-schema: [{"@context":"https://schema.org","@type":"Service","name":"Shopify accessibility Fix Sprint","provider":{"@type":"Organization","name":"Ablestore"},"serviceType":"Web accessibility remediation","areaServed":["US","EU","GB","CA","AU"],"description":"WCAG 2.2 AA barriers fixed in a duplicate of your Shopify theme on five key templates, with manual keyboard and screen-reader checks, a before/after report and an accessibility statement.","offers":[{"@type":"Offer","name":"Starter Fix","price":"249","priceCurrency":"USD"},{"@type":"Offer","name":"Fix Sprint","price":"490","priceCurrency":"USD"},{"@type":"Offer","name":"Fix Sprint Plus","price":"990","priceCurrency":"USD"},{"@type":"Offer","name":"Monitor","price":"49","priceCurrency":"USD","description":"Per month"}]},
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Will this make my store 100% compliant or lawsuit-proof?","acceptedAnswer":{"@type":"Answer","text":"No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. We are not lawyers and this is not legal advice."}},
-{"@type":"Question","name":"Do you need my Shopify password?","acceptedAnswer":{"@type":"Answer","text":"No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it."}},
-{"@type":"Question","name":"How is this different from an accessibility app?","acceptedAnswer":{"@type":"Answer","text":"Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does."}},
-{"@type":"Question","name":"What about Shopify checkout?","acceptedAnswer":{"@type":"Answer","text":"Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation."}},
-{"@type":"Question","name":"Is there a smaller option for a small store?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it is your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it."}},
-{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"After you approve the fixed quote, you pay by card on our secure Allpay payment page. A Starter Fix is paid in one payment. A Fix Sprint is paid half when you accept the quote and half on delivery."}}
-]}]
+scripts: barcode.js
+schema: [{"@context": "https://schema.org", "@type": "WebApplication", "name": "Ablestore UPC barcode generator", "url": "https://getablestore.com/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (runs in the browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make UPC-A, EAN-13 and Code 128 barcodes with the check digit worked out. Download SVG or PNG, or print a sheet of labels."}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the generator free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs in your browser, there's no account, and your numbers are never sent to a server."}}, {"@type": "Question", "name": "What's the difference between UPC-A and EAN-13?", "acceptedAnswer": {"@type": "Answer", "text": "UPC-A has 12 digits and is used mainly in the US and Canada. EAN-13 has 13 digits and is used in most other countries. A UPC-A is the same as an EAN-13 with a 0 in front, so scanners read both."}}, {"@type": "Question", "name": "Can I make up my own UPC number?", "acceptedAnswer": {"@type": "Answer", "text": "You can draw any 12 digits, but a made-up number may belong to another company, and marketplaces will reject it. For anything sold outside your own shop, use a number licensed to you by GS1."}}, {"@type": "Question", "name": "Which file should I download?", "acceptedAnswer": {"@type": "Answer", "text": "SVG stays sharp at any size and is best for label software, packaging artwork and print shops. PNG is a 300 dpi image for apps that don't take SVG."}}, {"@type": "Question", "name": "Why does it say my check digit is wrong?", "acceptedAnswer": {"@type": "Answer", "text": "The last digit doesn't match the other digits. Usually one digit was mistyped. Compare it with the number on your GS1 certificate or packaging."}}, {"@type": "Question", "name": "Can I put these barcodes on Shopify products?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Type the same number into the product's barcode field in Shopify, and print the label here for the physical item."}}]}]
 -->
-<section class="hero">
+<section class="band hero" id="generator">
   <div class="wrap">
-    <span class="eyebrow">Shopify stores selling into the US, EU &amp; UK</span>
-    <h1>Fix your store's accessibility in the code, not with a widget.</h1>
-    <p class="lede">Ablestore finds the WCAG 2.2 barriers that stop disabled shoppers from buying, fixes them in a copy of your theme, then tests the purchase path with a keyboard and a screen reader. Fixed price, documented, and you approve before anything goes live.</p>
-    <div class="cta-row">
-      <a class="btn" href="#scan">Run a free scan</a>
-      <a class="btn ghost" href="#contact">Get a fixed quote</a>
-      <a href="#pricing">See prices</a>
-    </div>
-    <ul class="trust">
-      <li>No overlay widget</li><li>No password needed</li><li>Work done in a duplicate theme</li><li>Tested by a person, not just a tool</li><li>Reply within one business day</li><li>Nothing charged until you approve the quote</li>
-    </ul>
-    <div class="stats" role="list">
-      <div class="stat" role="listitem"><b>3,117</b><span>US federal website accessibility lawsuits in 2025, up 27% on 2024 (<a href="https://www.adatitleiii.com/2026/03/federal-court-website-accessibility-lawsuit-filings-bounce-back-in-2025/">Seyfarth Shaw</a>)</span></div>
-      <div class="stat" role="listitem"><b>~70%</b><span>of 2025 US digital accessibility lawsuits named e-commerce businesses (<a href="https://info.usablenet.com/2025-year-end-digital-accessibility-lawsuit-report-plain-text">UsableNet</a>)</span></div>
-      <div class="stat" role="listitem"><b>Jun 2025</b><span>European Accessibility Act enforceable for online stores selling to EU consumers; first fines issued in 2026 (<a href="/eu-accessibility-act/">our guide</a>)</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="tight">
-  <div class="wrap">
-    <div class="callout">
-      <h2 style="font-size:24px">Received an ADA demand letter or an EU accessibility notice?</h2>
-      <p>Don't install a widget in a panic. We can start a documented code-level Fix Sprint within two business days and give your lawyer a dated record of what was found and fixed.</p>
-      <a class="btn" href="/demand-letter/">What to do next</a>
-    </div>
-  </div>
-</section>
-
-<section id="scan" aria-labelledby="scan-h">
-  <div class="wrap">
-    <h2 id="scan-h">Free WCAG scan</h2>
-    <p class="sub">Runs in your browser with the open-source axe-core engine. Results are not stored by us. Automated checks catch only part of real-world issues, so read the result as a starting point, not a certificate.</p>
-    <div class="card">
-      <div class="tabs" role="tablist" aria-label="Scan method">
-        <button role="tab" id="tab-url" aria-selected="true" aria-controls="panel-url">Enter your store URL</button>
-        <button role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" tabindex="-1">Scan with a bookmark</button>
-        <button role="tab" id="tab-paste" aria-selected="false" aria-controls="panel-paste" tabindex="-1">Paste page HTML</button>
-      </div>
-      <div role="tabpanel" id="panel-url" aria-labelledby="tab-url">
-        <form id="url-form" class="urlrow" novalidate>
-          <label for="store-url" class="visually-hidden">Store page address</label>
-          <input id="store-url" name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com or a product page URL">
-          <button class="btn" id="url-run" type="submit">Scan page</button>
-        </form>
-        <p class="status" id="url-status" role="status" aria-live="polite"></p>
-        <p class="hint">Works for public Shopify store pages. Password-protected stores: use the bookmark method.</p>
-      </div>
-      <div role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden>
-        <p><strong>1.</strong> Drag this button to your bookmarks bar: <a class="bookmarklet" id="bm" href="#">Ablestore scan</a></p>
-        <p><strong>2.</strong> Open your store (home, a product page, your cart) and click the bookmark. A results panel opens on that page.</p>
-        <p class="status" id="bm-help" role="status" aria-live="polite"></p>
-        <details><summary class="hint">Can't drag it? Copy the bookmark code</summary>
-          <label for="bm-code" class="hint">Create a new bookmark and paste this as its URL</label>
-          <textarea id="bm-code" readonly style="min-height:70px"></textarea>
-          <button class="btn ghost small" id="bm-copy" type="button">Copy bookmark code</button>
-        </details>
-        <p class="hint">Works on most Shopify themes, including password-protected stores you're logged into. If nothing happens, use “Paste page HTML”.</p>
-      </div>
-      <div role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" hidden>
-        <label for="html">Page HTML</label>
-        <textarea id="html" spellcheck="false" placeholder="In your browser, open a store page → right-click → View Page Source → select all → copy, then paste here."></textarea>
-        <div class="row">
-          <button class="btn" id="run" type="button">Scan this HTML</button>
-          <button class="btn ghost" id="sample" type="button">Try a sample product page</button>
-          <span class="status" id="status" role="status" aria-live="polite"></span>
-        </div>
-        <p class="hint">Scripts in pasted HTML are removed before scanning. Styles that load from your store's CDN may not apply, so colour-contrast results can differ from the live store.</p>
-      </div>
-      <div id="results"></div>
-    </div>
-  </div>
-</section>
-
-<section id="why" aria-labelledby="why-h">
-  <div class="wrap">
-    <h2 id="why-h">Widgets, apps, audits, or Ablestore?</h2>
-    <p class="sub">In 2025 the US Federal Trade Commission ordered accessiBe to pay $1M for claiming its widget could make any site WCAG-compliant. A wave of new apps now promise automatic fixes instead. Here's the honest difference.</p>
-    <div class="grid3">
-      <div class="card"><h3>Overlay widget</h3><ul class="check cross">
-        <li>Adds a toolbar; the theme's missing labels, alt text and focus traps stay in place</li>
-        <li>Often conflicts with screen readers shoppers already use</li>
-        <li>Monthly fee forever, little record of what was fixed</li>
-      </ul></div>
-      <div class="card"><h3>Automated fix app</h3><ul class="check cross">
-        <li>Good at the issues a tool can detect, like missing alt text and labels</li>
-        <li>Can't tell whether your cart drawer, menu or variant picker actually works with a keyboard or screen reader</li>
-        <li>Automated code changes still need someone to review them</li>
-      </ul></div>
-      <div class="card"><h3>Ablestore</h3><ul class="check">
-        <li>Fixes the Liquid, HTML and CSS in a duplicate of your theme; you approve before it goes live</li>
-        <li>A person tests a full purchase with a keyboard and a screen reader</li>
-        <li>Before/after report, change log and an accessibility statement you can publish</li>
-      </ul></div>
-    </div>
-    <p class="hint" style="margin-top:14px">More on this: <a href="/guides/accessibility-overlays-shopify/">do accessibility widgets stop ADA lawsuits?</a> Full manual audits from specialist firms typically start around $1,250 and often stop at a report. A Fix Sprint includes the fixes.</p>
-  </div>
-</section>
-
-<section aria-labelledby="how-h">
-  <div class="wrap">
-    <h2 id="how-h">How a Fix Sprint works</h2>
-    <ol class="steps">
-      <li><strong>Scan &amp; scope.</strong> Automated scan of your key templates plus a keyboard and screen-reader walkthrough of a purchase. You get a fixed quote.</li>
-      <li><strong>Fix in a duplicate theme.</strong> You approve a collaborator request with theme access only. Your live store is untouched.</li>
-      <li><strong>You review.</strong> Before/after report and change log, with a preview link. You publish when you're happy.</li>
-      <li><strong>Statement &amp; record.</strong> An accessibility statement and a dated record of the work completed.</li>
-    </ol>
-    <p style="margin-top:18px"><a href="/sample-report/">See what the report looks like</a> (sample from a demo page, not a client).</p>
-  </div>
-</section>
-
-<section id="pricing" aria-labelledby="pricing-h">
-  <div class="wrap">
-    <h2 id="pricing-h">Simple, fixed pricing</h2>
-    <p class="sub">You get a fixed quote before any work starts. Nothing is charged until you approve it.</p>
-    <p class="offer"><strong>First fix for your store? Take $50 off.</strong> Your first Starter Fix is $199 and your first Fix Sprint is $440. One per store, and not combined with the agency partner discount.</p>
-    <div class="grid4">
-      <div class="card plan">
-        <span class="tag">Start here</span>
-        <h3>Free scan</h3>
-        <div class="price">$0</div>
-        <ul class="check"><li>Automated WCAG 2.2 checks</li><li>Plain-English fixes for Shopify</li><li>Download as Markdown, CSV or PDF</li></ul>
-        <a class="btn ghost" href="#scan">Run a scan</a>
-      </div>
-      <div class="card plan">
-        <span class="tag">For small stores</span>
-        <h3>Starter Fix</h3>
-        <div class="price">$249 <small>one-time</small></div>
-        <p class="first-price">$199 for your first fix</p>
-        <ul class="check"><li>Your menu and header, a product page and the cart (or cart drawer)</li><li>Fixes made in your theme code</li><li>Manual keyboard &amp; screen-reader pass from product to checkout</li><li>Short before/after report</li><li>Delivered in 5 business days</li><li>Counts toward a Fix Sprint if you upgrade within 30 days</li></ul>
-        <a class="btn" href="#contact" data-plan="Starter Fix">Get my fixed quote</a>
-      </div>
-      <div class="card plan featured">
-        <span class="tag">Whole storefront</span>
-        <h3>Fix Sprint</h3>
-        <div class="price">$490 <small>one-time</small></div>
-        <p class="first-price">$440 for your first fix</p>
-        <ul class="check"><li>5 key templates: home, collection, product, cart, one content page</li><li>Fixes made in your theme code</li><li>Manual keyboard &amp; screen-reader pass of a purchase</li><li>Before/after report and change log</li><li>Accessibility statement</li><li>Delivered in 7 business days</li></ul>
-        <a class="btn" href="#contact" data-plan="Fix Sprint">Get my fixed quote</a>
-      </div>
-      <div class="card plan">
-        <span class="tag">Stay fixed</span>
-        <h3>Monitor</h3>
-        <div class="price">$49 <small>/ month</small></div>
-        <ul class="check"><li>Monthly rescans of your key pages</li><li>Alert when a theme or app update adds new issues</li><li>Up to 1 hour of fixes a month</li><li>Updated statement &amp; work log</li><li>Or $490/year (2 months free)</li></ul>
-        <a class="btn ghost" href="#contact" data-plan="Monitor">Start monitoring</a>
-      </div>
-    </div>
-    <p class="proof">We hold our own site to the standard we sell. Every change to getablestore.com must pass an automated axe-core audit with zero violations, and we check it with a keyboard, NVDA and VoiceOver. <a href="/accessibility/">How we test</a> · <a href="/sample-report/">See a sample report</a></p>
-    <h3 style="margin-top:34px">Bigger store or tighter deadline?</h3>
-    <table class="addons">
-      <caption class="visually-hidden">Larger packages and add-ons</caption>
-      <thead><tr><th scope="col">Option</th><th scope="col">Price</th><th scope="col">What it adds</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Fix Sprint Plus</th><td>$990</td><td>Up to 12 templates, review of installed apps that inject storefront code, mobile screen-reader pass (VoiceOver on iOS), 10 business days</td></tr>
-        <tr><th scope="row">Priority start</th><td>+$290</td><td>Work starts within 2 business days. Useful if you've received a demand letter</td></tr>
-        <tr><th scope="row">Extra template</th><td>$90 each</td><td>Blog article, search results, account pages, custom landing pages</td></tr>
-        <tr><th scope="row">Agency partner</th><td>20% off</td><td>White-label reports for agencies and freelancers. <a href="/agencies/">Details</a></td></tr>
-      </tbody>
-    </table>
-<!--card:start-->
-    <div class="card paybox" id="pay">
-      <h3 id="pay-h">Approved your quote? Pay by card</h3>
-      <p>Pay with Visa, Mastercard or American Express on our secure payment page, run by Allpay. Pick the payment that matches your quote. You get a receipt by email, and we start work once the payment arrives.</p>
-      <ul class="paylinks">
-        <li><a class="btn" href="{{PAY_LINK}}?amount=249&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Starter Fix: pay $249</a></li>
-        <li><a class="btn" href="{{PAY_LINK}}?amount=199&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Starter Fix, first fix: pay $199</a></li>
-        <li><a class="btn" href="{{PAY_LINK}}?amount=245&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Fix Sprint, half payment: pay $245</a></li>
-        <li><a class="btn" href="{{PAY_LINK}}?amount=220&amp;currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Fix Sprint, first fix, half payment: pay $220</a></li>
-        <li><a class="btn ghost" href="{{PAY_LINK}}?currency=USD&amp;lang=EN&amp;client_tehudat=000000000">Other amount from your quote</a></li>
+    <div>
+      <h1>Free UPC barcode generator</h1>
+      <p class="lede">Type your product number and get a print-ready barcode in seconds. The check digit is worked out for you, and nothing leaves your browser.</p>
+      <ul class="facts">
+        <li>UPC-A, EAN-13 and SKU barcodes</li>
+        <li>SVG and 300 dpi PNG</li>
+        <li>Print a sheet of labels</li>
+        <li>No sign-up</li>
       </ul>
-      <p class="hint">Payment pages open on allpay.to. Your bank may show the charge from Israel and add a foreign transaction fee.</p>
     </div>
-<!--card:end-->
+    <div class="tool">
+      <div class="label">
+        <div class="scan" aria-hidden="true"></div>
+        <div id="out" aria-live="polite"></div>
+        <p class="err" id="err" role="alert"></p>
+        <p class="note" id="note"></p>
+      </div>
+      <form class="ctrl" id="form" novalidate>
+        <fieldset class="seg">
+          <legend>Barcode type</legend>
+          <label><input type="radio" name="type" id="t-upca" value="upca" checked><span>UPC-A</span></label>
+          <label><input type="radio" name="type" id="t-ean13" value="ean13"><span>EAN-13</span></label>
+          <label><input type="radio" name="type" id="t-code128" value="code128"><span>SKU (Code 128)</span></label>
+        </fieldset>
+        <label class="f" for="code"><span id="codeLabel">Product number (11 or 12 digits)</span>
+          <input type="text" id="code" inputmode="numeric" autocomplete="off" spellcheck="false" value="40012345678" aria-describedby="err note">
+        </label>
+        <div class="row">
+          <label class="f" for="size">Print size
+            <select id="size">
+              <option value="0.8">80% (smallest that scans well)</option>
+              <option value="1" selected>100% (standard)</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+            </select>
+          </label>
+          <label class="chk" for="showText"><input type="checkbox" id="showText" checked> Show numbers under the bars</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="dlSvg">Download SVG</button>
+          <button type="button" id="dlPng">Download PNG</button>
+          <button type="button" class="ghost" id="copySvg">Copy SVG code</button>
+        </div>
+        <p id="status" role="status"></p>
+      </form>
+    </div>
   </div>
 </section>
 
-<section id="faq" class="faq" aria-labelledby="faq-h">
-  <div class="wrap">
-    <h2 id="faq-h">Questions</h2>
-    <details><summary>Will this make my store “100% compliant” or lawsuit-proof?</summary><p>No one can honestly promise that, and we won't. We fix the barriers we find against WCAG 2.2 AA, give you a dated record of the work, and keep checking. Documented, ongoing work is what helps you respond if you're ever challenged. We are not lawyers and this is not legal advice.</p></details>
-    <details><summary>Do you need my Shopify password?</summary><p>No. You approve a collaborator request with theme permissions only. We work on a duplicate theme and you publish it.</p></details>
-    <details><summary>How is this different from an accessibility app?</summary><p>Apps either add an overlay widget or run automated checks and automated code changes. Automated checks find only part of real issues. We fix the code and then test the purchase path with a keyboard and a screen reader, which no app does.</p></details>
-    <details><summary>What about checkout?</summary><p>Shopify maintains its own checkout. We cover everything up to it: product pages, variant pickers, cart drawers, forms and navigation, which is where most barriers are found.</p></details>
-    <details><summary>What about apps I've installed (reviews, popups, chat)?</summary><p>We flag barriers caused by third-party apps and fix what's in your theme's control. Where an app's own code is the problem, we document it and give you wording to send the app's developer. Fix Sprint Plus includes a review of all storefront apps.</p></details>
-    <details><summary>Does the EU's accessibility law apply to me?</summary><p>It can apply to stores outside the EU that sell to EU consumers. Microenterprises (fewer than 10 staff and no more than €2M annual turnover or balance sheet) providing services are exempt. Read our <a href="/eu-accessibility-act/">EAA guide for Shopify stores</a> and check your situation with a lawyer.</p></details>
-    <details><summary>Is there a smaller option for a small store?</summary><p>Yes. The Starter Fix covers the parts every purchase goes through: your menu and header, a product page and the cart. It costs $249, or $199 if it's your store's first fix with us. If you move up to a Fix Sprint within 30 days, what you paid for the Starter Fix counts toward it.</p></details>
-<!--card:start-->
-    <details><summary>How do I pay?</summary><p>After you approve the fixed quote, you pay by card on our secure Allpay payment page (see <a href="#pay">Pay by card</a>). A Starter Fix is paid in one payment. A Fix Sprint is paid half when you accept the quote and half on delivery. Monitor is invoiced monthly or yearly, and you can cancel any time.</p></details>
-<!--card:end-->
-<!--wire:start-->
-    <details><summary>How do I pay?</summary><p>After you approve the fixed quote, we send an invoice you can pay by international bank transfer (wire). A Starter Fix is paid in one transfer. A Fix Sprint is paid half when you accept the quote and half on delivery. Monitor is invoiced monthly or yearly and you can cancel any time.</p></details>
-<!--wire:end-->
-    <details><summary>What if a theme or app update breaks things again?</summary><p>That's what Monitor is for: monthly rescans, alerts, and up to an hour of fixes included.</p></details>
+<section class="band panel" id="check">
+  <div class="wrap two">
+    <div>
+      <h2>Check digit calculator</h2>
+      <p>The last digit of every UPC and EAN is a check digit. Scanners use it to catch a misread, so a barcode with the wrong one is rejected at the till and by marketplaces. Type the digits you have and see what it should be.</p>
+      <label class="f" for="cd">Digits without the check digit (11 for UPC, 12 for EAN)
+        <input type="text" id="cd" inputmode="numeric" autocomplete="off" value="40012345678">
+      </label>
+    </div>
+    <div>
+      <div class="digits" id="cdDigits" aria-hidden="true"></div>
+      <div class="big" id="cdOut" aria-live="polite"></div>
+      <p id="cdText" class="small"></p>
+      <p class="small">How it works: from the right, every other digit is multiplied by 3 (the framed boxes), the rest by 1. The check digit is what brings the total up to the next multiple of 10.</p>
+    </div>
   </div>
 </section>
 
-<section id="contact" aria-labelledby="contact-h">
+<section class="band" id="bulk">
   <div class="wrap">
-    <h2 id="contact-h">Get a fixed quote or ask a question</h2>
-    <p class="sub">Tell us about your store. We reply within one business day with a fixed quote; nothing is charged until you approve. Prefer email? Write to <a data-email href="mailto:hello@getablestore.com">hello@getablestore.com</a>, or reach us by {{PHONE_LABEL_LC}} on <a href="tel:{{PHONE_TEL}}">{{PHONE}}</a>.</p>
-    <ol class="next-steps" aria-label="What happens after you send this">
-      <li><strong>Within one business day</strong> we look at your store and reply with a fixed price and exactly what's included.</li>
-      <li><strong>If you approve,</strong> you accept a collaborator request with theme access only. We work in a duplicate theme, never your live one.</li>
-      <li><strong>You review</strong> the before/after report and publish when you're happy.</li>
-    </ol>
-    <form class="card intake" id="intake">
-      <div class="grid2">
-        <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+    <h2>Bulk labels</h2>
+    <p>Paste one code per line. Add a comma and a name if you want it printed above the bars. It uses the barcode type you picked above. The codes shown are examples that start with 4, the range set aside for use inside one store.</p>
+    <div class="two">
+      <label class="f" for="list">Your codes
+        <textarea id="list" rows="7" spellcheck="false">40012345678, Oat soap bar
+40012345679, Lavender candle
+40012345680, Cedar diffuser</textarea>
+      </label>
+      <div>
+        <p id="bad" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="print">Print labels</button>
+          <button type="button" class="ghost" id="copyAll">Copy all as SVG</button>
+        </div>
+        <p class="small">Print at 100% scale, not "fit to page", so the bars keep their size.</p>
       </div>
-      <div class="grid2">
-        <div><label for="f-url">Store URL</label><input id="f-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourstore.com" required></div>
-        <div><label for="f-plan">Interested in</label><select id="f-plan" name="plan"><option>Not sure yet, recommend one</option><option>Starter Fix</option><option>Fix Sprint</option><option>Fix Sprint Plus</option><option>Demand letter / urgent</option><option>Monitor</option><option>Agency partnership</option><option>Just a question</option></select></div>
+    </div>
+    <div id="sheet" aria-label="Label sheet preview"></div>
+  </div>
+</section>
+
+<section class="band panel" id="real-upc">
+  <div class="wrap">
+    <h2>Do you need a real UPC?</h2>
+    <p>This tool draws a barcode for a number you already have. It doesn't hand out new UPC numbers, because a UPC only works in shops and marketplaces if the number is licensed to your brand. Which kind you need depends on where you sell.</p>
+    <div class="paths">
+      <div class="path">
+        <div><h3>Selling on Amazon, Walmart or in retail stores</h3><p class="who">Marketplaces and store chains check the number against GS1's database.</p></div>
+        <div><p class="verdict">Get your number from GS1 US, then draw it here.</p><p>Buy a single code or a company prefix from <a href="https://www.gs1us.org/">GS1 US</a>. Codes resold cheaply by third parties are often rejected because they're registered to someone else's company. <a href="/how-to-get-a-upc-code/">How to get a UPC code, step by step</a>.</p></div>
       </div>
-      <div><label for="f-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="f-msg" name="msg" style="min-height:90px;font-family:inherit;font-size:16px"></textarea></div>
-      <input type="hidden" id="f-scan" name="scan"><input type="hidden" id="f-source" name="source">
-      <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <p class="hint">We use your details only to reply to this request. See our <a href="/privacy/">privacy notice</a>.</p>
-      <div class="submit-row"><button class="btn" type="submit">Get my fixed quote</button> <span class="hint">Free, no obligation.</span> <span class="status" id="form-status" role="status" aria-live="polite"></span></div>
-    </form>
+      <div class="path">
+        <div><h3>Your own online store only</h3><p class="who">Shopify and similar platforms accept any barcode value in the product's barcode field.</p></div>
+        <div><p class="verdict">A SKU barcode is enough.</p><p>Use the SKU (Code 128) option with the SKU you already use. If you later sell through a marketplace, add a GS1 number then.</p></div>
+      </div>
+      <div class="path">
+        <div><h3>Inside your shop or warehouse</h3><p class="who">Shelf labels, bins, stock counts and in-store items.</p></div>
+        <div><p class="verdict">Use SKU barcodes or in-store numbers.</p><p>UPC numbers that start with 2 or 4 are set aside for use within one store, so you can number your own items that way. They won't work outside your shop.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="specs">
+  <div class="wrap two">
+    <div>
+      <h2>Print it so it scans</h2>
+      <p>A UPC-A at 100% is about 37.3 mm wide and 25.9 mm tall. GS1 allows from 80% to 200%. Smaller than 80% and many scanners fail.</p>
+      <p>Print black bars on a white or light background, leave a clear margin on each side of the bars, and don't trim the bars shorter to save space.</p>
+    </div>
+    <div class="spec" aria-label="Allowed print sizes for UPC-A">
+      <div class="bar"><span>60%</span><i style="width:30%;opacity:.35"></i><span>Too small</span></div>
+      <div class="bar"><span>80%</span><i class="ok" style="width:40%"></i><span>Smallest</span></div>
+      <div class="bar"><span>100%</span><i class="ok" style="width:50%"></i><span>Standard</span></div>
+      <div class="bar"><span>150%</span><i class="ok" style="width:75%"></i><span>Allowed</span></div>
+      <div class="bar"><span>200%</span><i class="ok" style="width:100%"></i><span>Largest</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band panel" id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details class="q"><summary>Is the generator free?</summary><p>Yes. It runs in your browser, there's no account, and your numbers are never sent to a server.</p></details>
+    <details class="q"><summary>What's the difference between UPC-A and EAN-13?</summary><p>UPC-A has 12 digits and is used mainly in the US and Canada. EAN-13 has 13 digits and is used in most other countries. A UPC-A is the same as an EAN-13 with a 0 in front, so scanners read both.</p></details>
+    <details class="q"><summary>Can I make up my own UPC number?</summary><p>You can draw any 12 digits, but a made-up number may belong to another company, and marketplaces will reject it. For anything sold outside your own shop, use a number licensed to you by GS1.</p></details>
+    <details class="q"><summary>Which file should I download?</summary><p>SVG stays sharp at any size and is best for label software, packaging artwork and print shops. PNG is a 300 dpi image for apps that don't take SVG.</p></details>
+    <details class="q"><summary>Why does it say my check digit is wrong?</summary><p>The last digit doesn't match the other digits. Usually one digit was mistyped. Compare it with the number on your GS1 certificate or packaging.</p></details>
+    <details class="q"><summary>Can I put these barcodes on Shopify products?</summary><p>Yes. Type the same number into the product's barcode field in Shopify, and print the label here for the physical item.</p></details>
   </div>
 </section>
