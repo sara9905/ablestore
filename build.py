@@ -16,7 +16,7 @@ TODAY = datetime.date.today().isoformat()
 # --- Ads (Google AdSense) -------------------------------------------------------------
 # Paste your AdSense publisher ID here, e.g. "ca-pub-1234567890123456", then run build.py.
 # While it's empty the site shows no ads, loads no ad code and has no ads.txt.
-ADSENSE_CLIENT = ""
+ADSENSE_CLIENT = "ca-pub-7142148951618109"
 # Ad unit IDs (AdSense > Ads > By ad unit > Display ads > "data-ad-slot"). A spot with no ID stays empty.
 AD_SLOTS = {
     "home-1": "",   # home: between the check digit calculator and bulk labels
