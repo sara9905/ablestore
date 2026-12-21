@@ -110,3 +110,10 @@ footer a{text-decoration:none}
 footer .small{color:inherit;opacity:.8}
 footer nav ul{flex-direction:column;gap:0}
 @media print{body *{visibility:hidden}#sheet,#sheet *{visibility:visible}#sheet{position:absolute;left:0;top:0;width:100%;grid-template-columns:repeat(3,1fr)}.lab{break-inside:avoid}}
+/* Ad spots (only rendered when ads are on in build.py). Kept apart from the tool's buttons. */
+.ad{max-width:1240px;margin:clamp(20px,3vw,36px) auto;padding:0 max(5vw,16px);min-height:120px}
+.prose .ad{padding:0;margin:2em 0}
+.ad-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.ad:has(ins[data-ad-status="unfilled"]){display:none}
+.ad-preview div{display:grid;place-items:center;min-height:120px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);font-weight:600;background:var(--panel)}
+@media print{.ad{display:none}}

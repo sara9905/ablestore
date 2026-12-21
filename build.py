@@ -6,12 +6,26 @@ Each page file starts with an HTML comment holding `key: value` lines:
 Run: python3 build.py   (no dependencies). Output is written next to the repo root,
 e.g. path /how-to-get-a-upc-code/ -> how-to-get-a-upc-code/index.html, path / -> index.html.
 """
-import json, re, pathlib, datetime, html, hashlib
+import json, re, os, pathlib, datetime, html, hashlib
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://getablestore.com"
 EMAIL = "hello@getablestore.com"
 TODAY = datetime.date.today().isoformat()
+
+# --- Ads (Google AdSense) -------------------------------------------------------------
+# Paste your AdSense publisher ID here, e.g. "ca-pub-1234567890123456", then run build.py.
+# While it's empty the site shows no ads, loads no ad code and has no ads.txt.
+ADSENSE_CLIENT = ""
+# Ad unit IDs (AdSense > Ads > By ad unit > Display ads > "data-ad-slot"). A spot with no ID stays empty.
+AD_SLOTS = {
+    "home-1": "",   # home: between the check digit calculator and bulk labels
+    "home-2": "",   # home: between "Do you need a real UPC?" and the print size guide
+    "guide-1": "",  # how-to-get-a-upc-code: before "Before you print"
+}
+# AD_PREVIEW=1 python3 build.py draws grey "Ad" boxes in every spot, for previews only. Never publish that build.
+AD_PREVIEW = os.environ.get("AD_PREVIEW") == "1"
+ADS_ON = bool(ADSENSE_CLIENT) or AD_PREVIEW
 
 
 def _v(path):
@@ -47,6 +61,25 @@ def parse(text):
     return meta, body
 
 
+def ad_spot(name):
+    slot = AD_SLOTS.get(name, "")
+    if ADSENSE_CLIENT and slot:
+        return (f'<aside class="ad" aria-label="Advertisement"><p class="ad-label">Advertisement</p>'
+                f'<ins class="adsbygoogle" style="display:block" data-ad-client="{ADSENSE_CLIENT}" data-ad-slot="{slot}" '
+                f'data-ad-format="auto" data-full-width-responsive="true"></ins>'
+                f'<script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></aside>')
+    if AD_PREVIEW:
+        return f'<aside class="ad ad-preview" aria-label="Advertisement"><p class="ad-label">Advertisement</p><div>Ad space ({name})</div></aside>'
+    return ""
+
+
+def apply_ads(body):
+    """<!-- ad:NAME --> becomes an ad spot. <!-- if-ads -->...<!-- end-if-ads --> shows only when ads are on."""
+    body = re.sub(r"<!--\s*ad:([\w-]+)\s*-->", lambda m: ad_spot(m.group(1)), body)
+    body = re.sub(r"<!--\s*if-ads\s*-->(.*?)<!--\s*end-if-ads\s*-->", lambda m: m.group(1) if ADS_ON else "", body, flags=re.S)
+    return re.sub(r"<!--\s*if-no-ads\s*-->(.*?)<!--\s*end-if-no-ads\s*-->", lambda m: "" if ADS_ON else m.group(1), body, flags=re.S)
+
+
 def layout(meta, body):
     path = meta["path"]
     url = SITE + path
@@ -63,6 +96,11 @@ def layout(meta, body):
     nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in NAV)
     robots = '<meta name="robots" content="noindex">\n' if meta.get("noindex") else ""
     canonical = "" if path == "/404" else f'<link rel="canonical" href="{url}">\n'
+    adhead = ""
+    if ADSENSE_CLIENT and path != "/404":
+        adhead = (f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
+                  f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n')
+    body = apply_ads(body)
     extra = "".join(f'<script src="/assets/{s.strip()}?v={_v("/assets/" + s.strip())}"></script>\n'
                     for s in meta.get("scripts", "").split(",") if s.strip())
     return f"""<!DOCTYPE html>
@@ -85,7 +123,7 @@ def layout(meta, body):
 <meta property="og:image:alt" content="Ablestore free UPC barcode generator">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/site.css?v={_v('/assets/site.css')}">
-{ld}
+{adhead}{ld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -135,7 +173,13 @@ def main():
     sm.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /_pages/\nDisallow: /worker/\nDisallow: /monitor/\n\nSitemap: {SITE}/sitemap.xml\n")
-    print("built sitemap.xml, robots.txt")
+    ads_txt = ROOT / "ads.txt"
+    if ADSENSE_CLIENT:
+        pub = ADSENSE_CLIENT.replace("ca-", "", 1)
+        ads_txt.write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    elif ads_txt.exists():
+        ads_txt.unlink()
+    print("built sitemap.xml, robots.txt" + (", ads.txt" if ADSENSE_CLIENT else ""))
 
 
 if __name__ == "__main__":
