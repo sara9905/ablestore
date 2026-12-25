@@ -22,6 +22,7 @@ AD_SLOTS = {
     "home-1": "",   # home: between the check digit calculator and bulk labels
     "home-2": "",   # home: between "Do you need a real UPC?" and the print size guide
     "guide-1": "",  # how-to-get-a-upc-code: before "Before you print"
+    "article": "",  # the other guides: one spot partway through each
 }
 # AD_PREVIEW=1 python3 build.py draws grey "Ad" boxes in every spot, for previews only. Never publish that build.
 AD_PREVIEW = os.environ.get("AD_PREVIEW") == "1"
@@ -34,7 +35,7 @@ def _v(path):
 
 
 NAV = [("/#generator", "Generator"), ("/#check", "Check digit"), ("/#bulk", "Bulk labels"),
-       ("/how-to-get-a-upc-code/", "Get a real UPC"), ("/#faq", "FAQ")]
+       ("/how-to-get-a-upc-code/", "Get a real UPC"), ("/guides/", "Guides")]
 
 LOGO = ('<svg viewBox="0 0 34 24" aria-hidden="true"><g fill="currentColor"><rect x="0" width="3" height="24"/>'
         '<rect x="5" width="1.5" height="24"/><rect x="8.5" width="3" height="24"/><rect x="14" width="1.5" height="24"/>'
@@ -144,7 +145,10 @@ def layout(meta, body):
     <p class="small">© {datetime.date.today().year} Ablestore. Not affiliated with GS1, Amazon or Shopify.</p>
   </div>
   <nav aria-label="Footer"><ul>
+    <li><a href="/guides/">Guides</a></li>
     <li><a href="/how-to-get-a-upc-code/">How to get a UPC code</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
     <li><a href="/accessibility/">Accessibility</a></li>
     <li><a href="/privacy/">Privacy</a></li>
     <li><a href="/terms/">Terms</a></li>

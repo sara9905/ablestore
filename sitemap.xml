@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://getablestore.com/about/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://getablestore.com/accessibility/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://getablestore.com/contact/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/check-digit-calculator/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://getablestore.com/how-to-get-a-upc-code/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://getablestore.com/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://getablestore.com/print-barcode-labels/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/shopify-barcodes/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/sku-vs-upc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/upc-vs-ean-vs-gtin/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/guides/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://getablestore.com/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://getablestore.com/privacy/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://getablestore.com/terms/</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
