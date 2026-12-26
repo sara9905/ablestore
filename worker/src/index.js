@@ -535,6 +535,67 @@ async function v3Mine(req, env, h){
   return json({ok:true, jobs: jobs.results || [], pros: pros.results || []}, 200, h);
 }
 
+/* ---------- Sign in with Google / Apple ----------
+ * The browser gets an ID token from Google (GIS) or Apple (Sign in with Apple JS); we verify its RS256 signature
+ * against the provider's public keys, check issuer, audience (our client ID) and expiry, then sign in by email.
+ * Config vars (not secret): GOOGLE_CLIENT_ID, APPLE_SERVICE_ID. Without them the buttons stay hidden.
+ */
+const OAUTH = {
+  google: {jwks: "https://www.googleapis.com/oauth2/v3/certs", iss: ["https://accounts.google.com", "accounts.google.com"], aud: env => env.GOOGLE_CLIENT_ID},
+  apple:  {jwks: "https://appleid.apple.com/auth/keys", iss: ["https://appleid.apple.com"], aud: env => env.APPLE_SERVICE_ID}
+};
+const b64url = s => Uint8Array.from(atob(String(s).replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(String(s).length/4)*4,"=")), c => c.charCodeAt(0));
+async function providerKeys(which, fresh){
+  const cache = caches.default, k = new Request("https://cache.getablestore.internal/jwks/" + which);
+  if (!fresh) { const hit = await cache.match(k); if (hit) return hit.json(); }
+  const r = await fetch(OAUTH[which].jwks);
+  if (!r.ok) throw new Error("jwks " + r.status);
+  const j = await r.json();
+  try { await cache.put(k, new Response(JSON.stringify(j), {headers:{"content-type":"application/json","cache-control":"public, max-age=3600"}})); } catch {}
+  return j;
+}
+async function verifyIdToken(env, which, token){
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) throw new Error("format");
+  const head = JSON.parse(new TextDecoder().decode(b64url(parts[0]))), claims = JSON.parse(new TextDecoder().decode(b64url(parts[1])));
+  if (head.alg !== "RS256" || !head.kid) throw new Error("alg");
+  let jwk = (await providerKeys(which)).keys.find(x => x.kid === head.kid);
+  if (!jwk) jwk = (await providerKeys(which, true)).keys.find(x => x.kid === head.kid);
+  if (!jwk) throw new Error("kid");
+  const key = await crypto.subtle.importKey("jwk", {kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true}, {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(parts[2]), TE.encode(parts[0] + "." + parts[1]));
+  if (!ok) throw new Error("sig");
+  const aud = OAUTH[which].aud(env), now = Date.now() / 1000;
+  if (!OAUTH[which].iss.includes(claims.iss)) throw new Error("iss");
+  if (!(Array.isArray(claims.aud) ? claims.aud.includes(aud) : claims.aud === aud)) throw new Error("aud");
+  if (!(Number(claims.exp) > now - 60) || (claims.iat && Number(claims.iat) > now + 300)) throw new Error("exp");
+  return claims;
+}
+function v3AuthConfig(req, env, h){
+  return json({ok:true, google: env.GOOGLE_CLIENT_ID || "", apple: env.APPLE_SERVICE_ID || ""}, 200, h);
+}
+async function v3Oauth(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const which = d.provider === "apple" ? "apple" : d.provider === "google" ? "google" : "";
+  if (!which || !OAUTH[which].aud(env)) return json({ok:false, error:"oauth_off"}, 503, h);
+  let c;
+  try { c = await verifyIdToken(env, which, d.credential); } catch (e) { console.log("oauth verify failed", which, e && e.message); return json({ok:false, error:"oauth_bad"}, 401, h); }
+  const email = clean(c.email, 200).toLowerCase(), verified = c.email_verified === true || c.email_verified === "true";
+  if (!okEmail(email) || !verified) return json({ok:false, error:"oauth_email"}, 400, h);
+  let u = await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
+  if (!u) {
+    const ipHash = await ipHashOf(req, env);
+    if (await tooMany(env, "users", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
+    const name = clean(c.name || [c.given_name, c.family_name].filter(Boolean).join(" ") || d.name || email.split("@")[0], 120);
+    // No password for these accounts: the stored value can never equal a PBKDF2 result, so password sign-in fails until one is set.
+    const r = await env.DB.prepare("INSERT INTO users (email,name,phone,lang,pass_salt,pass_hash,ip_hash) VALUES (?,?,?,?,?,?,?)")
+      .bind(email, name, "", clean(d.lang,5), toHex(crypto.getRandomValues(new Uint8Array(16))), "oauth:" + which, ipHash).run();
+    u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(r.meta && r.meta.last_row_id).first();
+    await bump(env, "v3_register_" + which);
+  }
+  return json({ok:true, session: await newSession(env, u.id), user: pubUser(env, await refreshPaid(env, u))}, 200, h);
+}
+
 async function bump(env, name){
   try {
     await env.DB.prepare("INSERT INTO events (day,name,n) VALUES (date('now'),?,1) ON CONFLICT(day,name) DO UPDATE SET n=n+1").bind(name).run();
@@ -573,6 +634,8 @@ export default {
       if (p === "/api/v2/auth/register" && req.method === "POST") return await v3Register(req, env, h);
       if (p === "/api/v2/auth/login" && req.method === "POST") return await v3Login(req, env, h);
       if (p === "/api/v2/auth/logout" && req.method === "POST") return await v3Logout(req, env, h);
+      if (p === "/api/v2/auth/config" && req.method === "GET") return v3AuthConfig(req, env, h);
+      if (p === "/api/v2/auth/oauth" && req.method === "POST") return await v3Oauth(req, env, h);
       if (p === "/api/v2/me" && req.method === "GET") return await v3Me(req, env, h);
       if (p === "/api/v2/mine" && req.method === "GET") return await v3Mine(req, env, h);
       if (p === "/api/v2/billing/start" && req.method === "POST") return await v3BillingStart(req, env, h);

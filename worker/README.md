@@ -50,3 +50,8 @@ Settings (Workers & Pages > ablestore-api > Settings > Variables and Secrets):
 - `ALLPAY_VAT` (text, optional): `1` = price includes 18% VAT (default), `0` = VAT-exempt business.
 - `ALLPAY_PRICE` (text, optional): default `9.99`.
 - `FREE_EMAILS` (text, optional): comma list of accounts that never need to pay (for the owner's own tests).
+- `GOOGLE_CLIENT_ID` (text, optional): OAuth 2.0 Client ID (type Web) from Google Cloud Console, with
+  `https://getablestore.com` as an authorized JavaScript origin. Shows the "Sign in with Google" button.
+- `APPLE_SERVICE_ID` (text, optional): Services ID from Apple Developer (Sign in with Apple), with domain
+  `getablestore.com` and return URL `https://getablestore.com/account/`. Shows the "Sign in with Apple" button.
+  Google/Apple ID tokens are verified in `/api/v2/auth/oauth` (RS256 against the provider's keys, issuer, audience, expiry).
