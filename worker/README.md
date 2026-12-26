@@ -10,6 +10,13 @@ Deployed 15 Dec 2026 from the Cloudflare dashboard as `ablestore-api` at https:/
 (bindings DB + LEAD_MAIL, vars ALLOWED_ORIGINS/FORM_FROM/LEAD_TO, secret HASH_SALT). To change the code, paste
 `src/index.js` into the dashboard editor (Workers & Pages › ablestore-api › Edit code) and click Deploy.
 
+## Marketplace version (v2, Dec 2026)
+`src/index.js` now also serves the Ablestore home-services marketplace under `/api/v2/` (customers post requests,
+pros in the same trade and city see them and send quotes, the customer picks one). Tables: `schema-v2.sql`
+(already created in the `ablestore` D1 database on 26 Dec 2026). Pages: `/join/`, `/pro/`, `/my/`, `/subscribe/`.
+To switch it on, paste the new `src/index.js` into the dashboard editor and Deploy (bindings stay the same).
+Check: `/api/health` answers `{"ok":true,"v":2}`. Until then `/join/` falls back to `/api/lead`.
+
 ## Deploy with Wrangler instead (optional)
 1. Cloudflare dashboard → Email Routing for getablestore.com → Destination addresses:
    confirm your inbox (the one hello@ forwards to) shows **Verified**.

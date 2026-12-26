@@ -4,7 +4,8 @@
  *  GET  /api/fetch  fetch a public Shopify page for the in-browser scanner (Shopify stores only, cached 10 min)
  *  POST /api/event  anonymous funnel counters (no cookies, no IPs stored)
  *  GET  /api/products, /api/media  public product and image alt data for the free alt text checker
- *  GET  /api/health
+ *  GET  /api/health   ({ok:true, v:2} once this version is deployed)
+ *  /api/v2/*  home-services marketplace, see below
  * Secrets/vars: see wrangler.toml. No paid features used.
  */
 import { EmailMessage } from "cloudflare:email";
@@ -183,6 +184,142 @@ async function media(req, env, h){
   });
 }
 
+/* ---------- Home-services marketplace (v2) ----------
+ * POST /api/v2/customer  {name,email,phone,cat,city,timing,desc,lang} -> {ok, token}  (also emails the owner like /api/lead)
+ * POST /api/v2/pro       {name,biz,email,phone,trades[],cities[],langs[],lang} -> {ok, token}
+ * GET  /api/v2/pro/jobs?t=TOKEN      open jobs in the pro's trades and cities (no customer contact until hired)
+ * POST /api/v2/pro/quote {t,job,price,avail,note}
+ * GET  /api/v2/job?t=TOKEN           the customer's request and its quotes
+ * POST /api/v2/job/hire  {t,quote}   choose a quote; both sides then see each other's contact details
+ * Tokens are random 32-char secrets kept in the person's private link. Tables: schema-v2.sql.
+ */
+const TRADES = new Set(["plumb","elec","ac","handy","paint","lock","clean","move"]);
+const CITY_KEYS = new Set(["naz","hfa","jlm","tlv","umf","akk","tyb","bs","rht","lod","rml","shf","ntn","rsh","ash"]);
+const LANG_KEYS = new Set(["ar","he","en","ru"]);
+const TIMINGS = new Set(["urgent","week","flex"]);
+const TRADE_EN = {plumb:"Plumber",elec:"Electrician",ac:"AC technician",handy:"Handyman",paint:"Painter",lock:"Locksmith",clean:"Cleaning",move:"Movers"};
+const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const okEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+const pickList = (v, set) => [...new Set((Array.isArray(v) ? v : String(v||"").split(",")).map(x=>String(x).trim()).filter(x=>set.has(x)))].join(",");
+async function body(req){ try { return await req.json(); } catch { return null; } }
+async function ipHashOf(req, env){ return sha((req.headers.get("cf-connecting-ip")||"") + (env.HASH_SALT||"")); }
+async function tooMany(env, table, ipHash, n){
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ip_hash=? AND created_at > datetime('now','-1 hour')`).bind(ipHash).first();
+  return r && r.n >= n;
+}
+async function notifyOwner(env, subject, lines, replyName, replyEmail){
+  const from = env.FORM_FROM || "forms@getablestore.com";
+  const raw = [
+    `From: Ablestore forms <${from}>`, `To: <${env.LEAD_TO}>`,
+    replyEmail ? `Reply-To: ${String(replyName||"").replace(/[<>"\r\n]/g,"")} <${replyEmail}>` : "",
+    `Subject: ${subject.replace(/[\r\n]/g," ")}`, `Message-ID: <${crypto.randomUUID()}@getablestore.com>`,
+    `Date: ${new Date().toUTCString()}`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: 8bit"
+  ].filter(Boolean).concat(["", lines.join("\r\n")]).join("\r\n");
+  try { await env.LEAD_MAIL.send(new EmailMessage(from, env.LEAD_TO, raw)); } catch (e) { console.log("email send failed", e && e.message); }
+}
+
+async function v2Customer(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  if (d.website) return json({ok:true, token:""}, 200, h);
+  const J = {name: clean(d.name,120), email: clean(d.email,200).toLowerCase(), phone: clean(d.phone,40),
+    cat: clean(d.cat,20), city: clean(d.city,20), timing: clean(d.timing,20), descr: cleanMsg(d.desc,2000), lang: clean(d.lang,5)};
+  if (!J.name || !okEmail(J.email)) return json({ok:false, error:"name_email"}, 400, h);
+  if (!TRADES.has(J.cat) || !CITY_KEYS.has(J.city) || !J.descr) return json({ok:false, error:"fields"}, 400, h);
+  if (!TIMINGS.has(J.timing)) J.timing = "flex";
+  const ipHash = await ipHashOf(req, env);
+  if (await tooMany(env, "jobs", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
+  const token = newToken();
+  await env.DB.prepare("INSERT INTO jobs (token,name,email,phone,cat,city,timing,descr,lang,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .bind(token, J.name, J.email, J.phone, J.cat, J.city, J.timing, J.descr, J.lang, ipHash).run();
+  await notifyOwner(env, `New Ablestore request: ${TRADE_EN[J.cat]} in ${J.city}`,
+    [`Name: ${J.name}`, `Email: ${J.email}`, `Phone: ${J.phone}`, `Trade: ${TRADE_EN[J.cat]}`, `City: ${J.city}`, `When: ${J.timing}`, `Language: ${J.lang}`, "", J.descr], J.name, J.email);
+  await bump(env, "v2_job");
+  return json({ok:true, token}, 200, h);
+}
+
+async function v2Pro(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  if (d.website) return json({ok:true, token:""}, 200, h);
+  const P = {name: clean(d.name,120), biz: clean(d.biz,120), email: clean(d.email,200).toLowerCase(), phone: clean(d.phone,40),
+    trades: pickList(d.trades, TRADES), cities: pickList(d.cities, CITY_KEYS), langs: pickList(d.langs, LANG_KEYS), lang: clean(d.lang,5)};
+  if (!P.name || !okEmail(P.email)) return json({ok:false, error:"name_email"}, 400, h);
+  if (!P.trades || !P.cities) return json({ok:false, error:"fields"}, 400, h);
+  const ipHash = await ipHashOf(req, env);
+  if (await tooMany(env, "pros", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
+  const token = newToken();
+  await env.DB.prepare("INSERT INTO pros (token,name,biz,email,phone,trades,cities,langs,lang,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .bind(token, P.name, P.biz, P.email, P.phone, P.trades, P.cities, P.langs, P.lang, ipHash).run();
+  await notifyOwner(env, `New Ablestore pro: ${P.biz || P.name}`,
+    [`Name: ${P.name}`, `Business: ${P.biz}`, `Email: ${P.email}`, `Phone: ${P.phone}`, `Trades: ${P.trades}`, `Cities: ${P.cities}`, `Languages: ${P.langs}`], P.name, P.email);
+  await bump(env, "v2_pro");
+  return json({ok:true, token}, 200, h);
+}
+
+async function proByToken(env, t){
+  if (!/^[a-f0-9]{32}$/.test(t||"")) return null;
+  return env.DB.prepare("SELECT * FROM pros WHERE token=? AND status='active'").bind(t).first();
+}
+async function jobByToken(env, t){
+  if (!/^[a-f0-9]{32}$/.test(t||"")) return null;
+  return env.DB.prepare("SELECT * FROM jobs WHERE token=?").bind(t).first();
+}
+const inList = (csv) => csv.split(",").filter(Boolean);
+
+async function v2ProJobs(req, env, h){
+  const pro = await proByToken(env, new URL(req.url).searchParams.get("t"));
+  if (!pro) return json({ok:false, error:"link"}, 404, h);
+  const trades = inList(pro.trades), cities = inList(pro.cities);
+  const q = `SELECT j.id, j.created_at, j.name, j.cat, j.city, j.timing, j.descr, j.lang, j.status, j.hired_quote,
+      q.id AS my_quote, q.price AS my_price, (j.hired_quote IS NOT NULL AND j.hired_quote = q.id) AS won,
+      CASE WHEN j.hired_quote IS NOT NULL AND j.hired_quote = q.id THEN j.phone END AS c_phone,
+      CASE WHEN j.hired_quote IS NOT NULL AND j.hired_quote = q.id THEN j.email END AS c_email
+    FROM jobs j LEFT JOIN quotes q ON q.job_id = j.id AND q.pro_id = ?
+    WHERE j.cat IN (${trades.map(()=>"?").join(",")}) AND j.city IN (${cities.map(()=>"?").join(",")})
+      AND j.created_at > datetime('now','-30 day') AND (j.status = 'open' OR q.id IS NOT NULL)
+    ORDER BY j.id DESC LIMIT 100`;
+  const r = await env.DB.prepare(q).bind(pro.id, ...trades, ...cities).all();
+  return json({ok:true, pro:{name: pro.name, biz: pro.biz, trades, cities}, jobs: (r.results||[]).map(j => ({...j, name: String(j.name||"").split(/\s+/)[0]}))}, 200, h);
+}
+
+async function v2Quote(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const pro = await proByToken(env, d.t);
+  if (!pro) return json({ok:false, error:"link"}, 404, h);
+  const jobId = parseInt(d.job, 10), price = Math.round(Number(d.price));
+  if (!jobId || !(price > 0 && price < 1000000)) return json({ok:false, error:"fields"}, 400, h);
+  const job = await env.DB.prepare("SELECT id, cat, city, status FROM jobs WHERE id=?").bind(jobId).first();
+  if (!job || job.status !== "open" || !inList(pro.trades).includes(job.cat) || !inList(pro.cities).includes(job.city)) return json({ok:false, error:"closed"}, 409, h);
+  try {
+    await env.DB.prepare("INSERT INTO quotes (job_id,pro_id,price,avail,note) VALUES (?,?,?,?,?)").bind(jobId, pro.id, price, clean(d.avail,80), cleanMsg(d.note,300)).run();
+  } catch { return json({ok:false, error:"dup"}, 409, h); }
+  await bump(env, "v2_quote");
+  return json({ok:true}, 200, h);
+}
+
+async function v2Job(req, env, h){
+  const job = await jobByToken(env, new URL(req.url).searchParams.get("t"));
+  if (!job) return json({ok:false, error:"link"}, 404, h);
+  const r = await env.DB.prepare(`SELECT q.id, q.created_at, q.price, q.avail, q.note, p.name, p.biz, p.langs,
+      CASE WHEN ? = q.id THEN p.phone END AS phone, CASE WHEN ? = q.id THEN p.email END AS email
+    FROM quotes q JOIN pros p ON p.id = q.pro_id WHERE q.job_id = ? ORDER BY q.price ASC`).bind(job.hired_quote, job.hired_quote, job.id).all();
+  const {token, ip_hash, ...pub} = job;
+  return json({ok:true, job: pub, quotes: r.results || []}, 200, h);
+}
+
+async function v2Hire(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const job = await jobByToken(env, d.t);
+  if (!job) return json({ok:false, error:"link"}, 404, h);
+  if (job.status !== "open") return json({ok:false, error:"closed"}, 409, h);
+  const qid = parseInt(d.quote, 10);
+  const q = await env.DB.prepare("SELECT id FROM quotes WHERE id=? AND job_id=?").bind(qid, job.id).first();
+  if (!q) return json({ok:false, error:"fields"}, 400, h);
+  await env.DB.prepare("UPDATE jobs SET status='hired', hired_quote=? WHERE id=? AND status='open'").bind(qid, job.id).run();
+  await bump(env, "v2_hire");
+  return json({ok:true}, 200, h);
+}
+
 async function bump(env, name){
   try {
     await env.DB.prepare("INSERT INTO events (day,name,n) VALUES (date('now'),?,1) ON CONFLICT(day,name) DO UPDATE SET n=n+1").bind(name).run();
@@ -212,7 +349,13 @@ export default {
       if (p === "/api/event" && req.method === "POST") return await event(req, env, h);
       if (p === "/api/products" && req.method === "GET") return await products(req, env, h);
       if (p === "/api/media" && req.method === "GET") return await media(req, env, h);
-      if (p === "/api/health") return json({ok:true}, 200, h);
+      if (p === "/api/v2/customer" && req.method === "POST") return await v2Customer(req, env, h);
+      if (p === "/api/v2/pro" && req.method === "POST") return await v2Pro(req, env, h);
+      if (p === "/api/v2/pro/jobs" && req.method === "GET") return await v2ProJobs(req, env, h);
+      if (p === "/api/v2/pro/quote" && req.method === "POST") return await v2Quote(req, env, h);
+      if (p === "/api/v2/job" && req.method === "GET") return await v2Job(req, env, h);
+      if (p === "/api/v2/job/hire" && req.method === "POST") return await v2Hire(req, env, h);
+      if (p === "/api/health") return json({ok:true, v:2}, 200, h);
     } catch (e) {
       console.log("error", e && e.stack);
       return json({ok:false, error:"Server error. Please email hello@getablestore.com."}, 500, h);
