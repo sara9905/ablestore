@@ -725,8 +725,9 @@ async function v4ListingCreate(req, env, h){
   const f = listingFields(d); if (f.err) return json({ok:false, error:f.err}, 400, h);
   const L = f.L, ipHash = await ipHashOf(req, env);
   if (await tooMany(env, "listings", ipHash, 3)) return json({ok:false, error:"rate"}, 429, h);
-  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND status<>'held' LIMIT 1").bind(L.phone_digits).first();
+  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND source='self' AND status<>'held' LIMIT 1").bind(L.phone_digits).first();
   if (dup) return json({ok:false, error:"dup"}, 409, h);
+  await env.DB.prepare(OSM_FORGET + "source='osm' AND phone_digits=?").bind(L.phone_digits).run();
   const token = newToken(), review = newToken();
   const r = await env.DB.prepare(`INSERT INTO listings (token,review_token,biz,contact_name,trades,cities,area,langs,about,phone,phone_digits,whatsapp,email,website,show_phone,show_email,show_website,lang,consent_at,ip_hash)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'),?)`)
@@ -745,7 +746,7 @@ async function v4ListingUpdate(req, env, h){
   const r = await listingByToken(env, d.t); if (!r) return json({ok:false, error:"link"}, 404, h);
   const f = listingFields(d); if (f.err) return json({ok:false, error:f.err}, 400, h);
   const L = f.L;
-  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND id<>? AND status<>'held' LIMIT 1").bind(L.phone_digits, r.id).first();
+  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND id<>? AND source='self' AND status<>'held' LIMIT 1").bind(L.phone_digits, r.id).first();
   if (dup) return json({ok:false, error:"dup"}, 409, h);
   const status = r.status === "paused" || r.status === "held" ? r.status : "pending";
   await env.DB.prepare(`UPDATE listings SET biz=?,contact_name=?,trades=?,cities=?,area=?,langs=?,about=?,phone=?,phone_digits=?,whatsapp=?,email=?,website=?,
@@ -777,7 +778,7 @@ async function v4ListingReport(req, env, h){
   if (email && !okEmail(email)) return json({ok:false, error:"email"}, 400, h);
   const ipHash = await ipHashOf(req, env);
   if (await tooMany(env, "listing_reports", ipHash, 3)) return json({ok:false, error:"rate"}, 429, h);
-  const rows = (await env.DB.prepare("SELECT id, biz, review_token FROM listings WHERE phone_digits=?").bind(pd).all()).results || [];
+  const rows = (await env.DB.prepare("SELECT id, biz, review_token, source FROM listings WHERE phone_digits=?").bind(pd).all()).results || [];
   if (rows.length) await env.DB.prepare("UPDATE listings SET status='held', updated_at=datetime('now') WHERE phone_digits=?").bind(pd).run();
   await env.DB.prepare("INSERT INTO listing_reports (phone_digits,email,msg,matched,ip_hash) VALUES (?,?,?,?,?)").bind(pd, email, msg, rows.length, ipHash).run();
   await notifyOwner(env, `Ablestore removal request for ${pd}${rows.length ? "" : " (no listing found)"}`,
@@ -798,7 +799,11 @@ async function v4ListingReview(req, env){
     const a = (await req.formData()).get("a");
     if (a === "approve") { await env.DB.prepare("UPDATE listings SET status='live', approved_at=datetime('now') WHERE id=?").bind(r.id).run(); done = "Approved. Members can see it now."; }
     else if (a === "hide") { await env.DB.prepare("UPDATE listings SET status='held' WHERE id=?").bind(r.id).run(); done = "Hidden. Members can't see it."; }
-    else if (a === "delete") { await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(r.id).run(); return page("<p><strong>Deleted.</strong></p>"); }
+    else if (a === "delete") {
+      if (r.source === "osm") await env.DB.prepare(OSM_FORGET + "id=?").bind(r.id).run();
+      else await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(r.id).run();
+      return page("<p><strong>Deleted.</strong></p>");
+    }
     r.status = a === "approve" ? "live" : a === "hide" ? "held" : r.status;
   }
   const row = (k2, v) => `<dt>${k2}</dt><dd>${htmlEsc(v) || "–"}</dd>`;
@@ -806,7 +811,7 @@ async function v4ListingReview(req, env){
     ${row("Contact", r.contact_name)}${row("Trades", r.trades)}${row("Cities", r.cities)}${row("Area", r.area)}
     ${row("Phone", `${r.phone} · WhatsApp ${r.whatsapp ? "yes" : "no"} · shown ${r.show_phone ? "yes" : "no"}`)}
     ${row("Email", `${r.email} · shown ${r.show_email ? "yes" : "no"}`)}${row("Website", `${r.website} · shown ${r.show_website ? "yes" : "no"}`)}
-    ${row("Languages", r.langs)}${row("About", r.about)}${row("Added", r.created_at + " UTC, consent ticked " + r.consent_at)}</dl>
+    ${row("Languages", r.langs)}${row("About", r.about)}${r.source === "osm" ? row("Source", "OpenStreetMap " + r.osm_id + " (added automatically, refreshed daily)") : row("Added", r.created_at + " UTC, consent ticked " + r.consent_at)}</dl>
     <form method="post"><button class="ok" name="a" value="approve">Approve</button><button class="no" name="a" value="hide">Hide</button><button class="del" name="a" value="delete">Delete</button></form>`);
 }
 async function v4Directory(req, env, h){
@@ -815,12 +820,79 @@ async function v4Directory(req, env, h){
   const where = ["status='live'"], args = [];
   if (TRADES.has(cat)) { where.push("(','||trades||',') LIKE ?"); args.push(`%,${cat},%`); }
   if (CITY_KEYS.has(city)) { where.push("(','||cities||',') LIKE ?"); args.push(`%,${city},%`); }
-  const r = await env.DB.prepare(`SELECT id, biz, contact_name, trades, cities, area, langs, about, whatsapp, approved_at,
+  const r = await env.DB.prepare(`SELECT id, biz, contact_name, trades, cities, area, langs, about, whatsapp, approved_at, source, osm_id,
       CASE WHEN show_phone=1 THEN phone END AS phone, CASE WHEN show_email=1 THEN email END AS email, CASE WHEN show_website=1 THEN website END AS website
-    FROM listings WHERE ${where.join(" AND ")} ORDER BY approved_at DESC LIMIT 300`).bind(...args).all();
+    FROM listings WHERE ${where.join(" AND ")} ORDER BY (source='self') DESC, approved_at DESC LIMIT 600`).bind(...args).all();
   await bump(env, "v4_directory_view");
   return json({ok:true, listings: (r.results || []).map(x => ({...x, whatsapp: x.phone ? x.whatsapp : 0}))}, 200, h);
 }
+
+/* ---------- v4.1: businesses published on OpenStreetMap ----------
+ * Once a day (from the hourly cron, when the last run is over 20 hours old) we ask the public Overpass API for
+ * craft businesses in Israel that publish a name and a phone number, and keep them in `listings` with source='osm'.
+ * Shown to paying members with "© OpenStreetMap contributors" (ODbL). Entries gone from OSM are dropped on the next run.
+ * A removal request (by phone) or the owner's Delete keeps the entry hidden for good ('held' / 'removed'), and a business
+ * that registers itself replaces its OSM entry. */
+const OSM_TRADE = {plumber:"plumb", electrician:"elec", hvac:"ac", air_conditioning:"ac", carpenter:"handy", handyman:"handy",
+  tiler:"handy", plasterer:"handy", glazier:"handy", roofer:"handy", painter:"paint", locksmith:"lock", key_cutter:"lock",
+  cleaning:"clean", removals:"move"};
+const CITY_LL = {naz:[32.7019,35.2971], hfa:[32.7940,34.9896], jlm:[31.7683,35.2137], tlv:[32.0853,34.7818], umf:[32.5196,35.1535],
+  akk:[32.9278,35.0817], tyb:[32.2667,35.0103], bs:[31.2518,34.7913], rht:[31.3925,34.7544], lod:[31.9516,34.8953], rml:[31.9293,34.8656],
+  shf:[32.8056,35.1694], ntn:[32.3215,34.8532], rsh:[31.9730,34.7925], ash:[31.8014,34.6435]};
+const OSM_QUERY = `[out:json][timeout:120];area["ISO3166-1"="IL"][admin_level=2]->.a;(nwr["craft"~"^(${Object.keys(OSM_TRADE).join("|")})$"](area.a);nwr["shop"="locksmith"](area.a);nwr["office"="moving_company"](area.a););out tags center qt;`;
+function nearestCity(lat, lon){
+  let best = "", bd = 15;  // km
+  for (const [k, [a, b]] of Object.entries(CITY_LL)) {
+    const d = Math.hypot((lat - a) * 111, (lon - b) * 111 * Math.cos(a * Math.PI / 180));
+    if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+function osmRow(e){
+  const t = e.tags || {};
+  const trade = t.shop === "locksmith" ? "lock" : t.office === "moving_company" ? "move" : OSM_TRADE[t.craft];
+  const name = clean(t.name || t["name:he"] || t["name:ar"] || t["name:en"], 100);
+  const phone = clean(String(t.phone || t["contact:phone"] || t["contact:mobile"] || t.mobile || "").split(";")[0], 30);
+  const pd = digitsOf(phone);
+  if (!trade || !name || !/^0\d{8,9}$/.test(pd)) return null;
+  const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+  const email = clean(t.email || t["contact:email"], 120).toLowerCase(), site = clean(t.website || t["contact:website"], 200);
+  return {osm_id: `${e.type}/${e.id}`, biz: name, trades: trade, cities: lat != null ? nearestCity(lat, lon) : "",
+    area: clean(t["addr:city"] || t["addr:place"] || "", 80), phone, phone_digits: pd, whatsapp: /whatsapp/i.test(JSON.stringify(t)) ? 1 : 0,
+    email: okEmail(email) ? email : "", website: okSite(site) ? site : (okSite("https://" + site) && /\./.test(site) ? "https://" + site : "")};
+}
+async function kvGet(env, k){ const r = await env.DB.prepare("SELECT v FROM kv WHERE k=?").bind(k).first(); return r ? r.v : null; }
+async function kvSet(env, k, v){ await env.DB.prepare("INSERT INTO kv (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, String(v)).run(); }
+async function refreshOsm(env, force){
+  const last = await kvGet(env, "osm_last_run");
+  if (!force && last && Date.now() - Date.parse(last) < 20 * 3600000) return {skipped: true};
+  const start = iso(Date.now());
+  await kvSet(env, "osm_last_run", start);
+  const r = await fetch(env.OVERPASS_URL || "https://overpass-api.de/api/interpreter", {method: "POST",
+    headers: {"content-type": "application/x-www-form-urlencoded", "user-agent": "Ablestore-directory/1.0 (+https://getablestore.com)"},
+    body: "data=" + encodeURIComponent(OSM_QUERY)});
+  if (!r.ok) { await kvSet(env, "osm_last_result", `error ${r.status} at ${start}`); return {error: r.status}; }
+  const data = await r.json();
+  const rows = [], seen = new Set();
+  for (const e of data.elements || []) { const x = osmRow(e); if (x && !seen.has(x.osm_id)) { seen.add(x.osm_id); rows.push(x); } }
+  const selfPhones = new Set(((await env.DB.prepare("SELECT phone_digits FROM listings WHERE source='self'").all()).results || []).map(x => x.phone_digits));
+  const stmts = rows.filter(x => !selfPhones.has(x.phone_digits)).map(x => env.DB.prepare(
+    `INSERT INTO listings (token,review_token,status,approved_at,biz,trades,cities,area,phone,phone_digits,whatsapp,email,website,show_phone,show_email,show_website,consent_at,source,osm_id,seen_at)
+     VALUES (?,?,'live',datetime('now'),?,?,?,?,?,?,?,?,?,1,?,?,'osm','osm',?,?)
+     ON CONFLICT(osm_id) DO UPDATE SET biz=excluded.biz,trades=excluded.trades,cities=excluded.cities,area=excluded.area,phone=excluded.phone,
+       phone_digits=excluded.phone_digits,whatsapp=excluded.whatsapp,email=excluded.email,website=excluded.website,show_email=excluded.show_email,
+       show_website=excluded.show_website,seen_at=excluded.seen_at,updated_at=datetime('now') WHERE listings.status NOT IN ('held','removed')`)
+    .bind(newToken(), newToken(), x.biz, x.trades, x.cities, x.area, x.phone, x.phone_digits, x.whatsapp, x.email, x.website, x.email ? 1 : 0, x.website ? 1 : 0, x.osm_id, start));
+  for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
+  // Gone from OpenStreetMap since the last run (held/removed rows stay as "don't list again" markers)
+  const gone = await env.DB.prepare("DELETE FROM listings WHERE source='osm' AND status='live' AND (seen_at IS NULL OR seen_at < ?)").bind(start).run();
+  const res = {elements: (data.elements || []).length, kept: stmts.length, removed: gone.meta ? gone.meta.changes : 0, at: start};
+  await kvSet(env, "osm_last_result", JSON.stringify(res));
+  await bump(env, "v4_osm_refresh");
+  return res;
+}
+// A business that is removed for good keeps only its OSM id, so the daily refresh doesn't list it again.
+const OSM_FORGET = "UPDATE listings SET status='removed', biz='', contact_name=NULL, area=NULL, about=NULL, phone=NULL, phone_digits=NULL, email=NULL, website=NULL, updated_at=datetime('now') WHERE ";
 
 /* ---------- Reminder before a one-month payment runs out (cron) ----------
  * Runs from the Worker's cron trigger. Each one-month payer whose access ends within REMIND_DAYS gets one email
@@ -876,6 +948,7 @@ async function remindExpiring(env){
 export default {
   async scheduled(event, env, ctx){
     ctx.waitUntil(remindExpiring(env).then(r => console.log("reminders", JSON.stringify(r))));
+    ctx.waitUntil(refreshOsm(env).then(r => console.log("osm", JSON.stringify(r))).catch(e => console.log("osm failed", e && e.message)));
   },
   async fetch(req, env){
     const h = cors(env, req);
@@ -913,7 +986,7 @@ export default {
       if (p === "/api/v2/listing/report" && req.method === "POST") return await v4ListingReport(req, env, h);
       if (p === "/api/v2/listing/review" && (req.method === "GET" || req.method === "POST")) return await v4ListingReview(req, env);
       if (p === "/api/v2/directory" && req.method === "GET") return await v4Directory(req, env, h);
-      if (p === "/api/health") return json({ok:true, v:4, billing: billingOn(env)}, 200, h);
+      if (p === "/api/health") return json({ok:true, v:4.1, billing: billingOn(env), osm: await kvGet(env, "osm_last_result").catch(() => null)}, 200, h);
     } catch (e) {
       console.log("error", e && e.stack);
       return json({ok:false, error:"Server error. Please email hello@getablestore.com."}, 500, h);

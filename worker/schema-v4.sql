@@ -20,3 +20,9 @@ CREATE TABLE IF NOT EXISTS listing_reports (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   phone_digits TEXT, email TEXT, msg TEXT, matched INTEGER, ip_hash TEXT
 );
+-- v4.1: businesses published on OpenStreetMap, refreshed daily by the cron
+ALTER TABLE listings ADD COLUMN source TEXT NOT NULL DEFAULT 'self';  -- 'self' (registered here) or 'osm'
+ALTER TABLE listings ADD COLUMN osm_id TEXT;                          -- e.g. node/123, only for source='osm'
+ALTER TABLE listings ADD COLUMN seen_at TEXT;                         -- last refresh that still found it
+CREATE UNIQUE INDEX IF NOT EXISTS listings_osm ON listings (osm_id);
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
