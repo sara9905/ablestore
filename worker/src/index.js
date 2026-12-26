@@ -393,7 +393,9 @@ async function newSession(env, userId){
   return raw;
 }
 const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
-  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u)});
+  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u),
+  // Signed up with Google/Apple and hasn't given a phone yet: the site shows the details page before anything else.
+  needs_profile: String(u.pass_hash || "").startsWith("oauth:") && !u.phone});
 // A one-month payer whose access ends within REMIND_DAYS: they may pay the next month now (it's added on top).
 const REMIND_DAYS = 2;
 const dueSoon = (env, u) => !!u && !isFree(env, u) && u.plan === "once" && u.sub_status !== 1 && !!u.paid_until
@@ -420,6 +422,18 @@ async function v3Register(req, env, h){
   await bump(env, "v3_register");
   const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
   return json({ok:true, session: await newSession(env, id), user: pubUser(env, u)}, 200, h);
+}
+
+// Complete or edit the account details (name, phone). Email stays as signed in.
+async function v3Profile(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const name = clean(d.name, 120), phone = clean(d.phone, 40), lang = clean(d.lang, 5);
+  if (!name || !/^\+?[0-9][0-9 ()\-]{6,22}$/.test(phone)) return json({ok:false, error:"profile"}, 400, h);
+  await env.DB.prepare("UPDATE users SET name=?, phone=?, lang=COALESCE(NULLIF(?,''), lang) WHERE id=?").bind(name, phone, lang, u.id).run();
+  const fresh = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+  return json({ok:true, user: pubUser(env, fresh)}, 200, h);
 }
 
 async function v3Login(req, env, h){
@@ -706,6 +720,7 @@ export default {
       if (p === "/api/v2/auth/config" && req.method === "GET") return v3AuthConfig(req, env, h);
       if (p === "/api/v2/auth/oauth" && req.method === "POST") return await v3Oauth(req, env, h);
       if (p === "/api/v2/me" && req.method === "GET") return await v3Me(req, env, h);
+      if (p === "/api/v2/me" && req.method === "POST") return await v3Profile(req, env, h);
       if (p === "/api/v2/mine" && req.method === "GET") return await v3Mine(req, env, h);
       if (p === "/api/v2/billing/start" && req.method === "POST") return await v3BillingStart(req, env, h);
       if (p === "/api/v2/billing/cancel" && req.method === "POST") return await v3BillingCancel(req, env, h);

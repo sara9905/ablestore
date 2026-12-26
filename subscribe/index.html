@@ -419,7 +419,7 @@ const Auth={
  async me(check){if(!Auth.tok())return null;const j=await Auth.call("me"+(check?"?check=1":""));return j.ok?j:(j.error==="net"?{net:true}:null)},
  go(page,next){location.replace(page+"?next="+encodeURIComponent(next||location.pathname+location.search))},
  // Sends people who aren't signed in to /account/, and people who haven't paid to /subscribe/. Returns the account when both are fine.
- async gate(){const m=await Auth.me();if(m&&m.net)return m;if(!m){Auth.go("/account/");return null}if(!m.user.paid){Auth.go("/subscribe/");return null}return m}
+ async gate(){const m=await Auth.me();if(m&&m.net)return m;if(!m||m.user.needs_profile){Auth.go("/account/");return null}if(!m.user.paid){Auth.go("/subscribe/");return null}return m}
 };
 
 const T={
@@ -462,7 +462,7 @@ async function pay(mode){const L=T[lang];
 $("payBtn").onclick=()=>pay("sub");$("onceBtn").onclick=()=>pay("once");
 document.querySelectorAll(".lang").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("ablestore.lang",lang)}catch{}apply()});
 apply();
-Auth.me().then(m=>{me=m&&!m.net?m:null;apply()});
+Auth.me().then(m=>{me=m&&!m.net?m:null;if(me&&me.user.needs_profile){location.replace("/account/?lang="+lang+"&next="+encodeURIComponent("/subscribe/"+(next?"?next="+encodeURIComponent(next):"")));return}apply()});
 }
 </script>
 </body>

@@ -395,7 +395,7 @@ const Auth={
  async me(check){if(!Auth.tok())return null;const j=await Auth.call("me"+(check?"?check=1":""));return j.ok?j:(j.error==="net"?{net:true}:null)},
  go(page,next){location.replace(page+"?next="+encodeURIComponent(next||location.pathname+location.search))},
  // Sends people who aren't signed in to /account/, and people who haven't paid to /subscribe/. Returns the account when both are fine.
- async gate(){const m=await Auth.me();if(m&&m.net)return m;if(!m){Auth.go("/account/");return null}if(!m.user.paid){Auth.go("/subscribe/");return null}return m}
+ async gate(){const m=await Auth.me();if(m&&m.net)return m;if(!m||m.user.needs_profile){Auth.go("/account/");return null}if(!m.user.paid){Auth.go("/subscribe/");return null}return m}
 };
 
 const CATS={plumb:["droplet","سبّاك","אינסטלטור","Plumber"],elec:["bolt","كهربائي","חשמלאי","Electrician"],ac:["air-conditioning","فني مكيفات","טכנאי מזגנים","AC technician"],handy:["tool","عامل صيانة","הנדימן","Handyman"],paint:["brush","دهّان","צבעי","Painter"],lock:["key","فني أقفال","מנעולן","Locksmith"],clean:["spray","تنظيف","ניקיון","Cleaning"],move:["truck","نقل أثاث","הובלות","Movers"]};
