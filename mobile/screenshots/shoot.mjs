@@ -8,11 +8,11 @@ const TOK = 'a'.repeat(32), SES = 'b'.repeat(64);
 const now = Date.now(), ago = h => new Date(now - h * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
 const until = new Date(now + 26 * 864e5).toISOString();
 const S = { // sample data only, for screenshots
- ar: {me: 'سارة', jobs: [['plumb','naz','urgent','أحمد','تسريب ماء تحت مغسلة المطبخ، أحتاج سبّاكًا اليوم.'],['elec','hfa','week','منى','تركيب ثلاث نقاط كهرباء جديدة في الصالون.'],['ac','naz','flex','خالد','صيانة مكيّفين قبل الصيف وتنظيف الفلاتر.']],
+ ar: {me: 'ريم', jobs: [['plumb','naz','urgent','أحمد','تسريب ماء تحت مغسلة المطبخ، أحتاج سبّاكًا اليوم.'],['elec','hfa','week','منى','تركيب ثلاث نقاط كهرباء جديدة في الصالون.'],['ac','naz','flex','خالد','صيانة مكيّفين قبل الصيف وتنظيف الفلاتر.']],
       q: [[250,'اليوم بعد الظهر','أصل خلال ساعتين، القطع مشمولة بالسعر.','يوسف','يوسف للصيانة'],[300,'غدًا صباحًا','خبرة 12 سنة، ضمان على العمل.','رامي','رامي للتمديدات'],[320,'اليوم مساءً','','وسيم','']], desc:'تسريب ماء تحت مغسلة المطبخ، أحتاج سبّاكًا اليوم.'},
- he: {me: 'שרה', jobs: [['plumb','tlv','urgent','יוסי','נזילה מתחת לכיור במטבח, צריך אינסטלטור היום.'],['elec','hfa','week','מיכל','התקנת שלוש נקודות חשמל חדשות בסלון.'],['ac','jlm','flex','דני','טיפול בשני מזגנים לפני הקיץ וניקוי פילטרים.']],
+ he: {me: 'נועה', jobs: [['plumb','tlv','urgent','יוסי','נזילה מתחת לכיור במטבח, צריך אינסטלטור היום.'],['elec','hfa','week','מיכל','התקנת שלוש נקודות חשמל חדשות בסלון.'],['ac','jlm','flex','דני','טיפול בשני מזגנים לפני הקיץ וניקוי פילטרים.']],
       q: [[250,'היום אחר הצהריים','מגיע תוך שעתיים, החלקים כלולים במחיר.','אבי','אבי שירותי אינסטלציה'],[300,'מחר בבוקר','12 שנות ניסיון, אחריות על העבודה.','רון','רון התקנות'],[320,'היום בערב','','עומר','']], desc:'נזילה מתחת לכיור במטבח, צריך אינסטלטור היום.'},
- en: {me: 'Sara', jobs: [['plumb','tlv','urgent','Daniel','Water leak under the kitchen sink, need a plumber today.'],['elec','hfa','week','Maya','Install three new power outlets in the living room.'],['ac','naz','flex','Omar','Service two AC units before summer and clean the filters.']],
+ en: {me: 'Noa', jobs: [['plumb','tlv','urgent','Daniel','Water leak under the kitchen sink, need a plumber today.'],['elec','hfa','week','Maya','Install three new power outlets in the living room.'],['ac','naz','flex','Omar','Service two AC units before summer and clean the filters.']],
       q: [[250,'This afternoon','I can be there within two hours, parts included.','Yosef','Yosef Repairs'],[300,'Tomorrow morning','12 years of experience, work guaranteed.','Rami','Rami Installations'],[320,'This evening','','Wasim','']], desc:'Water leak under the kitchen sink, need a plumber today.'},
 };
 function api(lang, path) {
@@ -43,7 +43,7 @@ const browser = await chromium.launch();
 for (const [dev, opt] of Object.entries(DEVICES)) for (const lang of ['ar', 'he', 'en']) {
   const ctx = await browser.newContext({...opt, locale: lang, serviceWorkers: 'block'});
   await ctx.addInitScript(([ses, l]) => { localStorage.setItem('ablestore.session', ses); localStorage.setItem('ablestore.lang', l); }, [SES, lang]);
-  await ctx.route('**/api/v2/**', r => { const p = r.request().url().split('/api/v2/')[1]; r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(api(lang, p))}); });
+  await ctx.route('**/api/v2/**', r => { const p = r.request().url().split('/api/v2/')[1]; r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS'}, body: JSON.stringify(api(lang, p))}); });
   const page = await ctx.newPage();
   for (const [name, url] of SHOTS) {
     await page.goto(SITE + url(lang), {waitUntil: 'networkidle'});
