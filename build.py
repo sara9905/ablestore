@@ -160,7 +160,7 @@ def layout(meta, body):
 
 def main():
     # The home page (index.html) is the hand-written Ablestore app landing page, not built from _pages.
-    urls = [("/", TODAY), ("/join/", TODAY), ("/subscribe/", TODAY)]
+    urls = [("/", TODAY), ("/join/", TODAY), ("/list/", TODAY), ("/subscribe/", TODAY)]
     for f in sorted((ROOT / "_pages").glob("*.html")):
         meta, body = parse(f.read_text(encoding="utf-8"))
         out = ROOT / ("index.html" if meta["path"] == "/" else meta["path"].strip("/") + "/index.html")

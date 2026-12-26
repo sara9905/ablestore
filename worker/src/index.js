@@ -679,6 +679,149 @@ async function event(req, env, h){
   return new Response(null, {status:204, headers:h});
 }
 
+/* ---------- v4: free business listings + members' directory ----------
+ * Craftsmen add their own business for free, choose what is shown, and keep a private link to edit, pause or delete it.
+ * Nothing is collected from other sites. Each new or edited listing waits until the owner approves it from the email.
+ * POST /api/v2/listing            {biz,contact_name,trades,cities,area,langs,about,phone,whatsapp,email,website,show_*,consent:true} -> {token}
+ * GET  /api/v2/listing?t=         the business's own listing
+ * POST /api/v2/listing/update     {t, ...same fields}  (goes back to review)
+ * POST /api/v2/listing/pause      {t, paused:true|false}
+ * POST /api/v2/listing/delete     {t}
+ * POST /api/v2/listing/report     {phone, email, msg}  "listed without my permission": hides listings with that phone until reviewed
+ * GET|POST /api/v2/listing/review?k=   owner's approve / hide / delete page (link only in the owner's email)
+ * GET  /api/v2/directory?cat=&city=   paid members only
+ */
+const LISTING_API = "https://ablestore-api.dana-sara9905.workers.dev/api/v2/listing/review?k=";
+const digitsOf = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("972")) d = "0" + d.slice(3); return d; };
+const okSite = u => /^https?:\/\/[^\s/$.?#][^\s<>"]*$/i.test(u);
+function listingFields(d){
+  const L = {biz: clean(d.biz,100), contact_name: clean(d.contact_name,80), trades: pickList(d.trades, TRADES), cities: pickList(d.cities, CITY_KEYS),
+    area: clean(d.area,80), langs: pickList(d.langs, LANG_KEYS), about: cleanMsg(d.about,400), phone: clean(d.phone,30),
+    whatsapp: d.whatsapp ? 1 : 0, email: clean(d.email,120).toLowerCase(), website: clean(d.website,200),
+    show_phone: d.show_phone === false ? 0 : 1, show_email: d.show_email ? 1 : 0, show_website: d.show_website ? 1 : 0, lang: clean(d.lang,5)};
+  if (L.website && !/^https?:\/\//i.test(L.website)) L.website = "https://" + L.website;
+  L.phone_digits = digitsOf(L.phone);
+  if (!L.biz || !L.trades || !L.cities) return {err: "fields"};
+  if (!/^0\d{8,9}$/.test(L.phone_digits)) return {err: "phone"};
+  if (L.email && !okEmail(L.email)) return {err: "email"};
+  if (L.website && !okSite(L.website)) return {err: "website"};
+  if (!L.email) L.show_email = 0;
+  if (!L.website) L.show_website = 0;
+  return {L};
+}
+const listingLines = L => [`Business: ${L.biz}`, `Contact: ${L.contact_name}`, `Trades: ${L.trades}`, `Cities: ${L.cities}`, `Area: ${L.area}`,
+  `Phone: ${L.phone} (WhatsApp: ${L.whatsapp ? "yes" : "no"}, shown: ${L.show_phone ? "yes" : "no"})`, `Email: ${L.email} (shown: ${L.show_email ? "yes" : "no"})`,
+  `Website: ${L.website} (shown: ${L.show_website ? "yes" : "no"})`, `Languages: ${L.langs}`, "", L.about];
+async function listingByToken(env, t){
+  if (!/^[a-f0-9]{32}$/.test(t || "")) return null;
+  return env.DB.prepare("SELECT * FROM listings WHERE token=?").bind(t).first();
+}
+const ownListing = r => { const {review_token, ip_hash, phone_digits, ...pub} = r; return pub; };
+
+async function v4ListingCreate(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  if (d.website_url) return json({ok:true, token:""}, 200, h);   // honeypot
+  if (d.consent !== true) return json({ok:false, error:"consent"}, 400, h);
+  const f = listingFields(d); if (f.err) return json({ok:false, error:f.err}, 400, h);
+  const L = f.L, ipHash = await ipHashOf(req, env);
+  if (await tooMany(env, "listings", ipHash, 3)) return json({ok:false, error:"rate"}, 429, h);
+  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND status<>'held' LIMIT 1").bind(L.phone_digits).first();
+  if (dup) return json({ok:false, error:"dup"}, 409, h);
+  const token = newToken(), review = newToken();
+  const r = await env.DB.prepare(`INSERT INTO listings (token,review_token,biz,contact_name,trades,cities,area,langs,about,phone,phone_digits,whatsapp,email,website,show_phone,show_email,show_website,lang,consent_at,ip_hash)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'),?)`)
+    .bind(token, review, L.biz, L.contact_name, L.trades, L.cities, L.area, L.langs, L.about, L.phone, L.phone_digits, L.whatsapp, L.email, L.website, L.show_phone, L.show_email, L.show_website, L.lang, ipHash).run();
+  await notifyOwner(env, `New Ablestore listing to approve: ${L.biz}`, [...listingLines(L), "", "Approve, hide or delete it here:", LISTING_API + review], L.contact_name || L.biz, L.email);
+  await bump(env, "v4_listing");
+  return json({ok:true, token}, 200, h);
+}
+async function v4ListingGet(req, env, h){
+  const r = await listingByToken(env, new URL(req.url).searchParams.get("t"));
+  if (!r) return json({ok:false, error:"link"}, 404, h);
+  return json({ok:true, listing: ownListing(r)}, 200, h);
+}
+async function v4ListingUpdate(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const r = await listingByToken(env, d.t); if (!r) return json({ok:false, error:"link"}, 404, h);
+  const f = listingFields(d); if (f.err) return json({ok:false, error:f.err}, 400, h);
+  const L = f.L;
+  const dup = await env.DB.prepare("SELECT id FROM listings WHERE phone_digits=? AND id<>? AND status<>'held' LIMIT 1").bind(L.phone_digits, r.id).first();
+  if (dup) return json({ok:false, error:"dup"}, 409, h);
+  const status = r.status === "paused" || r.status === "held" ? r.status : "pending";
+  await env.DB.prepare(`UPDATE listings SET biz=?,contact_name=?,trades=?,cities=?,area=?,langs=?,about=?,phone=?,phone_digits=?,whatsapp=?,email=?,website=?,
+      show_phone=?,show_email=?,show_website=?,lang=?,status=?,approved_at=NULL,updated_at=datetime('now') WHERE id=?`)
+    .bind(L.biz, L.contact_name, L.trades, L.cities, L.area, L.langs, L.about, L.phone, L.phone_digits, L.whatsapp, L.email, L.website, L.show_phone, L.show_email, L.show_website, L.lang, status, r.id).run();
+  await notifyOwner(env, `Ablestore listing changed, approve again: ${L.biz}`, [...listingLines(L), "", "Approve, hide or delete it here:", LISTING_API + r.review_token], L.contact_name || L.biz, L.email);
+  return json({ok:true, status}, 200, h);
+}
+async function v4ListingPause(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const r = await listingByToken(env, d.t); if (!r) return json({ok:false, error:"link"}, 404, h);
+  if (r.status === "held") return json({ok:false, error:"held"}, 409, h);
+  const status = d.paused ? "paused" : (r.approved_at ? "live" : "pending");
+  await env.DB.prepare("UPDATE listings SET status=?, updated_at=datetime('now') WHERE id=?").bind(status, r.id).run();
+  return json({ok:true, status}, 200, h);
+}
+async function v4ListingDelete(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const r = await listingByToken(env, d.t); if (!r) return json({ok:false, error:"link"}, 404, h);
+  await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(r.id).run();
+  await bump(env, "v4_listing_deleted");
+  return json({ok:true}, 200, h);
+}
+async function v4ListingReport(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  if (d.website_url) return json({ok:true}, 200, h);
+  const pd = digitsOf(d.phone), email = clean(d.email,120).toLowerCase(), msg = cleanMsg(d.msg,600);
+  if (!/^0\d{8,9}$/.test(pd)) return json({ok:false, error:"phone"}, 400, h);
+  if (email && !okEmail(email)) return json({ok:false, error:"email"}, 400, h);
+  const ipHash = await ipHashOf(req, env);
+  if (await tooMany(env, "listing_reports", ipHash, 3)) return json({ok:false, error:"rate"}, 429, h);
+  const rows = (await env.DB.prepare("SELECT id, biz, review_token FROM listings WHERE phone_digits=?").bind(pd).all()).results || [];
+  if (rows.length) await env.DB.prepare("UPDATE listings SET status='held', updated_at=datetime('now') WHERE phone_digits=?").bind(pd).run();
+  await env.DB.prepare("INSERT INTO listing_reports (phone_digits,email,msg,matched,ip_hash) VALUES (?,?,?,?,?)").bind(pd, email, msg, rows.length, ipHash).run();
+  await notifyOwner(env, `Ablestore removal request for ${pd}${rows.length ? "" : " (no listing found)"}`,
+    [`Phone: ${pd}`, `Email: ${email}`, "", msg, "", rows.length ? "These listings are hidden until you decide:" : "No listing has this phone number.",
+     ...rows.map(r => `${r.biz}: ${LISTING_API + r.review_token}`)], "", email);
+  return json({ok:true}, 200, h);
+}
+const htmlEsc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function v4ListingReview(req, env){
+  const url = new URL(req.url), k = url.searchParams.get("k") || "";
+  const page = (inner, status) => new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ablestore listing review</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#10232a}dt{font-weight:600;margin-top:.6rem}button{font:inherit;padding:.6rem 1.1rem;border-radius:10px;border:0;margin:.3rem .3rem 0 0;cursor:pointer}.ok{background:#0e4d64;color:#fff}.no{background:#eee}.del{background:#b91c1c;color:#fff}</style></head><body>${inner}</body></html>`,
+    {status: status || 200, headers: {"content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer"}});
+  if (!/^[a-f0-9]{32}$/.test(k)) return page("<p>Link not valid.</p>", 404);
+  const r = await env.DB.prepare("SELECT * FROM listings WHERE review_token=?").bind(k).first();
+  if (!r) return page("<p>This listing no longer exists.</p>", 404);
+  let done = "";
+  if (req.method === "POST") {
+    const a = (await req.formData()).get("a");
+    if (a === "approve") { await env.DB.prepare("UPDATE listings SET status='live', approved_at=datetime('now') WHERE id=?").bind(r.id).run(); done = "Approved. Members can see it now."; }
+    else if (a === "hide") { await env.DB.prepare("UPDATE listings SET status='held' WHERE id=?").bind(r.id).run(); done = "Hidden. Members can't see it."; }
+    else if (a === "delete") { await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(r.id).run(); return page("<p><strong>Deleted.</strong></p>"); }
+    r.status = a === "approve" ? "live" : a === "hide" ? "held" : r.status;
+  }
+  const row = (k2, v) => `<dt>${k2}</dt><dd>${htmlEsc(v) || "–"}</dd>`;
+  return page(`<h1>${htmlEsc(r.biz)}</h1>${done ? `<p><strong>${done}</strong></p>` : ""}<p>Status: <strong>${htmlEsc(r.status)}</strong></p><dl>
+    ${row("Contact", r.contact_name)}${row("Trades", r.trades)}${row("Cities", r.cities)}${row("Area", r.area)}
+    ${row("Phone", `${r.phone} · WhatsApp ${r.whatsapp ? "yes" : "no"} · shown ${r.show_phone ? "yes" : "no"}`)}
+    ${row("Email", `${r.email} · shown ${r.show_email ? "yes" : "no"}`)}${row("Website", `${r.website} · shown ${r.show_website ? "yes" : "no"}`)}
+    ${row("Languages", r.langs)}${row("About", r.about)}${row("Added", r.created_at + " UTC, consent ticked " + r.consent_at)}</dl>
+    <form method="post"><button class="ok" name="a" value="approve">Approve</button><button class="no" name="a" value="hide">Hide</button><button class="del" name="a" value="delete">Delete</button></form>`);
+}
+async function v4Directory(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
+  const sp = new URL(req.url).searchParams, cat = sp.get("cat") || "", city = sp.get("city") || "";
+  const where = ["status='live'"], args = [];
+  if (TRADES.has(cat)) { where.push("(','||trades||',') LIKE ?"); args.push(`%,${cat},%`); }
+  if (CITY_KEYS.has(city)) { where.push("(','||cities||',') LIKE ?"); args.push(`%,${city},%`); }
+  const r = await env.DB.prepare(`SELECT id, biz, contact_name, trades, cities, area, langs, about, whatsapp, approved_at,
+      CASE WHEN show_phone=1 THEN phone END AS phone, CASE WHEN show_email=1 THEN email END AS email, CASE WHEN show_website=1 THEN website END AS website
+    FROM listings WHERE ${where.join(" AND ")} ORDER BY approved_at DESC LIMIT 300`).bind(...args).all();
+  await bump(env, "v4_directory_view");
+  return json({ok:true, listings: (r.results || []).map(x => ({...x, whatsapp: x.phone ? x.whatsapp : 0}))}, 200, h);
+}
+
 /* ---------- Reminder before a one-month payment runs out (cron) ----------
  * Runs from the Worker's cron trigger. Each one-month payer whose access ends within REMIND_DAYS gets one email
  * (per paid period) with a link to pay the next month. reminded_for = the paid_until it was sent for.
@@ -762,7 +905,15 @@ export default {
       if (p === "/api/v2/billing/start" && req.method === "POST") return await v3BillingStart(req, env, h);
       if (p === "/api/v2/billing/cancel" && req.method === "POST") return await v3BillingCancel(req, env, h);
       if (p === "/api/v2/billing/webhook" && req.method === "POST") return await v3Webhook(req, env, h);
-      if (p === "/api/health") return json({ok:true, v:3, billing: billingOn(env)}, 200, h);
+      if (p === "/api/v2/listing" && req.method === "POST") return await v4ListingCreate(req, env, h);
+      if (p === "/api/v2/listing" && req.method === "GET") return await v4ListingGet(req, env, h);
+      if (p === "/api/v2/listing/update" && req.method === "POST") return await v4ListingUpdate(req, env, h);
+      if (p === "/api/v2/listing/pause" && req.method === "POST") return await v4ListingPause(req, env, h);
+      if (p === "/api/v2/listing/delete" && req.method === "POST") return await v4ListingDelete(req, env, h);
+      if (p === "/api/v2/listing/report" && req.method === "POST") return await v4ListingReport(req, env, h);
+      if (p === "/api/v2/listing/review" && (req.method === "GET" || req.method === "POST")) return await v4ListingReview(req, env);
+      if (p === "/api/v2/directory" && req.method === "GET") return await v4Directory(req, env, h);
+      if (p === "/api/health") return json({ok:true, v:4, billing: billingOn(env)}, 200, h);
     } catch (e) {
       console.log("error", e && e.stack);
       return json({ok:false, error:"Server error. Please email hello@getablestore.com."}, 500, h);
