@@ -1,0 +1,29 @@
+{
+  "id": "/account/",
+  "name": "Ablestore",
+  "short_name": "Ablestore",
+  "description": "Ablestore: find a trusted craftsman in Israel. Post a job, get quotes, choose a pro. Arabic, Hebrew and English.",
+  "lang": "ar",
+  "dir": "auto",
+  "start_url": "/account/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#14213d",
+  "categories": ["lifestyle", "business", "productivity"],
+  "icons": [
+    {"src": "/assets/app/icon-48.png", "sizes": "48x48", "type": "image/png"},
+    {"src": "/assets/app/icon-72.png", "sizes": "72x72", "type": "image/png"},
+    {"src": "/assets/app/icon-96.png", "sizes": "96x96", "type": "image/png"},
+    {"src": "/assets/app/icon-144.png", "sizes": "144x144", "type": "image/png"},
+    {"src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/app/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "طلب جديد · בקשה חדשה · New request", "url": "/join/?type=cust&source=app", "icons": [{"src": "/assets/app/icon-96.png", "sizes": "96x96"}]},
+    {"name": "للمهنيين · לבעלי מקצוע · For pros", "url": "/pro/?source=app", "icons": [{"src": "/assets/app/icon-96.png", "sizes": "96x96"}]}
+  ]
+}

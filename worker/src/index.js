@@ -335,6 +335,7 @@ async function v2Hire(req, env, h){
  * POST /api/v2/auth/register {email,password,name,phone,lang} -> {session}
  * POST /api/v2/auth/login    {email,password}                  -> {session}
  * POST /api/v2/auth/logout
+ * POST /api/v2/auth/delete   {password} or {confirm:"DELETE"} for Google accounts -> deletes the account and its data
  * GET  /api/v2/me             -> account, paid status (re-checks Allpay when not paid)
  * POST /api/v2/billing/start  -> {url} Allpay subscription page for this account
  * POST /api/v2/billing/cancel -> stops renewal; access stays until the paid month ends
@@ -395,7 +396,8 @@ async function newSession(env, userId){
 const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
   renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u),
   // Signed up with Google/Apple and hasn't given a phone yet: the site shows the details page before anything else.
-  needs_profile: String(u.pass_hash || "").startsWith("oauth:") && !u.phone});
+  needs_profile: String(u.pass_hash || "").startsWith("oauth:") && !u.phone,
+  has_pass: !String(u.pass_hash || "").startsWith("oauth:")});
 // A one-month payer whose access ends within REMIND_DAYS: they may pay the next month now (it's added on top).
 const REMIND_DAYS = 2;
 const dueSoon = (env, u) => !!u && !isFree(env, u) && u.plan === "once" && u.sub_status !== 1 && !!u.paid_until
@@ -451,6 +453,40 @@ async function v3Login(req, env, h){
 async function v3Logout(req, env, h){
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("authorization") || "");
   if (m) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256hex(m[1])).run();
+  return json({ok:true}, 200, h);
+}
+
+// POST /api/v2/auth/delete {password} -> deletes the account and everything tied to it (app store rule: deletion inside the app).
+// Password accounts must give their password; Google accounts confirm with {confirm:"DELETE"}. An active card subscription is
+// cancelled at Allpay first, so nobody is charged after deletion. Payment records stay (accounting), without name or email.
+async function v3Delete(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  const d = await body(req) || {};
+  const ipHash = await ipHashOf(req, env);
+  if (await authFails(env, ipHash) >= 10) return json({ok:false, error:"rate"}, 429, h);
+  if (String(u.pass_hash || "").startsWith("oauth:")) {
+    if (d.confirm !== "DELETE") return json({ok:false, error:"confirm"}, 400, h);
+  } else if (!sameStr(await passHash(String(d.password || ""), u.pass_salt), u.pass_hash)) {
+    await env.DB.prepare("INSERT INTO auth_fail (ip_hash) VALUES (?)").bind(ipHash).run();
+    return json({ok:false, error:"login"}, 401, h);
+  }
+  if (u.sub_order && u.sub_status === 1 && billingOn(env)) {
+    const r = await allpay(env, "cancelsubscription", {order_id: u.sub_order});
+    if (r.error_code) { console.log("allpay cancel on delete", r.error_code, r.error_msg); return json({ok:false, error:"billing_error"}, 502, h); }
+  }
+  const pros = await env.DB.prepare("SELECT id FROM pros WHERE user_id=?").bind(u.id).all();
+  const jobs = await env.DB.prepare("SELECT id FROM jobs WHERE user_id=?").bind(u.id).all();
+  const st = [];
+  for (const p of pros.results || []) { st.push(env.DB.prepare("DELETE FROM quotes WHERE pro_id=?").bind(p.id)); }
+  for (const j of jobs.results || []) { st.push(env.DB.prepare("DELETE FROM quotes WHERE job_id=?").bind(j.id)); }
+  st.push(env.DB.prepare("DELETE FROM pros WHERE user_id=?").bind(u.id));
+  st.push(env.DB.prepare("DELETE FROM jobs WHERE user_id=?").bind(u.id));
+  st.push(env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id));
+  st.push(env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id));
+  await env.DB.batch(st);
+  await bump(env, "v3_deleted");
+  await notifyOwner(env, "Ablestore account deleted", [`Account id: ${u.id}`, `Had subscription order: ${u.sub_order || "-"}`, `Paid until: ${u.paid_until || "-"}`]);
   return json({ok:true}, 200, h);
 }
 
@@ -717,6 +753,7 @@ export default {
       if (p === "/api/v2/auth/register" && req.method === "POST") return await v3Register(req, env, h);
       if (p === "/api/v2/auth/login" && req.method === "POST") return await v3Login(req, env, h);
       if (p === "/api/v2/auth/logout" && req.method === "POST") return await v3Logout(req, env, h);
+      if (p === "/api/v2/auth/delete" && req.method === "POST") return await v3Delete(req, env, h);
       if (p === "/api/v2/auth/config" && req.method === "GET") return v3AuthConfig(req, env, h);
       if (p === "/api/v2/auth/oauth" && req.method === "POST") return await v3Oauth(req, env, h);
       if (p === "/api/v2/me" && req.method === "GET") return await v3Me(req, env, h);
