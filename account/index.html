@@ -431,7 +431,7 @@ function apply(){const L=T[lang],h=document.documentElement;h.lang=lang;h.dir=L.
  document.querySelectorAll(".lang").forEach(b=>{const on=b.dataset.l===lang;b.setAttribute("aria-pressed",on);b.className="lang min-h-[36px] rounded-full px-3 "+(on?segOn:segOff)});
  $("loading").classList.toggle("hidden",view!=="loading");$("authBox").classList.toggle("hidden",view!=="auth");$("acct").classList.toggle("hidden",view!=="acct");
  const up=mode==="up";$("authT").textContent=up?L.signupT:L.signinT;$("aGoTxt").textContent=up?L.goUp:L.goIn;
- $("nameRow").hidden=!up;$("phoneRow").hidden=!up;$("passHint").hidden=!up;$("forgot").hidden=up;$("aPass").autocomplete=up?"new-password":"current-password";
+ $("nameRow").classList.toggle("hidden",!up);$("phoneRow").classList.toggle("hidden",!up);$("passHint").classList.toggle("hidden",!up);$("forgot").classList.toggle("hidden",up);$("aPass").autocomplete=up?"new-password":"current-password";
  [["tIn","in"],["tUp","up"]].forEach(([id,m])=>{$(id).className="tab min-h-[44px] flex-1 rounded-xl px-4 font-semibold "+(mode===m?segOn:segOff);$(id).setAttribute("aria-selected",mode===m)});
  if(view==="acct"&&me){const u=me.user;$("who").textContent=u.name||"";$("whoMail").textContent=u.email;
   const st=$("status");
