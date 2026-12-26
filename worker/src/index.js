@@ -867,12 +867,21 @@ async function refreshOsm(env, force){
   const last = await kvGet(env, "osm_last_run");
   if (!force && last && Date.now() - Date.parse(last) < 20 * 3600000) return {skipped: true};
   const start = iso(Date.now());
+  // Public Overpass servers with no stated limits (wiki.openstreetmap.org/wiki/Overpass_API, Dec 2026). The main overpass-api.de
+  // asks websites and commercial apps not to use it, so it isn't on the list. One query a day; the next server is tried if one fails.
+  const servers = env.OVERPASS_URL ? [env.OVERPASS_URL] : ["https://overpass.private.coffee/api/interpreter", "https://maps.vk.com/osm/tools/overpass/api/interpreter"];
+  let data = null; const errs = [];
+  for (const url of servers) {
+    try {
+      const r = await fetch(url, {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded", "user-agent": "Ablestore-directory/1.0 (+https://getablestore.com)"},
+        body: "data=" + encodeURIComponent(OSM_QUERY)});
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j.elements) && !j.remark) { data = j; break; } errs.push(new URL(url).host + " bad"); }
+      else errs.push(new URL(url).host + " " + r.status);
+    } catch (e) { errs.push(new URL(url).host + " " + (e && e.message || "failed").slice(0, 60)); }
+  }
+  // A failed run doesn't count, so the next hourly cron tries again.
+  if (!data) { await kvSet(env, "osm_last_result", `error at ${start}: ${errs.join("; ")}`); return {error: errs}; }
   await kvSet(env, "osm_last_run", start);
-  const r = await fetch(env.OVERPASS_URL || "https://overpass-api.de/api/interpreter", {method: "POST",
-    headers: {"content-type": "application/x-www-form-urlencoded", "user-agent": "Ablestore-directory/1.0 (+https://getablestore.com)"},
-    body: "data=" + encodeURIComponent(OSM_QUERY)});
-  if (!r.ok) { await kvSet(env, "osm_last_result", `error ${r.status} at ${start}`); return {error: r.status}; }
-  const data = await r.json();
   const rows = [], seen = new Set();
   for (const e of data.elements || []) { const x = osmRow(e); if (x && !seen.has(x.osm_id)) { seen.add(x.osm_id); rows.push(x); } }
   const selfPhones = new Set(((await env.DB.prepare("SELECT phone_digits FROM listings WHERE source='self'").all()).results || []).map(x => x.phone_digits));
@@ -886,7 +895,7 @@ async function refreshOsm(env, force){
   for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
   // Gone from OpenStreetMap since the last run (held/removed rows stay as "don't list again" markers)
   const gone = await env.DB.prepare("DELETE FROM listings WHERE source='osm' AND status='live' AND (seen_at IS NULL OR seen_at < ?)").bind(start).run();
-  const res = {elements: (data.elements || []).length, kept: stmts.length, removed: gone.meta ? gone.meta.changes : 0, at: start};
+  const res = {server: errs.length, elements: (data.elements || []).length, kept: stmts.length, removed: gone.meta ? gone.meta.changes : 0, at: start};
   await kvSet(env, "osm_last_result", JSON.stringify(res));
   await bump(env, "v4_osm_refresh");
   return res;
