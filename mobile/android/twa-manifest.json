@@ -1,0 +1,60 @@
+{
+  "packageId": "com.getablestore.app",
+  "host": "getablestore.com",
+  "name": "Ablestore",
+  "launcherName": "Ablestore",
+  "display": "standalone",
+  "themeColor": "#14213D",
+  "themeColorDark": "#000000",
+  "navigationColor": "#14213D",
+  "navigationColorDark": "#14213D",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": false,
+  "startUrl": "/account/?source=twa",
+  "iconUrl": "https://getablestore.com/assets/app/icon-512.png",
+  "maskableIconUrl": "https://getablestore.com/assets/app/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "ablestore"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "طلب جديد · בקשה חדשה · New request",
+      "shortName": "طلب جديد",
+      "url": "https://getablestore.com/join/?type=cust&source=app",
+      "chosenIconUrl": "https://getablestore.com/assets/app/icon-96.png"
+    },
+    {
+      "name": "للمهنيين · לבעלי מקצוע · For pros",
+      "shortName": "للمهنيين",
+      "url": "https://getablestore.com/pro/?source=app",
+      "chosenIconUrl": "https://getablestore.com/assets/app/icon-96.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-core",
+  "webManifestUrl": "https://getablestore.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://getablestore.com/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
