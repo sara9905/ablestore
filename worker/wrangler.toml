@@ -6,6 +6,10 @@ workers_dev = true
 # Optional (needs a DNS change, so it's off by default): serve on api.getablestore.com instead of *.workers.dev
 # routes = [ { pattern = "api.getablestore.com", custom_domain = true } ]
 
+# Hourly: renewal reminder emails for one-month payers
+[triggers]
+crons = ["0 * * * *"]
+
 [vars]
 ALLOWED_ORIGINS = "https://getablestore.com,https://www.getablestore.com"
 FORM_FROM = "forms@getablestore.com"

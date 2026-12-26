@@ -393,7 +393,11 @@ async function newSession(env, userId){
   return raw;
 }
 const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
-  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u)});
+  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u)});
+// A one-month payer whose access ends within REMIND_DAYS: they may pay the next month now (it's added on top).
+const REMIND_DAYS = 2;
+const dueSoon = (env, u) => !!u && !isFree(env, u) && u.plan === "once" && u.sub_status !== 1 && !!u.paid_until
+  && u.paid_until > iso(Date.now()) && u.paid_until <= iso(Date.now() + (REMIND_DAYS + 1) * DAY);
 
 async function authFails(env, ipHash){
   const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_fail WHERE ip_hash=? AND created_at > datetime('now','-15 minutes')").bind(ipHash).first();
@@ -461,7 +465,7 @@ async function v3Me(req, env, h){
 async function v3BillingStart(req, env, h){
   const u = await sessionUser(req, env);
   if (!u) return json({ok:false, error:"auth"}, 401, h);
-  if (isPaid(env, u)) return json({ok:true, paid:true}, 200, h);
+  if (isPaid(env, u) && !dueSoon(env, u)) return json({ok:true, paid:true}, 200, h);
   if (!billingOn(env)) return json({ok:false, error:"billing_off"}, 503, h);
   const d = (await body(req)) || {};
   const lang = {ar:"AR", he:"HE", en:"EN"}[clean(d.lang,5)] || "AUTO";
@@ -518,12 +522,12 @@ async function v3Webhook(req, env, h){
     const dup = await env.DB.prepare("SELECT COUNT(*) AS n FROM payments WHERE order_id=? AND status=1").bind(orderId).first();
     if (dup && dup.n > 1) return new Response("OK", {status: 200});
     const base = Math.max(Date.now(), u.paid_until ? Date.parse(u.paid_until) : 0);
-    await env.DB.prepare("UPDATE users SET paid_until=? WHERE id=?").bind(iso(base + 31 * DAY), u.id).run();
+    await env.DB.prepare("UPDATE users SET paid_until=?, plan='once' WHERE id=?").bind(iso(base + 31 * DAY), u.id).run();
     await bump(env, "v3_paid_once");
     await notifyOwner(env, `Ablestore payment (1 month): ${u.email} paid ${amount} ILS${d.method ? " by " + clean(String(d.method), 20) : ""}`, [`Account: ${u.email}`, `Order: ${orderId}`, `Amount: ${amount}`, `Test: ${Number(d.test_mode) ? "yes" : "no"}`]);
   } else if (u && status === 1 && amount > 0) {
     const until = iso(Date.now() + 35 * DAY);
-    await env.DB.prepare("UPDATE users SET paid_until=CASE WHEN paid_until IS NULL OR paid_until < ? THEN ? ELSE paid_until END, sub_order=?, sub_status=1, sub_checked=? WHERE id=?")
+    await env.DB.prepare("UPDATE users SET paid_until=CASE WHEN paid_until IS NULL OR paid_until < ? THEN ? ELSE paid_until END, sub_order=?, sub_status=1, sub_checked=?, plan='sub' WHERE id=?")
       .bind(until, until, orderId, iso(Date.now()), u.id).run();
     await bump(env, "v3_paid");
     await notifyOwner(env, `Ablestore payment: ${u.email} paid ${amount} ILS`, [`Account: ${u.email}`, `Order: ${orderId}`, `Amount: ${amount}`, `Test: ${Number(d.test_mode) ? "yes" : "no"}`]);
@@ -625,7 +629,61 @@ async function event(req, env, h){
   return new Response(null, {status:204, headers:h});
 }
 
+/* ---------- Reminder before a one-month payment runs out (cron) ----------
+ * Runs from the Worker's cron trigger. Each one-month payer whose access ends within REMIND_DAYS gets one email
+ * (per paid period) with a link to pay the next month. reminded_for = the paid_until it was sent for.
+ * Sending to subscribers needs Cloudflare Email Sending (Workers Paid + getablestore.com onboarded); if a send is
+ * refused, the owner is told once per period so she can remind them by hand. */
+const REMIND = {
+  ar: {s: "اشتراكك في Ablestore ينتهي في {d}", b: ["مرحبًا {n}،", "", "دفعت لشهر واحد في Ablestore، وينتهي اشتراكك في {d}.", "لتستمر دون انقطاع، ادفع الشهر القادم (9.99 ₪) بـ Bit أو Apple Pay أو Google Pay أو بالبطاقة:", "{u}", "", "يُضاف الشهر الجديد بعد نهاية شهرك الحالي، فلا تخسر أي يوم.", "", "فريق Ablestore"]},
+  he: {s: "המנוי שלך ב-Ablestore מסתיים ב-{d}", b: ["שלום {n},", "", "שילמת על חודש אחד ב-Ablestore, והמנוי שלך מסתיים ב-{d}.", "כדי להמשיך בלי הפסקה, אפשר לשלם על החודש הבא (9.99 ₪) ב-Bit, Apple Pay, Google Pay או בכרטיס:", "{u}", "", "החודש החדש מתווסף אחרי סוף החודש הנוכחי, כך שלא מפסידים אף יום.", "", "צוות Ablestore"]},
+  en: {s: "Your Ablestore subscription ends on {d}", b: ["Hi {n},", "", "You paid for one month of Ablestore, and your subscription ends on {d}.", "To keep going without a break, pay for next month (9.99 ₪) with Bit, Apple Pay, Google Pay or a card:", "{u}", "", "The new month is added after your current one ends, so you don't lose any days.", "", "The Ablestore team"]}
+};
+const b64utf8 = str => { let b = ""; for (const x of TE.encode(str)) b += String.fromCharCode(x); return btoa(b); };
+function reminderMail(env, u){
+  const lang = REMIND[u.lang] ? u.lang : "he";
+  const loc = {ar: "ar", he: "he-IL", en: "en-GB"}[lang];
+  const d = new Date(u.paid_until).toLocaleDateString(loc, {day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem"});
+  const url = `https://getablestore.com/subscribe/?lang=${lang}`;
+  const R = REMIND[lang], name = String(u.name || "").replace(/[\r\n<>]/g, "").slice(0, 60) || (lang === "en" ? "there" : "");
+  const subject = R.s.replace("{d}", d);
+  const text = R.b.join("\r\n").replace("{n}", name).replace(/\{d\}/g, d).replace("{u}", url);
+  const from = env.FORM_FROM || "forms@getablestore.com";
+  const raw = [
+    `From: Ablestore <${from}>`, `To: <${u.email}>`, `Reply-To: hello@getablestore.com`,
+    `Subject: =?UTF-8?B?${b64utf8(subject)}?=`, `Message-ID: <${crypto.randomUUID()}@getablestore.com>`,
+    `Date: ${new Date().toUTCString()}`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: base64", "", b64utf8(text).replace(/.{76}/g, "$&\r\n")
+  ].join("\r\n");
+  return {from, to: u.email, raw, subject, text};
+}
+async function remindExpiring(env){
+  const now = iso(Date.now()), until = iso(Date.now() + REMIND_DAYS * DAY);
+  const rows = await env.DB.prepare("SELECT * FROM users WHERE plan='once' AND (sub_status IS NULL OR sub_status<>1) AND paid_until>? AND paid_until<=? AND (reminded_for IS NULL OR reminded_for NOT IN (paid_until, 'fail:'||paid_until)) LIMIT 50")
+    .bind(now, until).all();
+  let sent = 0, failed = 0;
+  for (const u of rows.results || []) {
+    if (isFree(env, u)) continue;
+    const m = reminderMail(env, u);
+    let mark = u.paid_until;
+    try { await env.LEAD_MAIL.send(new EmailMessage(m.from, m.to, m.raw)); sent++; await bump(env, "v3_remind_sent"); }
+    catch (e) {
+      failed++; mark = "fail:" + u.paid_until; console.log("reminder send failed", u.id, e && (e.code || e.message));
+      await bump(env, "v3_remind_failed");
+      await notifyOwner(env, `Ablestore: couldn't send a renewal reminder to ${u.email}`, [
+        `Account: ${u.email}`, `Access ends: ${u.paid_until}`, `Error: ${String(e && (e.code || e.message) || "unknown").slice(0, 200)}`, "",
+        "Sending to subscribers needs Cloudflare Email Sending (Workers Paid plan, getablestore.com added as a sending domain).",
+        "Until then you can remind them yourself. Their pay link: https://getablestore.com/subscribe/"]);
+    }
+    await env.DB.prepare("UPDATE users SET reminded_for=? WHERE id=?").bind(mark, u.id).run();
+  }
+  return {due: (rows.results || []).length, sent, failed};
+}
+
 export default {
+  async scheduled(event, env, ctx){
+    ctx.waitUntil(remindExpiring(env).then(r => console.log("reminders", JSON.stringify(r))));
+  },
   async fetch(req, env){
     const h = cors(env, req);
     if (req.method === "OPTIONS") return new Response(null, {status:204, headers:h});

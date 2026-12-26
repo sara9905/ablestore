@@ -55,3 +55,10 @@ Settings (Workers & Pages > ablestore-api > Settings > Variables and Secrets):
 - `APPLE_SERVICE_ID` (text, optional): Services ID from Apple Developer (Sign in with Apple), with domain
   `getablestore.com` and return URL `https://getablestore.com/account/`. Shows the "Sign in with Apple" button.
   Google/Apple ID tokens are verified in `/api/v2/auth/oauth` (RS256 against the provider's keys, issuer, audience, expiry).
+
+
+## Renewal reminder (cron)
+One-month payers (Bit / Apple Pay / Google Pay, no auto-renewal) get one email about two days before their access ends, with a link to /subscribe/ to pay the next month (added on top of the current one).
+- Add a Cron Trigger to the Worker: `0 * * * *` (hourly). In wrangler.toml: `[triggers] crons = ["0 * * * *"]`.
+- Sending to subscribers needs Cloudflare Email Sending: the Workers Paid plan and getablestore.com added as a sending domain. On the Free plan the send is refused; the owner (LEAD_TO) then gets one email per subscriber per period so she can remind them herself.
+- Schema: run the v3.1 lines at the end of schema-v3.sql (users.plan, users.reminded_for).

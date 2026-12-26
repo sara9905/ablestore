@@ -27,3 +27,6 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 ALTER TABLE pros ADD COLUMN user_id INTEGER;
 ALTER TABLE jobs ADD COLUMN user_id INTEGER;
+-- v3.1: one-month payments (Bit / Apple Pay / Google Pay) and their renewal reminder
+ALTER TABLE users ADD COLUMN plan TEXT;          -- 'sub' (card, auto-renews) or 'once' (one month paid ahead)
+ALTER TABLE users ADD COLUMN reminded_for TEXT;  -- paid_until the reminder email was sent for ('fail:'+that if refused)
