@@ -33,8 +33,9 @@ def _v(path):
     return hashlib.md5((ROOT / path.lstrip("/")).read_bytes()).hexdigest()[:8]
 
 
-NAV = [("/#generator", "Generator"), ("/#check", "Check digit"), ("/#bulk", "Bulk labels"),
-       ("/how-to-get-a-upc-code/", "Get a real UPC"), ("/#faq", "FAQ")]
+GEN = "/upc-barcode-generator/"
+NAV = [(GEN + "#generator", "Generator"), (GEN + "#check", "Check digit"), (GEN + "#bulk", "Bulk labels"),
+       ("/how-to-get-a-upc-code/", "Get a real UPC"), (GEN + "#faq", "FAQ")]
 
 LOGO = ('<svg viewBox="0 0 34 24" aria-hidden="true"><g fill="currentColor"><rect x="0" width="3" height="24"/>'
         '<rect x="5" width="1.5" height="24"/><rect x="8.5" width="3" height="24"/><rect x="14" width="1.5" height="24"/>'
@@ -157,7 +158,8 @@ def layout(meta, body):
 
 
 def main():
-    urls = []
+    # The home page (index.html) is the hand-written Ablestore app landing page, not built from _pages.
+    urls = [("/", TODAY)]
     for f in sorted((ROOT / "_pages").glob("*.html")):
         meta, body = parse(f.read_text(encoding="utf-8"))
         out = ROOT / ("index.html" if meta["path"] == "/" else meta["path"].strip("/") + "/index.html")
