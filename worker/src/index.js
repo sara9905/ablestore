@@ -19,7 +19,7 @@ function cors(env, req){
   return {
     "access-control-allow-origin": allowed.includes(origin) ? origin : allowed[0],
     "access-control-allow-methods": "GET,POST,OPTIONS",
-    "access-control-allow-headers": "content-type",
+    "access-control-allow-headers": "content-type,authorization",
     "access-control-expose-headers": "x-final-url",
     "vary": "origin"
   };
@@ -220,9 +220,10 @@ async function notifyOwner(env, subject, lines, replyName, replyEmail){
 }
 
 async function v2Customer(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
   if (d.website) return json({ok:true, token:""}, 200, h);
-  const J = {name: clean(d.name,120), email: clean(d.email,200).toLowerCase(), phone: clean(d.phone,40),
+  const J = {name: clean(d.name || g.u.name,120), email: g.u.email, phone: clean(d.phone || g.u.phone,40),
     cat: clean(d.cat,20), city: clean(d.city,20), timing: clean(d.timing,20), descr: cleanMsg(d.desc,2000), lang: clean(d.lang,5)};
   if (!J.name || !okEmail(J.email)) return json({ok:false, error:"name_email"}, 400, h);
   if (!TRADES.has(J.cat) || !CITY_KEYS.has(J.city) || !J.descr) return json({ok:false, error:"fields"}, 400, h);
@@ -230,8 +231,8 @@ async function v2Customer(req, env, h){
   const ipHash = await ipHashOf(req, env);
   if (await tooMany(env, "jobs", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
   const token = newToken();
-  await env.DB.prepare("INSERT INTO jobs (token,name,email,phone,cat,city,timing,descr,lang,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .bind(token, J.name, J.email, J.phone, J.cat, J.city, J.timing, J.descr, J.lang, ipHash).run();
+  await env.DB.prepare("INSERT INTO jobs (token,name,email,phone,cat,city,timing,descr,lang,ip_hash,user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(token, J.name, J.email, J.phone, J.cat, J.city, J.timing, J.descr, J.lang, ipHash, g.u.id).run();
   await notifyOwner(env, `New Ablestore request: ${TRADE_EN[J.cat]} in ${J.city}`,
     [`Name: ${J.name}`, `Email: ${J.email}`, `Phone: ${J.phone}`, `Trade: ${TRADE_EN[J.cat]}`, `City: ${J.city}`, `When: ${J.timing}`, `Language: ${J.lang}`, "", J.descr], J.name, J.email);
   await bump(env, "v2_job");
@@ -239,17 +240,23 @@ async function v2Customer(req, env, h){
 }
 
 async function v2Pro(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
   if (d.website) return json({ok:true, token:""}, 200, h);
-  const P = {name: clean(d.name,120), biz: clean(d.biz,120), email: clean(d.email,200).toLowerCase(), phone: clean(d.phone,40),
+  const P = {name: clean(d.name || g.u.name,120), biz: clean(d.biz,120), email: g.u.email, phone: clean(d.phone || g.u.phone,40),
     trades: pickList(d.trades, TRADES), cities: pickList(d.cities, CITY_KEYS), langs: pickList(d.langs, LANG_KEYS), lang: clean(d.lang,5)};
   if (!P.name || !okEmail(P.email)) return json({ok:false, error:"name_email"}, 400, h);
   if (!P.trades || !P.cities) return json({ok:false, error:"fields"}, 400, h);
   const ipHash = await ipHashOf(req, env);
+  const mine = await env.DB.prepare("SELECT id, token FROM pros WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 1").bind(g.u.id).first();
+  if (mine) {
+    await env.DB.prepare("UPDATE pros SET name=?, biz=?, phone=?, trades=?, cities=?, langs=?, lang=? WHERE id=?").bind(P.name, P.biz, P.phone, P.trades, P.cities, P.langs, P.lang, mine.id).run();
+    return json({ok:true, token: mine.token, updated: true}, 200, h);
+  }
   if (await tooMany(env, "pros", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
   const token = newToken();
-  await env.DB.prepare("INSERT INTO pros (token,name,biz,email,phone,trades,cities,langs,lang,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .bind(token, P.name, P.biz, P.email, P.phone, P.trades, P.cities, P.langs, P.lang, ipHash).run();
+  await env.DB.prepare("INSERT INTO pros (token,name,biz,email,phone,trades,cities,langs,lang,ip_hash,user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(token, P.name, P.biz, P.email, P.phone, P.trades, P.cities, P.langs, P.lang, ipHash, g.u.id).run();
   await notifyOwner(env, `New Ablestore pro: ${P.biz || P.name}`,
     [`Name: ${P.name}`, `Business: ${P.biz}`, `Email: ${P.email}`, `Phone: ${P.phone}`, `Trades: ${P.trades}`, `Cities: ${P.cities}`, `Languages: ${P.langs}`], P.name, P.email);
   await bump(env, "v2_pro");
@@ -267,8 +274,9 @@ async function jobByToken(env, t){
 const inList = (csv) => csv.split(",").filter(Boolean);
 
 async function v2ProJobs(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const pro = await proByToken(env, new URL(req.url).searchParams.get("t"));
-  if (!pro) return json({ok:false, error:"link"}, 404, h);
+  if (!pro || pro.user_id !== g.u.id) return json({ok:false, error:"link"}, 404, h);
   const trades = inList(pro.trades), cities = inList(pro.cities);
   const q = `SELECT j.id, j.created_at, j.name, j.cat, j.city, j.timing, j.descr, j.lang, j.status, j.hired_quote,
       q.id AS my_quote, q.price AS my_price, (j.hired_quote IS NOT NULL AND j.hired_quote = q.id) AS won,
@@ -284,8 +292,9 @@ async function v2ProJobs(req, env, h){
 
 async function v2Quote(req, env, h){
   const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const pro = await proByToken(env, d.t);
-  if (!pro) return json({ok:false, error:"link"}, 404, h);
+  if (!pro || pro.user_id !== g.u.id) return json({ok:false, error:"link"}, 404, h);
   const jobId = parseInt(d.job, 10), price = Math.round(Number(d.price));
   if (!jobId || !(price > 0 && price < 1000000)) return json({ok:false, error:"fields"}, 400, h);
   const job = await env.DB.prepare("SELECT id, cat, city, status FROM jobs WHERE id=?").bind(jobId).first();
@@ -298,19 +307,21 @@ async function v2Quote(req, env, h){
 }
 
 async function v2Job(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const job = await jobByToken(env, new URL(req.url).searchParams.get("t"));
-  if (!job) return json({ok:false, error:"link"}, 404, h);
+  if (!job || job.user_id !== g.u.id) return json({ok:false, error:"link"}, 404, h);
   const r = await env.DB.prepare(`SELECT q.id, q.created_at, q.price, q.avail, q.note, p.name, p.biz, p.langs,
       CASE WHEN ? = q.id THEN p.phone END AS phone, CASE WHEN ? = q.id THEN p.email END AS email
     FROM quotes q JOIN pros p ON p.id = q.pro_id WHERE q.job_id = ? ORDER BY q.price ASC`).bind(job.hired_quote, job.hired_quote, job.id).all();
-  const {token, ip_hash, ...pub} = job;
+  const {token, ip_hash, user_id, ...pub} = job;
   return json({ok:true, job: pub, quotes: r.results || []}, 200, h);
 }
 
 async function v2Hire(req, env, h){
   const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
   const job = await jobByToken(env, d.t);
-  if (!job) return json({ok:false, error:"link"}, 404, h);
+  if (!job || job.user_id !== g.u.id) return json({ok:false, error:"link"}, 404, h);
   if (job.status !== "open") return json({ok:false, error:"closed"}, 409, h);
   const qid = parseInt(d.quote, 10);
   const q = await env.DB.prepare("SELECT id FROM quotes WHERE id=? AND job_id=?").bind(qid, job.id).first();
@@ -318,6 +329,210 @@ async function v2Hire(req, env, h){
   await env.DB.prepare("UPDATE jobs SET status='hired', hired_quote=? WHERE id=? AND status='open'").bind(qid, job.id).run();
   await bump(env, "v2_hire");
   return json({ok:true}, 200, h);
+}
+
+/* ---------- v3: accounts + paid monthly subscription (Allpay API v16) ----------
+ * POST /api/v2/auth/register {email,password,name,phone,lang} -> {session}
+ * POST /api/v2/auth/login    {email,password}                  -> {session}
+ * POST /api/v2/auth/logout
+ * GET  /api/v2/me             -> account, paid status (re-checks Allpay when not paid)
+ * POST /api/v2/billing/start  -> {url} Allpay subscription page for this account
+ * POST /api/v2/billing/cancel -> stops renewal; access stays until the paid month ends
+ * POST /api/v2/billing/webhook  (Allpay -> us, HMAC-signed with ALLPAY_KEY)
+ * Sessions are sent as "Authorization: Bearer <token>". Only a SHA-256 of the token is stored.
+ * Config: secret ALLPAY_KEY, var ALLPAY_LOGIN; optional ALLPAY_VAT (0 exempt, 1 = 18% included; default 1),
+ *         ALLPAY_PRICE (default 9.99), FREE_EMAILS (comma list of accounts that never need to pay).
+ */
+const TE = new TextEncoder();
+const toHex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const fromHex = s => new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16)));
+async function sha256hex(s){ return toHex(await crypto.subtle.digest("SHA-256", TE.encode(s))); }
+async function passHash(pass, saltHex){
+  const key = await crypto.subtle.importKey("raw", TE.encode(pass), "PBKDF2", false, ["deriveBits"]);
+  return toHex(await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt: fromHex(saltHex), iterations: 100000}, key, 256));
+}
+function sameStr(a, b){ a = String(a); b = String(b); if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+const DAY = 86400000;
+const iso = ms => new Date(ms).toISOString();
+
+// Allpay signature: name=value lines (nested names with dots), sorted by name, joined by \n, HMAC-SHA256 hex.
+function allpayLines(data, prefix, out){
+  for (const [k, v] of Object.entries(data)) {
+    if (v === "" || v === null || v === undefined) continue;
+    if (typeof v === "object") allpayLines(v, prefix + k + ".", out);
+    else out.push([prefix + k, v === true ? "1" : v === false ? "0" : String(v)]);
+  }
+  return out;
+}
+async function allpaySign(data, key){
+  const {sign, ...rest} = data;
+  const text = allpayLines(rest, "", []).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([n,v]) => n + "=" + v).join("\n");
+  const k = await crypto.subtle.importKey("raw", TE.encode(key), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
+  return toHex(await crypto.subtle.sign("HMAC", k, TE.encode(text)));
+}
+const billingOn = env => !!(env.ALLPAY_LOGIN && env.ALLPAY_KEY);
+async function allpay(env, show, params){
+  const data = {...params, login: env.ALLPAY_LOGIN};
+  data.sign = await allpaySign({...data, show}, env.ALLPAY_KEY);
+  const r = await fetch(`${env.ALLPAY_URL || "https://allpay.to/app/"}?show=${show}&mode=api16`, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(data)});
+  let j = null; try { j = await r.json(); } catch {}
+  return j || {error_code: -1, error_msg: "Bad response " + r.status};
+}
+
+async function sessionUser(req, env){
+  const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("authorization") || "");
+  if (!m) return null;
+  const th = await sha256hex(m[1]);
+  return env.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.expires_at > ?").bind(th, iso(Date.now())).first();
+}
+const isFree = (env, u) => (env.FREE_EMAILS || "").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean).includes(u.email);
+const isPaid = (env, u) => !!u && (isFree(env, u) || (!!u.paid_until && u.paid_until > iso(Date.now())));
+async function newSession(env, userId){
+  const raw = [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  await env.DB.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)").bind(await sha256hex(raw), userId, iso(Date.now() + 60*DAY)).run();
+  return raw;
+}
+const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
+  renews: u.sub_status === 1, free: isFree(env, u)});
+
+async function authFails(env, ipHash){
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_fail WHERE ip_hash=? AND created_at > datetime('now','-15 minutes')").bind(ipHash).first();
+  return r ? r.n : 0;
+}
+
+async function v3Register(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  if (d.website) return json({ok:false, error:"fields"}, 400, h);
+  const email = clean(d.email,200).toLowerCase(), pass = String(d.password || ""), name = clean(d.name,120), phone = clean(d.phone,40), lang = clean(d.lang,5);
+  if (!name || !okEmail(email)) return json({ok:false, error:"name_email"}, 400, h);
+  if (pass.length < 8 || pass.length > 200) return json({ok:false, error:"pass_short"}, 400, h);
+  const ipHash = await ipHashOf(req, env);
+  if (await tooMany(env, "users", ipHash, 5)) return json({ok:false, error:"rate"}, 429, h);
+  if (await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first()) return json({ok:false, error:"exists"}, 409, h);
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const r = await env.DB.prepare("INSERT INTO users (email,name,phone,lang,pass_salt,pass_hash,ip_hash) VALUES (?,?,?,?,?,?,?)")
+    .bind(email, name, phone, lang, salt, await passHash(pass, salt), ipHash).run();
+  const id = r.meta && r.meta.last_row_id;
+  await bump(env, "v3_register");
+  const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
+  return json({ok:true, session: await newSession(env, id), user: pubUser(env, u)}, 200, h);
+}
+
+async function v3Login(req, env, h){
+  const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
+  const email = clean(d.email,200).toLowerCase(), pass = String(d.password || "");
+  const ipHash = await ipHashOf(req, env);
+  if (await authFails(env, ipHash) >= 10) return json({ok:false, error:"rate"}, 429, h);
+  const u = okEmail(email) ? await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first() : null;
+  const ok = u && sameStr(await passHash(pass, u.pass_salt), u.pass_hash);
+  if (!ok) { await env.DB.prepare("INSERT INTO auth_fail (ip_hash) VALUES (?)").bind(ipHash).run(); return json({ok:false, error:"login"}, 401, h); }
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND expires_at < ?").bind(u.id, iso(Date.now())).run();
+  return json({ok:true, session: await newSession(env, u.id), user: pubUser(env, await refreshPaid(env, u))}, 200, h);
+}
+
+async function v3Logout(req, env, h){
+  const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get("authorization") || "");
+  if (m) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256hex(m[1])).run();
+  return json({ok:true}, 200, h);
+}
+
+// When the account isn't paid but has an Allpay subscription, ask Allpay directly (covers a webhook that hasn't arrived yet).
+async function refreshPaid(env, u, force){
+  if (!u || isPaid(env, u) || !u.sub_order || !billingOn(env)) return u;
+  if (!force && u.sub_checked && Date.parse(u.sub_checked) > Date.now() - 20000) return u;
+  const s = await allpay(env, "subscriptionstatus", {order_id: u.sub_order});
+  let paidUntil = u.paid_until, status = u.sub_status;
+  if (!s.error_code) {
+    status = Number(s.status);
+    const last = Math.max(0, ...(Array.isArray(s.payments) ? s.payments : []).filter(p => Number(p.amount) > 0).map(p => Number(p.ts) * 1000));
+    if (last > 0) { const until = iso(last + (status === 4 || status === 2 ? 31 : 35) * DAY); if (!paidUntil || until > paidUntil) paidUntil = until; }
+  }
+  await env.DB.prepare("UPDATE users SET paid_until=?, sub_status=?, sub_checked=? WHERE id=?").bind(paidUntil, status, iso(Date.now()), u.id).run();
+  return {...u, paid_until: paidUntil, sub_status: status};
+}
+
+async function v3Me(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  const fresh = await refreshPaid(env, u, new URL(req.url).searchParams.get("check") === "1");
+  return json({ok:true, user: pubUser(env, fresh), billing: billingOn(env)}, 200, h);
+}
+
+async function v3BillingStart(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  if (isPaid(env, u)) return json({ok:true, paid:true}, 200, h);
+  if (!billingOn(env)) return json({ok:false, error:"billing_off"}, 503, h);
+  const d = (await body(req)) || {};
+  const lang = {ar:"AR", he:"HE", en:"EN"}[clean(d.lang,5)] || "AUTO";
+  const order_id = `abl-${u.id}-${Date.now().toString(36)}`;
+  const price = Math.round(Number(env.ALLPAY_PRICE || 9.99) * 100) / 100;
+  const vat = /^[013]$/.test(String(env.ALLPAY_VAT ?? "")) ? Number(env.ALLPAY_VAT) : 1;
+  const r = await allpay(env, "getpayment", {
+    order_id, currency_display: "ILS", lang, button_title: "subscribe",
+    items: [{name: "Ablestore monthly subscription", qty: 1, price, vat}],
+    subscription: {start_type: 1, end_type: 1},
+    client_name: u.name || "", client_email: u.email, client_phone: u.phone || "",
+    add_field_1: String(u.id),
+    webhook_url: new URL(req.url).origin + "/api/v2/billing/webhook",
+    success_url: "https://getablestore.com/account/?paid=1",
+    backlink_url: "https://getablestore.com/subscribe/"
+  });
+  if (r.error_code || !/^https:\/\/([a-z0-9-]+\.)*allpay\.to\//.test(r.payment_url || "")) {
+    console.log("allpay getpayment error", r.error_code, r.error_msg);
+    return json({ok:false, error: Number(r.error_code) === 22 ? "billing_module" : "billing_error"}, 502, h);
+  }
+  await env.DB.prepare("UPDATE users SET sub_order=?, sub_status=NULL, sub_checked=NULL WHERE id=?").bind(order_id, u.id).run();
+  await bump(env, "v3_checkout");
+  return json({ok:true, url: r.payment_url}, 200, h);
+}
+
+async function v3BillingCancel(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  if (!u.sub_order || !billingOn(env)) return json({ok:false, error:"no_sub"}, 400, h);
+  const r = await allpay(env, "cancelsubscription", {order_id: u.sub_order});
+  if (r.error_code) { console.log("allpay cancel error", r.error_code, r.error_msg); return json({ok:false, error:"billing_error"}, 502, h); }
+  await env.DB.prepare("UPDATE users SET sub_status=? WHERE id=?").bind(Number(r.status) || 4, u.id).run();
+  await notifyOwner(env, `Ablestore subscription cancelled: ${u.email}`, [`Account: ${u.email}`, `Order: ${u.sub_order}`, `Access until: ${u.paid_until || "-"}`]);
+  return json({ok:true}, 200, h);
+}
+
+async function v3Webhook(req, env, h){
+  if (!billingOn(env)) return new Response("billing off", {status: 503});
+  const text = await req.text();
+  let d = null;
+  try { d = JSON.parse(text); } catch { d = Object.fromEntries(new URLSearchParams(text)); }
+  if (!d || typeof d.sign !== "string") return new Response("bad", {status: 400});
+  if (!sameStr(await allpaySign(d, env.ALLPAY_KEY), d.sign.toLowerCase())) { console.log("webhook bad signature", d.order_id); return new Response("bad sign", {status: 400}); }
+  const status = Number(d.status), amount = Number(d.amount) || 0, orderId = clean(d.order_id, 64);
+  let u = await env.DB.prepare("SELECT * FROM users WHERE sub_order=?").bind(orderId).first();
+  const m = /^abl-(\d+)-/.exec(orderId);
+  if (!u && m) u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(parseInt(m[1], 10)).first();
+  await env.DB.prepare("INSERT INTO payments (order_id,user_id,status,amount,test_mode) VALUES (?,?,?,?,?)").bind(orderId, u ? u.id : null, status, amount, Number(d.test_mode) || 0).run();
+  if (u && status === 1 && amount > 0) {
+    const until = iso(Date.now() + 35 * DAY);
+    await env.DB.prepare("UPDATE users SET paid_until=CASE WHEN paid_until IS NULL OR paid_until < ? THEN ? ELSE paid_until END, sub_order=?, sub_status=1, sub_checked=? WHERE id=?")
+      .bind(until, until, orderId, iso(Date.now()), u.id).run();
+    await bump(env, "v3_paid");
+    await notifyOwner(env, `Ablestore payment: ${u.email} paid ${amount} ILS`, [`Account: ${u.email}`, `Order: ${orderId}`, `Amount: ${amount}`, `Test: ${Number(d.test_mode) ? "yes" : "no"}`]);
+  }
+  return new Response("OK", {status: 200});
+}
+
+// Gate for the marketplace: a signed-in account with a paid (or free-listed) subscription.
+async function paidUser(req, env, h){
+  const u = await refreshPaid(env, await sessionUser(req, env));
+  if (!u) return {err: json({ok:false, error:"auth"}, 401, h)};
+  if (!isPaid(env, u)) return {err: json({ok:false, error:"pay"}, 402, h)};
+  return {u};
+}
+
+async function v3Mine(req, env, h){
+  const g = await paidUser(req, env, h); if (g.err) return g.err;
+  const jobs = await env.DB.prepare("SELECT token, created_at, cat, city, status FROM jobs WHERE user_id=? ORDER BY id DESC LIMIT 50").bind(g.u.id).all();
+  const pros = await env.DB.prepare("SELECT token, created_at, biz, trades, cities FROM pros WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 5").bind(g.u.id).all();
+  return json({ok:true, jobs: jobs.results || [], pros: pros.results || []}, 200, h);
 }
 
 async function bump(env, name){
@@ -355,7 +570,15 @@ export default {
       if (p === "/api/v2/pro/quote" && req.method === "POST") return await v2Quote(req, env, h);
       if (p === "/api/v2/job" && req.method === "GET") return await v2Job(req, env, h);
       if (p === "/api/v2/job/hire" && req.method === "POST") return await v2Hire(req, env, h);
-      if (p === "/api/health") return json({ok:true, v:2}, 200, h);
+      if (p === "/api/v2/auth/register" && req.method === "POST") return await v3Register(req, env, h);
+      if (p === "/api/v2/auth/login" && req.method === "POST") return await v3Login(req, env, h);
+      if (p === "/api/v2/auth/logout" && req.method === "POST") return await v3Logout(req, env, h);
+      if (p === "/api/v2/me" && req.method === "GET") return await v3Me(req, env, h);
+      if (p === "/api/v2/mine" && req.method === "GET") return await v3Mine(req, env, h);
+      if (p === "/api/v2/billing/start" && req.method === "POST") return await v3BillingStart(req, env, h);
+      if (p === "/api/v2/billing/cancel" && req.method === "POST") return await v3BillingCancel(req, env, h);
+      if (p === "/api/v2/billing/webhook" && req.method === "POST") return await v3Webhook(req, env, h);
+      if (p === "/api/health") return json({ok:true, v:3, billing: billingOn(env)}, 200, h);
     } catch (e) {
       console.log("error", e && e.stack);
       return json({ok:false, error:"Server error. Please email hello@getablestore.com."}, 500, h);

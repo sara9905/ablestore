@@ -37,3 +37,16 @@ npx wrangler d1 execute ablestore --remote --command "SELECT id,created_at,name,
 npx wrangler d1 execute ablestore --remote --command "SELECT name,SUM(n) FROM events WHERE day>=date('now','-30 day') GROUP BY name"
 ```
 Update a lead: `UPDATE leads SET status='quoted', quote_usd=490 WHERE id=1`.
+
+## Accounts and paid subscription (v3, Dec 2026)
+Every marketplace call (`/api/v2/customer`, `/pro`, `/pro/jobs`, `/pro/quote`, `/job`, `/job/hire`, `/mine`) needs a signed-in
+account (`Authorization: Bearer <session>`) with a paid subscription. Accounts: `/api/v2/auth/register|login|logout`, `/api/v2/me`.
+Billing uses the Allpay API v16 (native monthly subscription): `/api/v2/billing/start` returns the Allpay payment page,
+Allpay calls `/api/v2/billing/webhook` after each charge (HMAC-SHA256 signature checked with `ALLPAY_KEY`), and `/me`
+asks Allpay for the subscription status when a paid month isn't on record yet. Tables: `schema-v3.sql`.
+
+Settings (Workers & Pages > ablestore-api > Settings > Variables and Secrets):
+- `ALLPAY_LOGIN` (text) and `ALLPAY_KEY` (secret): from Allpay, Settings > Integrations (API). Without them nobody can subscribe.
+- `ALLPAY_VAT` (text, optional): `1` = price includes 18% VAT (default), `0` = VAT-exempt business.
+- `ALLPAY_PRICE` (text, optional): default `9.99`.
+- `FREE_EMAILS` (text, optional): comma list of accounts that never need to pay (for the owner's own tests).
