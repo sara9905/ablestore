@@ -420,7 +420,7 @@
 {
 const API="https://ablestore-api.dana-sara9905.workers.dev/api/lead";
 // Allpay subscription link for the 9.99 ILS monthly plan. Empty = no pay button yet.
-const PAY_LINK="";
+const PAY_LINK="/subscribe/";
 const T={
 ar:{dir:"rtl",title:"انضم إلى Ablestore",sub:"زبون يحتاج حرفيًا، أو حرفي يبحث عن زبائن؟ املأ النموذج، ويُحفظ طلبك فورًا.",cust:"أحتاج حرفيًا",pro:"أنا حرفي",cat:"نوع العمل",city:"المدينة",when:"متى؟",desc:"ماذا تحتاج؟",descPh:"مثال: تسريب تحت مغسلة المطبخ",biz:"اسم المصلحة",trades:"مهنتي (اختر واحدة أو أكثر)",cities:"المدن التي أعمل فيها",langs:"اللغات التي أتكلمها",name:"الاسم",email:"البريد الإلكتروني",phone:"الهاتف أو واتساب",privacy:"نستخدم بياناتك فقط لنوصلك بالحرفي أو الزبون المناسب، ولا نبيعها لأحد.",privLink:"الخصوصية",sendC:"أرسل الطلب",sendP:"سجّلني كحرفي",doneTC:"وصل طلبك",donePC:"سجّلناك بنجاح",doneDC:"الخطوة الأخيرة: فعّل اشتراكك الشهري بـ 9.99 ₪، ثم نرسل طلبك إلى حرفيين من منطقتك.",doneDCnoLink:"سنرسل لك رابط تفعيل الاشتراك الشهري بـ 9.99 ₪ عبر البريد، ثم نرسل طلبك إلى حرفيين من منطقتك.",doneDP:"الخطوة الأخيرة: فعّل اشتراكك الشهري بـ 9.99 ₪، ثم تصلك طلبات الزبائن في مهنتك ومدنك.",doneDPnoLink:"سنرسل لك رابط تفعيل الاشتراك الشهري بـ 9.99 ₪ عبر البريد، ثم تصلك طلبات الزبائن في مهنتك ومدنك.",pay:"فعّل الاشتراك الآن",priceLine:"اشتراك شهري يتجدد تلقائيًا، وتلغيه متى شئت.",again:"إرسال نموذج آخر",fillC:"اختر نوع العمل واكتب ما تحتاجه.",fillP:"اختر مهنة واحدة ومدينة واحدة على الأقل.",fillU:"اكتب اسمك وبريدًا إلكترونيًا صحيحًا.",sending:"جارٍ الإرسال…",err:"تعذّر الإرسال. حاول مرة أخرى أو راسلنا على hello@getablestore.com.",
 w:{urgent:"مستعجل، اليوم",week:"هذا الأسبوع",flex:"مرن"},ln:{ar:"العربية",he:"العبرية",en:"الإنجليزية",ru:"الروسية"}},
@@ -475,7 +475,7 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();const L=T[lang];
  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,email,url:phone,plan,msg,source:"getablestore.com/join/ ("+lang+")",website:$("website").value})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok){say(false,j.error||L.err);$("go").disabled=false;return}
-  $("f").classList.add("hidden");$("done").classList.remove("hidden");$("doneT").textContent=L[type==="cust"?"doneTC":"donePC"];$("doneP").textContent=L[type==="cust"?(PAY_LINK?"doneDC":"doneDCnoLink"):(PAY_LINK?"doneDP":"doneDPnoLink")];const pb=$("payBtn");if(PAY_LINK){pb.href=PAY_LINK;pb.classList.remove("hidden");pb.classList.add("inline-flex")}else{pb.classList.add("hidden");pb.classList.remove("inline-flex")}
+  $("f").classList.add("hidden");$("done").classList.remove("hidden");$("doneT").textContent=L[type==="cust"?"doneTC":"donePC"];$("doneP").textContent=L[type==="cust"?(PAY_LINK?"doneDC":"doneDCnoLink"):(PAY_LINK?"doneDP":"doneDPnoLink")];const pb=$("payBtn");if(PAY_LINK){pb.href=PAY_LINK+"?lang="+lang;pb.classList.remove("hidden");pb.classList.add("inline-flex")}else{pb.classList.add("hidden");pb.classList.remove("inline-flex")}
  }catch{say(false,L.err);$("go").disabled=false}});
 $("again").onclick=()=>{$("done").classList.add("hidden");$("f").classList.remove("hidden");$("go").disabled=false;$("cDesc").value="";say(true,"")};
 apply();
