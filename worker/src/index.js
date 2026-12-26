@@ -393,7 +393,7 @@ async function newSession(env, userId){
   return raw;
 }
 const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
-  renews: u.sub_status === 1, free: isFree(env, u)});
+  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u)});
 
 async function authFails(env, ipHash){
   const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_fail WHERE ip_hash=? AND created_at > datetime('now','-15 minutes')").bind(ipHash).first();
@@ -465,13 +465,16 @@ async function v3BillingStart(req, env, h){
   if (!billingOn(env)) return json({ok:false, error:"billing_off"}, 503, h);
   const d = (await body(req)) || {};
   const lang = {ar:"AR", he:"HE", en:"EN"}[clean(d.lang,5)] || "AUTO";
-  const order_id = `abl-${u.id}-${Date.now().toString(36)}`;
+  // "sub": monthly auto-renewing card subscription. "once": one month paid ahead, no renewal; Allpay shows its
+  // Bit / Apple Pay / Google Pay buttons only on one-time payments (those methods can't be charged again later).
+  const once = d.mode === "once";
+  const order_id = `abl-${u.id}-${once ? "once-" : ""}${Date.now().toString(36)}`;
   const price = Math.round(Number(env.ALLPAY_PRICE || 9.99) * 100) / 100;
   const vat = /^[013]$/.test(String(env.ALLPAY_VAT ?? "")) ? Number(env.ALLPAY_VAT) : 1;
   const r = await allpay(env, "getpayment", {
-    order_id, currency_display: "ILS", lang, button_title: "subscribe",
-    items: [{name: "Ablestore monthly subscription", qty: 1, price, vat}],
-    subscription: {start_type: 1, end_type: 1},
+    order_id, currency_display: "ILS", lang,
+    ...(once ? {items: [{name: "Ablestore - 1 month", qty: 1, price, vat}]}
+             : {button_title: "subscribe", items: [{name: "Ablestore monthly subscription", qty: 1, price, vat}], subscription: {start_type: 1, end_type: 1}}),
     client_name: u.name || "", client_email: u.email, client_phone: u.phone || "",
     add_field_1: String(u.id),
     webhook_url: new URL(req.url).origin + "/api/v2/billing/webhook",
@@ -482,8 +485,8 @@ async function v3BillingStart(req, env, h){
     console.log("allpay getpayment error", r.error_code, r.error_msg);
     return json({ok:false, error: Number(r.error_code) === 22 ? "billing_module" : "billing_error"}, 502, h);
   }
-  await env.DB.prepare("UPDATE users SET sub_order=?, sub_status=NULL, sub_checked=NULL WHERE id=?").bind(order_id, u.id).run();
-  await bump(env, "v3_checkout");
+  if (!once) await env.DB.prepare("UPDATE users SET sub_order=?, sub_status=NULL, sub_checked=NULL WHERE id=?").bind(order_id, u.id).run();
+  await bump(env, once ? "v3_checkout_once" : "v3_checkout");
   return json({ok:true, url: r.payment_url}, 200, h);
 }
 
@@ -510,7 +513,15 @@ async function v3Webhook(req, env, h){
   const m = /^abl-(\d+)-/.exec(orderId);
   if (!u && m) u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(parseInt(m[1], 10)).first();
   await env.DB.prepare("INSERT INTO payments (order_id,user_id,status,amount,test_mode) VALUES (?,?,?,?,?)").bind(orderId, u ? u.id : null, status, amount, Number(d.test_mode) || 0).run();
-  if (u && status === 1 && amount > 0) {
+  if (u && status === 1 && amount > 0 && /^abl-\d+-once-/.test(orderId)) {
+    // One month paid ahead (Bit / Apple Pay / Google Pay / card): add 31 days to whatever access is left.
+    const dup = await env.DB.prepare("SELECT COUNT(*) AS n FROM payments WHERE order_id=? AND status=1").bind(orderId).first();
+    if (dup && dup.n > 1) return new Response("OK", {status: 200});
+    const base = Math.max(Date.now(), u.paid_until ? Date.parse(u.paid_until) : 0);
+    await env.DB.prepare("UPDATE users SET paid_until=? WHERE id=?").bind(iso(base + 31 * DAY), u.id).run();
+    await bump(env, "v3_paid_once");
+    await notifyOwner(env, `Ablestore payment (1 month): ${u.email} paid ${amount} ILS${d.method ? " by " + clean(String(d.method), 20) : ""}`, [`Account: ${u.email}`, `Order: ${orderId}`, `Amount: ${amount}`, `Test: ${Number(d.test_mode) ? "yes" : "no"}`]);
+  } else if (u && status === 1 && amount > 0) {
     const until = iso(Date.now() + 35 * DAY);
     await env.DB.prepare("UPDATE users SET paid_until=CASE WHEN paid_until IS NULL OR paid_until < ? THEN ? ELSE paid_until END, sub_order=?, sub_status=1, sub_checked=? WHERE id=?")
       .bind(until, until, orderId, iso(Date.now()), u.id).run();
