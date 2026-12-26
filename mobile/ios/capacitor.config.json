@@ -1,0 +1,15 @@
+{
+  "appId": "com.getablestore.app",
+  "appName": "Ablestore",
+  "webDir": "www",
+  "server": {
+    "url": "https://getablestore.com/account/?source=ios",
+    "allowNavigation": ["getablestore.com", "www.getablestore.com", "ablestore-api.dana-sara9905.workers.dev"],
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#ffffff",
+    "appendUserAgent": "AblestoreApp/1.0 (iOS)"
+  }
+}

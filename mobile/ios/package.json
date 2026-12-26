@@ -1,0 +1,13 @@
+{
+  "name": "ablestore-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ablestore iPhone app: a native shell that opens getablestore.com",
+  "dependencies": {
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/ios": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}
