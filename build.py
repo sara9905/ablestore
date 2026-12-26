@@ -37,13 +37,12 @@ GEN = "/upc-barcode-generator/"
 NAV = [(GEN + "#generator", "Generator"), (GEN + "#check", "Check digit"), (GEN + "#bulk", "Bulk labels"),
        ("/how-to-get-a-upc-code/", "Get a real UPC"), (GEN + "#faq", "FAQ")]
 
-LOGO = ('<svg viewBox="0 0 34 24" aria-hidden="true"><g fill="currentColor"><rect x="0" width="3" height="24"/>'
-        '<rect x="5" width="1.5" height="24"/><rect x="8.5" width="3" height="24"/><rect x="14" width="1.5" height="24"/>'
-        '<rect x="17" width="4.5" height="24"/><rect x="23.5" width="1.5" height="24"/><rect x="27" width="3" height="24"/>'
-        '<rect x="32" width="2" height="24"/></g><rect y="11" width="34" height="2" fill="#e3261f"/></svg>')
+LOGO = ('<svg viewBox="0 0 400 400" aria-hidden="true"><rect width="400" height="400" fill="#14213d"/>'
+        '<path d="M125 259 200 139 268 252" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M162 259H274" stroke="#2dd4bf" stroke-width="22" stroke-linecap="round"/></svg>')
 
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Ablestore", "url": SITE + "/",
-       "logo": SITE + "/assets/favicon.svg", "email": EMAIL,
+       "logo": SITE + "/assets/logo-512.png", "email": EMAIL,
        "description": "Free barcode tools for small sellers: UPC-A, EAN-13 and SKU barcodes made in the browser."}
 
 
@@ -113,6 +112,8 @@ def layout(meta, body):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}{canonical}<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ablestore">
 <meta property="og:title" content="{html.escape(title)}">
