@@ -394,7 +394,7 @@ async function newSession(env, userId){
   return raw;
 }
 const pubUser = (env, u) => ({email: u.email, name: u.name, phone: u.phone, lang: u.lang, paid: isPaid(env, u), paid_until: isFree(env, u) ? null : u.paid_until,
-  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u),
+  renews: u.sub_status === 1, cancelled: u.sub_status === 4 || u.sub_status === 2, free: isFree(env, u), due: dueSoon(env, u), admin: isAdmin(env, u),
   // Signed up with Google/Apple and hasn't given a phone yet: the site shows the details page before anything else.
   needs_profile: String(u.pass_hash || "").startsWith("oauth:") && !u.phone,
   has_pass: !String(u.pass_hash || "").startsWith("oauth:")});
@@ -436,6 +436,35 @@ async function v3Profile(req, env, h){
   await env.DB.prepare("UPDATE users SET name=?, phone=?, lang=COALESCE(NULLIF(?,''), lang) WHERE id=?").bind(name, phone, lang, u.id).run();
   const fresh = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
   return json({ok:true, user: pubUser(env, fresh)}, 200, h);
+}
+
+// Owner view: counts and recent sign-ups. Only for ADMIN_EMAILS (default: LEAD_TO, the owner's address), and only
+// when that account signed in with Google/Apple (email proven by the provider) - a password account can't claim it.
+const adminEmails = env => String(env.ADMIN_EMAILS || env.LEAD_TO || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+const isAdmin = (env, u) => !!u && adminEmails(env).includes(String(u.email).toLowerCase()) && String(u.pass_hash || "").startsWith("oauth:");
+async function v3Admin(req, env, h){
+  const u = await sessionUser(req, env);
+  if (!u) return json({ok:false, error:"auth"}, 401, h);
+  if (!isAdmin(env, u)) return json({ok:false, error:"forbidden"}, 403, h);
+  const now = iso(Date.now()), one = async (q, ...b) => (await env.DB.prepare(q).bind(...b).first()) || {};
+  const counts = {
+    users: (await one("SELECT COUNT(*) n FROM users")).n,
+    users_today: (await one("SELECT COUNT(*) n FROM users WHERE created_at >= datetime('now','-1 day')")).n,
+    users_week: (await one("SELECT COUNT(*) n FROM users WHERE created_at >= datetime('now','-7 days')")).n,
+    google: (await one("SELECT COUNT(*) n FROM users WHERE pass_hash LIKE 'oauth:%'")).n,
+    paid: (await one("SELECT COUNT(*) n FROM users WHERE paid_until > ?", now)).n,
+    renewing: (await one("SELECT COUNT(*) n FROM users WHERE sub_status = 1 AND paid_until > ?", now)).n,
+    once: (await one("SELECT COUNT(*) n FROM users WHERE plan = 'once' AND paid_until > ? AND (sub_status IS NULL OR sub_status <> 1)", now)).n,
+    pros: (await one("SELECT COUNT(*) n FROM pros WHERE status = 'active'")).n,
+    jobs: (await one("SELECT COUNT(*) n FROM jobs")).n,
+    quotes: (await one("SELECT COUNT(*) n FROM quotes")).n,
+    payments: (await one("SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM payments WHERE status = 1 AND amount > 0 AND test_mode = 0"))
+  };
+  const users = (await env.DB.prepare("SELECT created_at, name, email, phone, lang, pass_hash, paid_until, sub_status, plan FROM users ORDER BY id DESC LIMIT 200").all()).results || [];
+  const pros = (await env.DB.prepare("SELECT created_at, name, biz, phone, trades, cities FROM pros WHERE status = 'active' ORDER BY id DESC LIMIT 200").all()).results || [];
+  return json({ok:true, counts, users: users.map(x => ({created_at: x.created_at, name: x.name, email: x.email, phone: x.phone, lang: x.lang,
+    via: String(x.pass_hash || "").startsWith("oauth:") ? String(x.pass_hash).slice(6) : "email",
+    paid: !!x.paid_until && x.paid_until > now, paid_until: x.paid_until, renews: x.sub_status === 1, plan: x.plan, free: isFree(env, x)})), pros}, 200, h);
 }
 
 async function v3Login(req, env, h){
@@ -983,6 +1012,7 @@ export default {
       if (p === "/api/v2/auth/oauth" && req.method === "POST") return await v3Oauth(req, env, h);
       if (p === "/api/v2/me" && req.method === "GET") return await v3Me(req, env, h);
       if (p === "/api/v2/me" && req.method === "POST") return await v3Profile(req, env, h);
+      if (p === "/api/v2/admin" && req.method === "GET") return await v3Admin(req, env, h);
       if (p === "/api/v2/mine" && req.method === "GET") return await v3Mine(req, env, h);
       if (p === "/api/v2/billing/start" && req.method === "POST") return await v3BillingStart(req, env, h);
       if (p === "/api/v2/billing/cancel" && req.method === "POST") return await v3BillingCancel(req, env, h);

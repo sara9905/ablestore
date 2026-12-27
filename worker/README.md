@@ -62,3 +62,6 @@ One-month payers (Bit / Apple Pay / Google Pay, no auto-renewal) get one email a
 - Add a Cron Trigger to the Worker: `0 * * * *` (hourly). In wrangler.toml: `[triggers] crons = ["0 * * * *"]`.
 - Sending to subscribers needs Cloudflare Email Sending: the Workers Paid plan and getablestore.com added as a sending domain. On the Free plan the send is refused; the owner (LEAD_TO) then gets one email per subscriber per period so she can remind them herself.
 - Schema: run the v3.1 lines at the end of schema-v3.sql (users.plan, users.reminded_for).
+
+## Admin page
+/admin/ shows sign-up counts, subscribers, pros and the latest 200 accounts. Only ADMIN_EMAILS (comma list; default LEAD_TO) may open it, and only after signing in with Google/Apple.
