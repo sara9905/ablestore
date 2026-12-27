@@ -1,0 +1,57 @@
+<!--
+title: How to Add Barcodes to Shopify Products | Ablestore
+description: How to add a UPC, EAN or SKU barcode to Shopify products and variants, which barcode to use, and how to print matching labels for free.
+path: /shopify-barcodes/
+nav: Shopify barcodes
+updated: 2026-12-25
+-->
+<section class="band">
+  <div class="wrap prose">
+    <h1>How to add barcodes to Shopify products</h1>
+    <p class="lede">Shopify has a barcode field on every product and variant. Fill it in, print a matching label, and you can scan items at checkout and during stock counts.</p>
+
+    <h2>Which barcode to use</h2>
+    <ul>
+      <li><strong>You have a GS1 number:</strong> type that 12- or 13-digit number. Use this if you also sell on marketplaces or through Google Shopping.</li>
+      <li><strong>You only sell on Shopify:</strong> you can type your SKU instead. Shopify doesn't require a GTIN, but the help pages note that some sales channels do.</li>
+      <li><strong>Every variant needs its own barcode.</strong> A small and a large candle are two different items to a scanner.</li>
+    </ul>
+
+    <h2>Add a barcode to a product without variants</h2>
+    <ol class="steps">
+      <li>In the Shopify admin, go to <strong>Products</strong> and open the product.</li>
+      <li>In the <strong>Inventory</strong> section, click the <strong>Barcodes</strong> field.</li>
+      <li>Enter the number in the <strong>Barcode</strong> field.</li>
+      <li>Click <strong>Save</strong>.</li>
+    </ol>
+
+    <h2>Add barcodes to variants</h2>
+    <ol class="steps">
+      <li>Open the product and select the variants in the <strong>Variants</strong> section.</li>
+      <li>Click the <strong>•••</strong> menu, then <strong>Edit barcodes</strong>.</li>
+      <li>Enter a barcode for each variant, then click <strong>Done</strong> and <strong>Save</strong>.</li>
+    </ol>
+    <p>Shopify lets a product or variant hold up to 20 barcodes, for example a supplier's code and your own. The same value can't be used twice on one product. Menus change from time to time, so check Shopify's help centre if a button has moved.</p>
+
+    <!-- ad:article -->
+
+    <h2>Print labels that match</h2>
+    <ol class="steps">
+      <li>Export your products from Shopify, or copy the barcode column from your own list.</li>
+      <li>Paste one code per line into the <a href="/upc-barcode-generator/#bulk">bulk labels</a> tool. Add a comma and the product name to print it above the bars.</li>
+      <li>Pick the barcode type that matches what you entered in Shopify: UPC-A, EAN-13 or SKU.</li>
+      <li>Print at 100% scale and scan one label before printing the rest.</li>
+    </ol>
+    <p>Shopify's own guidance is to print at 300 dpi or higher and to keep labels at least 1.5 × 1 inch. <a href="/print-barcode-labels/">How to print barcode labels that scan</a> covers size, margins and printers in more detail.</p>
+
+    <h2>Common problems</h2>
+    <ul>
+      <li><strong>A spreadsheet changed the number.</strong> Spreadsheets drop leading zeros and turn long numbers into 4.00123E+11. Format the barcode column as text before you paste.</li>
+      <li><strong>The scan finds the wrong product.</strong> Two products share a barcode. Search the admin for the number and give each item its own.</li>
+      <li><strong>A sales channel rejects the product.</strong> The channel wants a GTIN registered to your brand. A SKU won't pass, so you'll need a GS1 number.</li>
+    </ul>
+
+    <p><a class="cta" href="/upc-barcode-generator/#generator">Make a barcode for Shopify</a></p>
+    <p class="small">Ablestore isn't affiliated with Shopify.</p>
+  </div>
+</section>

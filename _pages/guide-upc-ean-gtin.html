@@ -1,0 +1,49 @@
+<!--
+title: UPC vs EAN vs GTIN: What's the Difference? | Ablestore
+description: UPC, EAN and GTIN explained for small sellers: what each number is, how they relate, which one marketplaces ask for, and how to turn one into another.
+path: /upc-vs-ean-vs-gtin/
+nav: UPC vs EAN vs GTIN
+updated: 2026-12-25
+-->
+<section class="band">
+  <div class="wrap prose">
+    <h1>UPC vs EAN vs GTIN: what's the difference?</h1>
+    <p class="lede">They're mostly the same number written in different lengths. GTIN is the name of the number, and UPC and EAN are the two common barcodes that carry it.</p>
+
+    <h2>The short answer</h2>
+    <ul>
+      <li><strong>GTIN</strong> (Global Trade Item Number) is the product number itself. GS1, the non-profit that runs the system, issues it. It comes in four lengths: 8, 12, 13 and 14 digits.</li>
+      <li><strong>UPC-A</strong> is the barcode for a 12-digit GTIN. It's the usual barcode on products in the US and Canada.</li>
+      <li><strong>EAN-13</strong> is the barcode for a 13-digit GTIN. It's the usual barcode in most other countries.</li>
+      <li><strong>EAN-8</strong> carries an 8-digit GTIN on very small packs, such as lip balm or chewing gum.</li>
+      <li><strong>GTIN-14</strong> identifies a case or carton of products, not a single item. It's printed on shipping boxes, often as an ITF-14 barcode.</li>
+    </ul>
+
+    <h2>A UPC is an EAN with a zero in front</h2>
+    <p>Put a 0 in front of a 12-digit UPC and you have a valid 13-digit EAN for the same product. The check digit stays the same, because a leading zero doesn't change the sum it's worked out from. That's why a scanner in Europe reads an American UPC without any trouble, and why Amazon and Google Merchant Center accept either.</p>
+    <p>For example, the UPC <strong>400123456782</strong> and the EAN <strong>0400123456782</strong> are the same GTIN. You can try both in the <a href="/upc-barcode-generator/#generator">barcode generator</a>.</p>
+
+    <!-- ad:article -->
+
+    <h2>Which one should you use?</h2>
+    <ul>
+      <li><strong>You sell mainly in the US or Canada:</strong> print UPC-A. Your GS1 US number is already 12 digits.</li>
+      <li><strong>You sell mainly elsewhere:</strong> your local GS1 office gives you 13-digit numbers, so print EAN-13.</li>
+      <li><strong>A marketplace form asks for a "GTIN":</strong> type the number you have. Most forms accept 12 or 13 digits. If one insists on 14, add zeros in front until it's 14 digits long.</li>
+      <li><strong>The item is only sold in your own shop:</strong> you don't need a GTIN at all. A <a href="/sku-vs-upc/">SKU barcode</a> does the job.</li>
+    </ul>
+
+    <h2>What about ISBN and ISSN?</h2>
+    <p>Books use an ISBN, which is also a 13-digit GTIN that starts with 978 or 979, printed as an EAN-13. Magazines use an ISSN. Both come from their own agencies, not from GS1, so a book doesn't need a separate UPC.</p>
+
+    <h2>Common mix-ups</h2>
+    <ul>
+      <li><strong>"I bought a UPC, but the marketplace says it belongs to another brand."</strong> The number was probably resold by a third party and is still registered to someone else in GS1's records. <a href="/how-to-get-a-upc-code/">How to get a UPC code</a> explains how to get one in your own name.</li>
+      <li><strong>"My 13-digit code won't fit the UPC option."</strong> Choose EAN-13 instead. If it starts with 0, you can also drop the 0 and print it as a UPC-A.</li>
+      <li><strong>"The scanner reads a different number from the one I typed."</strong> Check the last digit. The <a href="/check-digit-calculator/">check digit guide</a> shows how it's worked out.</li>
+    </ul>
+
+    <p><a class="cta" href="/upc-barcode-generator/#generator">Make a UPC or EAN barcode</a></p>
+    <p class="small">Ablestore isn't part of GS1 and doesn't sell product numbers.</p>
+  </div>
+</section>

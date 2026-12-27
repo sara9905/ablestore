@@ -22,6 +22,7 @@ AD_SLOTS = {
     "home-1": "",   # home: between the check digit calculator and bulk labels
     "home-2": "",   # home: between "Do you need a real UPC?" and the print size guide
     "guide-1": "",  # how-to-get-a-upc-code: before "Before you print"
+    "article": "",  # the other barcode guides: one spot partway through each
 }
 # AD_PREVIEW=1 python3 build.py draws grey "Ad" boxes in every spot, for previews only. Never publish that build.
 AD_PREVIEW = os.environ.get("AD_PREVIEW") == "1"
@@ -35,7 +36,7 @@ def _v(path):
 
 GEN = "/upc-barcode-generator/"
 NAV = [(GEN + "#generator", "Generator"), (GEN + "#check", "Check digit"), (GEN + "#bulk", "Bulk labels"),
-       ("/how-to-get-a-upc-code/", "Get a real UPC"), (GEN + "#faq", "FAQ")]
+       ("/how-to-get-a-upc-code/", "Get a real UPC"), ("/guides/", "Guides")]
 
 LOGO = ('<svg viewBox="0 0 400 400" aria-hidden="true"><rect width="400" height="400" fill="#14213d"/>'
         '<path d="M125 259 200 139 268 252" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -146,6 +147,7 @@ def layout(meta, body):
     <p class="small">© {datetime.date.today().year} Ablestore. Not affiliated with GS1, Amazon or Shopify.</p>
   </div>
   <nav aria-label="Footer"><ul>
+    <li><a href="/guides/">Barcode guides</a></li>
     <li><a href="/how-to-get-a-upc-code/">How to get a UPC code</a></li>
     <li><a href="/accessibility/">Accessibility</a></li>
     <li><a href="/privacy/">Privacy</a></li>
