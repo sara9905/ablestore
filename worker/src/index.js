@@ -716,7 +716,7 @@ async function event(req, env, h){
  * POST /api/v2/listing/update     {t, ...same fields}  (goes back to review)
  * POST /api/v2/listing/pause      {t, paused:true|false}
  * POST /api/v2/listing/delete     {t}
- * POST /api/v2/listing/report     {phone, email, msg}  "listed without my permission": hides listings with that phone until reviewed
+ * POST /api/v2/listing/report     {phone, id, email, msg}  "listed without my permission": hides the listing (by id from the directory) and any with that phone until reviewed
  * GET|POST /api/v2/listing/review?k=   owner's approve / hide / delete page (link only in the owner's email)
  * GET  /api/v2/directory?cat=&city=   paid members only
  */
@@ -802,16 +802,18 @@ async function v4ListingDelete(req, env, h){
 async function v4ListingReport(req, env, h){
   const d = await body(req); if (!d) return json({ok:false, error:"Invalid request."}, 400, h);
   if (d.website_url) return json({ok:true}, 200, h);
-  const pd = digitsOf(d.phone), email = clean(d.email,120).toLowerCase(), msg = cleanMsg(d.msg,600);
-  if (!/^0\d{8,9}$/.test(pd)) return json({ok:false, error:"phone"}, 400, h);
+  const pd = digitsOf(d.phone), email = clean(d.email,120).toLowerCase(), msg = cleanMsg(d.msg,600), lid = parseInt(d.id, 10) || 0;
+  // From a directory card's "this is my business, remove it" link the listing id comes along, so a phone isn't needed.
+  if (!lid && !/^0\d{8,9}$/.test(pd)) return json({ok:false, error:"phone"}, 400, h);
+  if (lid && pd && !/^0\d{8,9}$/.test(pd)) return json({ok:false, error:"phone"}, 400, h);
   if (email && !okEmail(email)) return json({ok:false, error:"email"}, 400, h);
   const ipHash = await ipHashOf(req, env);
   if (await tooMany(env, "listing_reports", ipHash, 3)) return json({ok:false, error:"rate"}, 429, h);
-  const rows = (await env.DB.prepare("SELECT id, biz, review_token, source FROM listings WHERE phone_digits=?").bind(pd).all()).results || [];
-  if (rows.length) await env.DB.prepare("UPDATE listings SET status='held', updated_at=datetime('now') WHERE phone_digits=?").bind(pd).run();
+  const rows = (await env.DB.prepare("SELECT id, biz, review_token, source FROM listings WHERE status<>'removed' AND ((? <> '' AND phone_digits=?) OR id=?)").bind(pd, pd, lid).all()).results || [];
+  if (rows.length) await env.DB.prepare(`UPDATE listings SET status='held', updated_at=datetime('now') WHERE id IN (${rows.map(() => "?").join(",")})`).bind(...rows.map(r => r.id)).run();
   await env.DB.prepare("INSERT INTO listing_reports (phone_digits,email,msg,matched,ip_hash) VALUES (?,?,?,?,?)").bind(pd, email, msg, rows.length, ipHash).run();
-  await notifyOwner(env, `Ablestore removal request for ${pd}${rows.length ? "" : " (no listing found)"}`,
-    [`Phone: ${pd}`, `Email: ${email}`, "", msg, "", rows.length ? "These listings are hidden until you decide:" : "No listing has this phone number.",
+  await notifyOwner(env, `Ablestore removal request for ${pd || "listing #" + lid}${rows.length ? "" : " (no listing found)"}`,
+    [`Phone: ${pd}`, `Listing: ${lid || ""}`, `Email: ${email}`, "", msg, "", rows.length ? "These listings are hidden until you decide:" : "No listing has this phone number.",
      ...rows.map(r => `${r.biz}: ${LISTING_API + r.review_token}`)], "", email);
   return json({ok:true}, 200, h);
 }
@@ -881,13 +883,15 @@ function osmRow(e){
   const t = e.tags || {};
   const trade = t.shop === "locksmith" ? "lock" : t.office === "moving_company" ? "move" : OSM_TRADE[t.craft];
   const name = clean(t.name || t["name:he"] || t["name:ar"] || t["name:en"], 100);
-  const phone = clean(String(t.phone || t["contact:phone"] || t["contact:mobile"] || t.mobile || "").split(";")[0], 30);
-  const pd = digitsOf(phone);
-  if (!trade || !name || !/^0\d{8,9}$/.test(pd)) return null;
+  let phone = clean(String(t.phone || t["contact:phone"] || t["contact:mobile"] || t.mobile || "").split(";")[0], 30);
+  let pd = digitsOf(phone);
+  if (!/^0\d{8,9}$/.test(pd)) { phone = ""; pd = null; }   // businesses without a (valid) phone are listed too, with address, website and map link
+  if (!trade || !name) return null;
+  const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "), town = t["addr:city"] || t["addr:place"] || "";
   const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
   const email = clean(t.email || t["contact:email"], 120).toLowerCase(), site = clean(t.website || t["contact:website"], 200);
   return {osm_id: `${e.type}/${e.id}`, biz: name, trades: trade, cities: lat != null ? nearestCity(lat, lon) : "",
-    area: clean(t["addr:city"] || t["addr:place"] || "", 80), phone, phone_digits: pd, whatsapp: /whatsapp/i.test(JSON.stringify(t)) ? 1 : 0,
+    area: clean([street, town].filter(Boolean).join(", "), 120), phone, phone_digits: pd, whatsapp: /whatsapp/i.test(JSON.stringify(t)) ? 1 : 0,
     email: okEmail(email) ? email : "", website: okSite(site) ? site : (okSite("https://" + site) && /\./.test(site) ? "https://" + site : "")};
 }
 async function kvGet(env, k){ const r = await env.DB.prepare("SELECT v FROM kv WHERE k=?").bind(k).first(); return r ? r.v : null; }
@@ -914,13 +918,13 @@ async function refreshOsm(env, force){
   const rows = [], seen = new Set();
   for (const e of data.elements || []) { const x = osmRow(e); if (x && !seen.has(x.osm_id)) { seen.add(x.osm_id); rows.push(x); } }
   const selfPhones = new Set(((await env.DB.prepare("SELECT phone_digits FROM listings WHERE source='self'").all()).results || []).map(x => x.phone_digits));
-  const stmts = rows.filter(x => !selfPhones.has(x.phone_digits)).map(x => env.DB.prepare(
+  const stmts = rows.filter(x => !x.phone_digits || !selfPhones.has(x.phone_digits)).map(x => env.DB.prepare(
     `INSERT INTO listings (token,review_token,status,approved_at,biz,trades,cities,area,phone,phone_digits,whatsapp,email,website,show_phone,show_email,show_website,consent_at,source,osm_id,seen_at)
-     VALUES (?,?,'live',datetime('now'),?,?,?,?,?,?,?,?,?,1,?,?,'osm','osm',?,?)
+     VALUES (?,?,'live',datetime('now'),?,?,?,?,?,?,?,?,?,?,?,?,'osm','osm',?,?)
      ON CONFLICT(osm_id) DO UPDATE SET biz=excluded.biz,trades=excluded.trades,cities=excluded.cities,area=excluded.area,phone=excluded.phone,
-       phone_digits=excluded.phone_digits,whatsapp=excluded.whatsapp,email=excluded.email,website=excluded.website,show_email=excluded.show_email,
+       phone_digits=excluded.phone_digits,whatsapp=excluded.whatsapp,email=excluded.email,website=excluded.website,show_phone=excluded.show_phone,show_email=excluded.show_email,
        show_website=excluded.show_website,seen_at=excluded.seen_at,updated_at=datetime('now') WHERE listings.status NOT IN ('held','removed')`)
-    .bind(newToken(), newToken(), x.biz, x.trades, x.cities, x.area, x.phone, x.phone_digits, x.whatsapp, x.email, x.website, x.email ? 1 : 0, x.website ? 1 : 0, x.osm_id, start));
+    .bind(newToken(), newToken(), x.biz, x.trades, x.cities, x.area, x.phone, x.phone_digits, x.whatsapp, x.email, x.website, x.phone ? 1 : 0, x.email ? 1 : 0, x.website ? 1 : 0, x.osm_id, start));
   for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
   // Gone from OpenStreetMap since the last run (held/removed rows stay as "don't list again" markers)
   const gone = await env.DB.prepare("DELETE FROM listings WHERE source='osm' AND status='live' AND (seen_at IS NULL OR seen_at < ?)").bind(start).run();
