@@ -458,13 +458,18 @@ async function v3Admin(req, env, h){
     pros: (await one("SELECT COUNT(*) n FROM pros WHERE status = 'active'")).n,
     jobs: (await one("SELECT COUNT(*) n FROM jobs")).n,
     quotes: (await one("SELECT COUNT(*) n FROM quotes")).n,
-    payments: (await one("SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM payments WHERE status = 1 AND amount > 0 AND test_mode = 0"))
+    payments: (await one("SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM payments WHERE status = 1 AND amount > 0 AND test_mode = 0")),
+    listings_self: (await one("SELECT COUNT(*) n FROM listings WHERE source = 'self' AND status <> 'removed'")).n,
+    listings_pending: (await one("SELECT COUNT(*) n FROM listings WHERE source = 'self' AND status = 'pending'")).n,
+    listings_osm: (await one("SELECT COUNT(*) n FROM listings WHERE source = 'osm' AND status = 'live'")).n
   };
+  // Every craftsman listing (self-registered in any state, and OpenStreetMap ones), without the private manage/review links.
+  const listings = (await env.DB.prepare("SELECT created_at, approved_at, source, status, biz, contact_name, trades, cities, area, phone, whatsapp, email, website FROM listings WHERE status <> 'removed' ORDER BY (source = 'osm'), id DESC LIMIT 500").all()).results || [];
   const users = (await env.DB.prepare("SELECT created_at, name, email, phone, lang, pass_hash, paid_until, sub_status, plan FROM users ORDER BY id DESC LIMIT 200").all()).results || [];
   const pros = (await env.DB.prepare("SELECT created_at, name, biz, phone, trades, cities FROM pros WHERE status = 'active' ORDER BY id DESC LIMIT 200").all()).results || [];
   return json({ok:true, counts, users: users.map(x => ({created_at: x.created_at, name: x.name, email: x.email, phone: x.phone, lang: x.lang,
     via: String(x.pass_hash || "").startsWith("oauth:") ? String(x.pass_hash).slice(6) : "email",
-    paid: !!x.paid_until && x.paid_until > now, paid_until: x.paid_until, renews: x.sub_status === 1, plan: x.plan, free: isFree(env, x)})), pros}, 200, h);
+    paid: !!x.paid_until && x.paid_until > now, paid_until: x.paid_until, renews: x.sub_status === 1, plan: x.plan, free: isFree(env, x)})), pros, listings}, 200, h);
 }
 
 async function v3Login(req, env, h){
