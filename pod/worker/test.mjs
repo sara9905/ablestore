@@ -22,7 +22,7 @@ assert.equal(await w.sign({ b: 0, a: "x", e: "", f: null, t: true, items: [{ pri
   hmac("a=x\nb=0\nitems.0.name=n\nitems.0.price=28\nt=1"));
 
 let sent;
-globalThis.fetch = async (url, o) => { sent = JSON.parse(o.body); return Response.json({ payment_url: "https://allpay.to/pay/1" }); };
+globalThis.fetch = async (url, o) => { if (url.includes("frankfurter")) return Response.json({ rates: { ILS: 3.378 } }); sent = JSON.parse(o.body); return Response.json({ payment_url: "https://allpay.to/pay/1" }); };
 const customer = { name: "A B", email: "a@example.com", address1: "1 Main St", city: "Austin", state: "tx", zip: "78701" };
 const post = (path, body) => w.default.fetch(new Request("https://w.example" + path,
   { method: "POST", headers: { Origin: "https://getablestore.com" }, body: JSON.stringify(body) }), env);
@@ -33,13 +33,15 @@ for (const bad of [{ items: [{ slug: "sahtein", size: "S", qty: 1 }], customer }
   { items: [{ slug: "yalla", size: "M", qty: 1 }], customer: { ...customer, state: "ZZ" } }])
   assert.equal((await post("/api/checkout", bad)).status, 400);
 
-const res = await post("/api/checkout", { items: [{ slug: "yalla", size: "M", qty: 2, price: 1 }], customer });
+assert.equal((await post("/api/checkout", { items: [{ slug: "yalla", size: "M", qty: 1 }], customer, unit_ils: 1 })).status, 409);
+const res = await post("/api/checkout", { unit_ils: 94.58, items: [{ slug: "yalla", size: "M", qty: 2, price: 1 }], customer });
 assert.deepEqual(await res.json(), { url: "https://allpay.to/pay/1" });
-assert.equal(sent.items[0].price, 28);
+assert.equal(sent.items[0].price, 94.58);
+assert.equal(sent.currency_payment, "ILS");
 const { sign, ...body } = sent;
 assert.equal(sign, await w.sign({ ...body, show: "getpayment" }, "secret"));
 
-const hook = { order_id: sent.order_id, status: 1, amount: 56, currency_payment: "USD" };
+const hook = { order_id: sent.order_id, status: 1, amount: 189.16, currency_payment: "ILS" };
 assert.equal((await post("/api/allpay-webhook", { ...hook, sign: "bad" })).status, 403);
 assert.equal(rows.get(sent.order_id).paid, 0);
 const good = { ...hook, sign: await w.sign(hook, "secret") };

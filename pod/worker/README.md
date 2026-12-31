@@ -1,6 +1,6 @@
 # Checkout worker (replaces the code of the `ablestore-api` Worker)
 
-1. Allpay: Settings > Integrations: copy the API login and key. Payment modules: enable Apple Pay and Google Pay; enable USD.
+1. Allpay: Settings > Integrations: copy the API login and key. Payment modules: enable Apple Pay and Google Pay. Charges are in ILS, so USD is not needed.
 2. Cloudflare > Workers & Pages > ablestore-api > Settings > Variables and Secrets:
    secrets `ALLPAY_LOGIN`, `ALLPAY_KEY`; variable `ALLPAY_VAT` (`0` VAT-exempt dealer, `3` 0% VAT, `1` 18% included).
 3. Edit code: replace everything with `index.js`, Deploy.

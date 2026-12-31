@@ -17,7 +17,7 @@ for p in CFG["products"]:
     opts = "".join(f"<option>{s}</option>" for s in sizes)
     cards.append(f'''<article data-slug="{slug}" data-title="{t}" data-price="{p["price"]}">
 <img src="img/{slug}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
-<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]} &middot; unisex tee</p>
+<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]}<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for {t}"><option value="">Size</option>{opts}</select><button type="button" class="add">Add to cart</button></div></article>''')
 
 page = (ROOT / "store.html").read_text()

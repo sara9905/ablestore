@@ -12,6 +12,19 @@ const PRODUCTS = {
 };
 const STATES = new Set("AL AK AZ AR CA CO CT DC DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
 
+// Shekels per dollar (European Central Bank reference rate), cached for an hour.
+let cached = null;
+async function usdIls() {
+  if (cached && Date.now() - cached.at < 3600e3) return cached.rate;
+  try {
+    const res = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS");
+    const rate = (await res.json())?.rates?.ILS;
+    if (rate > 1 && rate < 10) cached = { rate, at: Date.now() };
+  } catch (e) { console.log("rate failed", e?.message); }
+  return cached?.rate ?? null;
+}
+const unitIls = rate => Math.round(PRICE * rate * 100) / 100;
+
 const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
 
 // name=value lines of every non-empty field, sorted by name (Allpay signature rules).
@@ -61,16 +74,21 @@ async function checkout(req, env) {
   try { data = await req.json(); } catch { return [{ error: "Invalid request." }, 400]; }
   const o = readOrder(data);
   if (o.error) return [{ error: o.error }, 400];
+  const rate = await usdIls();
+  if (!rate) return [{ error: "Could not get today's exchange rate. Please try again." }, 502];
+  const price = unitIls(rate);
+  if (Number(data.unit_ils) !== price) return [{ error: "The exchange rate changed. Check the new total and pay again.", rate }, 409];
+  const total = Math.round(o.items.reduce((s, i) => s + i.qty * price, 0) * 100) / 100;
   await table(env);
   const recent = await env.DB.prepare("SELECT COUNT(*) n FROM shop_orders WHERE created > ?").bind(Date.now() - 3600e3).first();
   if (recent.n >= 100) return [{ error: "Too many orders right now. Please try again later." }, 429];
   const id = "y" + crypto.randomUUID().replaceAll("-", "").slice(0, 24);
   await env.DB.prepare("INSERT INTO shop_orders (id, created, items, total, customer) VALUES (?,?,?,?,?)")
-    .bind(id, Date.now(), JSON.stringify(o.items), o.total, JSON.stringify(o.customer)).run();
+    .bind(id, Date.now(), JSON.stringify(o.items), total, JSON.stringify(o.customer)).run();
   const body = {
     login: env.ALLPAY_LOGIN, order_id: id,
-    items: o.items.map(i => ({ name: i.name, qty: i.qty, price: PRICE, vat: Number(env.ALLPAY_VAT) })),
-    currency_display: "USD", currency_payment: "USD", lang: "EN",
+    items: o.items.map(i => ({ name: i.name, qty: i.qty, price, vat: Number(env.ALLPAY_VAT) })),
+    currency_display: "ILS", currency_payment: "ILS", lang: "EN",
     client_name: o.customer.name, client_email: o.customer.email, client_tehudat: "000000000",
     success_url: `${SITE}/thanks/`, backlink_url: `${SITE}/`,
     webhook_url: `${new URL(req.url).origin}/api/allpay-webhook`,
@@ -127,7 +145,7 @@ export default {
     const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers });
     const ready = Boolean(env.ALLPAY_LOGIN && env.ALLPAY_KEY && ["0", "1", "3"].includes(env.ALLPAY_VAT) && env.DB);
     if (req.method === "OPTIONS") return new Response(null, { headers });
-    if (path === "/api/health") return reply({ ok: true, payments: ready });
+    if (path === "/api/health") return reply({ ok: true, payments: ready, rate: await usdIls() });
     if (path === "/api/checkout" && req.method === "POST") {
       if (!ready) return reply({ error: "Online payment is not set up yet." }, 503);
       return reply(...await checkout(req, env));
