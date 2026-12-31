@@ -1,4 +1,4 @@
-// Ya3ni checkout on Cloudflare Workers: cart -> Allpay payment page -> paid order emailed to the owner.
+// Ablestore checkout on Cloudflare Workers: cart -> Allpay payment page -> paid order emailed to the owner.
 // Bindings: DB (D1), LEAD_MAIL (send_email). Vars: ALLOWED_ORIGINS, FORM_FROM, LEAD_TO, ALLPAY_VAT.
 // Secrets: ALLPAY_LOGIN, ALLPAY_KEY. API: https://allpay.to/docs/api-reference.htm (mode=api16).
 import { EmailMessage } from "cloudflare:email";
@@ -7,8 +7,8 @@ const SITE = "https://getablestore.com";
 const PRICE = 28;
 const ADULT = ["S", "M", "L", "XL", "2XL", "3XL"];
 const PRODUCTS = {
-  yalla: ["Yalla Tee", ADULT], maalesh: ["Maalesh Tee", ADULT], khalas: ["Khalas Tee", ADULT],
-  yaani: ["Ya3ni Tee", ADULT], sahtein: ["Sahtein Tee", ADULT.slice(1)], habibi: ["Habibi Tee", ADULT],
+  offline: ["Offline Tee", ADULT], leftearly: ["Left Early Tee", ADULT], airplane: ["Airplane Mode Club Tee", ADULT.slice(1)],
+  softlife: ["Soft Life Tee", ADULT], outofoffice: ["Out of Office Tee", ADULT], overthinking: ["Overthinking Team Tee", ADULT],
 };
 const STATES = new Set("AL AK AZ AR CA CO CT DC DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
 
@@ -123,7 +123,7 @@ async function webhook(req, env) {
     "Next: create this order in Printify, then send the customer the tracking link.",
   ].join("\r\n");
   const from = env.FORM_FROM || "forms@getablestore.com";
-  const raw = [`From: Ya3ni store <${from}>`, `To: <${env.LEAD_TO}>`, `Reply-To: <${c.email}>`, `Subject: Paid order ${row.id}`,
+  const raw = [`From: Ablestore <${from}>`, `To: <${env.LEAD_TO}>`, `Reply-To: <${c.email}>`, `Subject: Paid order ${row.id}`,
     `Message-ID: <${row.id}@getablestore.com>`, `Date: ${new Date().toUTCString()}`, "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=utf-8", "", text].join("\r\n");
   try { await env.LEAD_MAIL.send(new EmailMessage(from, env.LEAD_TO, raw)); }

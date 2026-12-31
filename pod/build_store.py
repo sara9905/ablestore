@@ -13,7 +13,7 @@ for p in CFG["products"]:
     slug = p["slug"]
     shutil.copy(ROOT / "mockups" / f"{slug}.jpg", OUT / "img" / f"{slug}.jpg")
     t, d = html.escape(p["title"]), html.escape(p["description"])
-    sizes = ["M", "L", "XL", "2XL", "3XL"] if slug == "sahtein" else ["S", "M", "L", "XL", "2XL", "3XL"]
+    sizes = ["M", "L", "XL", "2XL", "3XL"] if slug == "airplane" else ["S", "M", "L", "XL", "2XL", "3XL"]
     opts = "".join(f"<option>{s}</option>" for s in sizes)
     cards.append(f'''<article data-slug="{slug}" data-title="{t}" data-price="{p["price"]}">
 <img src="img/{slug}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
@@ -27,7 +27,7 @@ for k, v in {"{name}": NAME, "{email}": html.escape(EMAIL), "{cards}": "\n".join
 (OUT / "index.html").write_text(page)
 (OUT / "fonts").mkdir(exist_ok=True)
 shutil.copy(ROOT / "brand" / "anton.woff2", OUT / "fonts" / "anton.woff2")
-for n in ("yalla", "maalesh", "habibi"):
+for n in ("offline", "softlife", "outofoffice"):
     shutil.copy(ROOT / "brand" / f"hero-{n}.webp", OUT / "img" / f"hero-{n}.webp")
 for f in ("favicon.svg", "og.jpg"):
     shutil.copy(ROOT / "brand" / f, OUT / f)

@@ -27,14 +27,14 @@ const customer = { name: "A B", email: "a@example.com", address1: "1 Main St", c
 const post = (path, body) => w.default.fetch(new Request("https://w.example" + path,
   { method: "POST", headers: { Origin: "https://getablestore.com" }, body: JSON.stringify(body) }), env);
 
-for (const bad of [{ items: [{ slug: "sahtein", size: "S", qty: 1 }], customer },
-  { items: [{ slug: "yalla", size: "M", qty: -1 }], customer },
+for (const bad of [{ items: [{ slug: "airplane", size: "S", qty: 1 }], customer },
+  { items: [{ slug: "offline", size: "M", qty: -1 }], customer },
   { items: [{ slug: "__proto__", size: "M", qty: 1 }], customer },
-  { items: [{ slug: "yalla", size: "M", qty: 1 }], customer: { ...customer, state: "ZZ" } }])
+  { items: [{ slug: "offline", size: "M", qty: 1 }], customer: { ...customer, state: "ZZ" } }])
   assert.equal((await post("/api/checkout", bad)).status, 400);
 
-assert.equal((await post("/api/checkout", { items: [{ slug: "yalla", size: "M", qty: 1 }], customer, unit_ils: 1 })).status, 409);
-const res = await post("/api/checkout", { unit_ils: 94.58, items: [{ slug: "yalla", size: "M", qty: 2, price: 1 }], customer });
+assert.equal((await post("/api/checkout", { items: [{ slug: "offline", size: "M", qty: 1 }], customer, unit_ils: 1 })).status, 409);
+const res = await post("/api/checkout", { unit_ils: 94.58, items: [{ slug: "offline", size: "M", qty: 2, price: 1 }], customer });
 assert.deepEqual(await res.json(), { url: "https://allpay.to/pay/1" });
 assert.equal(sent.items[0].price, 94.58);
 assert.equal(sent.currency_payment, "ILS");
@@ -47,5 +47,5 @@ assert.equal(rows.get(sent.order_id).paid, 0);
 const good = { ...hook, sign: await w.sign(hook, "secret") };
 for (let i = 0; i < 2; i++) assert.equal((await post("/api/allpay-webhook", good)).status, 200);
 assert.equal(mail.length, 1);
-assert.match(mail[0], /2 x Yalla Tee \(M\)/);
+assert.match(mail[0], /2 x Offline Tee \(M\)/);
 console.log("worker tests passed");

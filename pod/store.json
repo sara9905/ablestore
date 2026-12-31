@@ -1,41 +1,41 @@
 {
-  "name": "Ya3ni",
+  "name": "Ablestore",
   "contact_email": "hello@getablestore.com",
   "products": [
     {
-      "slug": "yalla",
-      "title": "Yalla Tee",
-      "description": "Yalla: we were leaving an hour ago.",
+      "slug": "offline",
+      "title": "Offline Tee",
+      "description": "Offline is the new luxury.",
       "price": 28
     },
     {
-      "slug": "maalesh",
-      "title": "Maalesh Tee",
-      "description": "Maalesh: it is fine. It is not fine.",
+      "slug": "leftearly",
+      "title": "Left Early Tee",
+      "description": "I came. I saw. I left early.",
       "price": 28
     },
     {
-      "slug": "khalas",
-      "title": "Khalas Tee",
-      "description": "Khalas: end of discussion.",
+      "slug": "airplane",
+      "title": "Airplane Mode Club Tee",
+      "description": "Members do not reply.",
       "price": 28
     },
     {
-      "slug": "yaani",
-      "title": "Ya3ni Tee",
-      "description": "Ya3ni: I know what I mean.",
+      "slug": "softlife",
+      "title": "Soft Life Tee",
+      "description": "Soft life, hard deadlines.",
       "price": 28
     },
     {
-      "slug": "sahtein",
-      "title": "Sahtein Tee",
-      "description": "Sahtein: now eat one more plate.",
+      "slug": "outofoffice",
+      "title": "Out of Office Tee",
+      "description": "Emotionally, not officially.",
       "price": 28
     },
     {
-      "slug": "habibi",
-      "title": "Habibi Tee",
-      "description": "Habibi: also for the parking guy.",
+      "slug": "overthinking",
+      "title": "Overthinking Team Tee",
+      "description": "Training 24/7. No days off.",
       "price": 28
     }
   ],
