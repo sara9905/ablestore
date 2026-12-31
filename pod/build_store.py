@@ -1,5 +1,6 @@
 """Build the static store into the repository root. Usage: python3 build_store.py"""
 import html, json, pathlib, shutil
+from urllib.parse import quote
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT.parent  # GitHub Pages serves the repository root
@@ -12,6 +13,11 @@ for p in CFG["products"]:
     t, d = html.escape(p["title"]), html.escape(p["description"])
     if p["payment_link"]:
         buy = f'<a class="buy" href="{html.escape(p["payment_link"])}">Buy &middot; ${p["price"]}</a>'
+    elif CFG["contact_email"]:
+        sizes = "M, L, XL, 2XL, 3XL" if p["slug"] == "sahtein" else "S, M, L, XL, 2XL, 3XL"
+        body = f"Design: {p['title']}\nSize ({sizes}): \nQuantity: 1\nFull name: \nUS shipping address: \n"
+        link = f"mailto:{CFG['contact_email']}?subject={quote('Order: ' + p['title'])}&body={quote(body)}"
+        buy = f'<a class="buy" href="{html.escape(link)}">Order by email</a>'
     else:
         buy = '<span class="buy off">Not on sale yet</span>'
     cards.append(f'''<article><img src="img/{p['slug']}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
@@ -37,16 +43,19 @@ h2{{margin:12px 0 0;font-size:21px}}article p{{margin:4px 0}}.price{{font-weight
 .off{{background:#d8d0c0;color:#3d3a33}}footer{{color:#55514a}}
 </style></head><body>
 <header><div class="brand">{CFG["name"]}</div><h1>Arabic words you already say.</h1>
-<p>Printed when you order it. For anyone who grew up hearing these at home, and the friends who picked them up.</p></header>
+<p>Printed when you order it. For anyone who grew up hearing these at home, and the friends who picked them up.</p>
+<p><strong>US shipping only, free.</strong> Email us your order and we reply with a payment link. Nothing is printed until you pay.</p></header>
 <main>
 {chr(10).join(cards)}
 </main>
-<footer><p>Made to order. {contact}</p></footer>
+<footer><p>Made to order. {contact} &middot; <a href="/policies/">Shipping, returns and privacy</a></p></footer>
 </body></html>
 ''')
+(OUT / "policies").mkdir(exist_ok=True)
+(OUT / "policies" / "index.html").write_text((ROOT / "policies.html").read_text().replace("{name}", CFG["name"]).replace("{email}", html.escape(email)))
 (OUT / "404.html").write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><p>This page is gone. <a href="/">Go to {CFG["name"]}</a></p></html>\n')
 (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /pod/\nSitemap: https://getablestore.com/sitemap.xml\n")
-(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://getablestore.com/</loc></url></urlset>\n')
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://getablestore.com/</loc></url><url><loc>https://getablestore.com/policies/</loc></url></urlset>\n')
 # Retire the old site's service worker in returning visitors' browsers.
 (OUT / "sw.js").write_text("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));\n")
 print("built", OUT / "index.html")

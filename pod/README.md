@@ -4,7 +4,7 @@
 - `store.json` name, prices (proposed), payment links, contact email. `python3 build_store.py` writes the store into the repository root (published at getablestore.com).
 - `company/` Paperclip company package. `launch.md` customer plan.
 
-Not on sale yet: no print provider, payment account is connected.
+Orders arrive by email; reply with an Allpay link. Set payment_link in store.json to replace that with a Buy button.
 The name is a working name; domain and trademark are unchecked.
 
 ## Printify (drafts, not published)
