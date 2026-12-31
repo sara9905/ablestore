@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About us | Ablestore</title><meta name="description" content="Who we are and how your shirt is made."><link rel="canonical" href="https://getablestore.com/about/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/store.css?v=58776765"></head><body data-slug="">
+<div class="bar"><div class="wrap top"><nav aria-label="Main"><a href="/#shirts">Shop</a><a href="/#how">How it works</a><a href="/size/">Size guide</a><a href="/#faq">FAQ</a></nav>
+<a class="brand" href="/">Ablestore</a>
+<button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
+<main class="wrap"><div class="text"><h1>About Ablestore</h1>
+<p>Ablestore is a small online shop for slogan tees about work, rest, coffee, pets and everything that makes you want to log off.</p>
+<h2 class="title">How your shirt is made</h2><p>Nothing sits in a warehouse. After you pay, your shirt is printed by Printify's print partners, on a Bella+Canvas 3001 tee, and shipped to your US address.</p>
+<h2 class="title">Talk to us</h2><p>Email <a href="mailto:hello@getablestore.com">hello@getablestore.com</a> about sizing, an order or a problem with your shirt.</p></div></main>
+<dialog id="cart" aria-labelledby="cart-title">
+<div class="top"><h2 id="cart-title">Your cart</h2><button type="button" id="close">Close</button></div>
+<button type="button" id="back" class="link" hidden>&larr; Back to cart</button>
+<ul id="lines"></ul>
+<p>Shipping (US): free</p><p class="price">Total: $<span id="total">0</span></p>
+<p id="ils"></p>
+<button type="button" id="next">Checkout</button>
+<form id="pay" hidden>
+<h3>Your details</h3>
+<input name="name" placeholder="Full name" aria-label="Full name" autocomplete="name" required>
+<input name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+<input name="phone" type="tel" placeholder="Phone (optional)" aria-label="Phone" autocomplete="tel">
+<input name="address1" placeholder="Street address" aria-label="Street address" autocomplete="address-line1" required>
+<input name="address2" placeholder="Apartment, unit (optional)" aria-label="Apartment or unit" autocomplete="address-line2">
+<input name="city" placeholder="City" aria-label="City" autocomplete="address-level2" required>
+<div class="row"><input name="state" placeholder="State (e.g. CA)" aria-label="State" autocomplete="address-level1" maxlength="2" pattern="[A-Za-z]{2}" required>
+<input name="zip" placeholder="ZIP code" aria-label="ZIP code" autocomplete="postal-code" inputmode="numeric" pattern="\d{5}(-\d{4})?" required></div>
+<button type="submit" id="checkout">Send order by email</button>
+<p id="note" role="status">We reply with a payment link. Nothing is printed until you pay.</p>
+</form>
+</dialog>
+<footer><div class="wrap foot">
+<div><h2>About Ablestore</h2><p>Original slogan tees for people who need a break. Printed when you order.</p></div>
+<div><h2>Help</h2><p><a href="/size/">Size guide</a><br><a href="#faq">Questions</a><br><a href="/policies/">Shipping, returns and privacy</a><br><a href="/terms/">Terms</a><br><a href="/about/">About us</a></p></div>
+<div><h2>Contact</h2><p><a href="mailto:hello@getablestore.com">hello@getablestore.com</a></p>
+<form id="news"><label for="news-email">Hear about new designs</label><div class="row"><input id="news-email" name="email" type="email" placeholder="Email" autocomplete="email" required><button type="submit">Sign up</button></div><p id="news-note" role="status">To unsubscribe, email us.</p></form></div>
+</div></footer>
+<script>window.STORE={"api": "https://ablestore-api.dana-sara9905.workers.dev", "email": "hello@getablestore.com"}</script><script src="/catalog.js?v=54c27fc5"></script><script src="/store.js?v=e6d9dd9e"></script>
+</body></html>

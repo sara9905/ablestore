@@ -2,10 +2,11 @@
 (function () {
   "use strict";
   const $ = s => document.querySelector(s);
-  const catalog = {};
-  document.querySelectorAll("article[data-slug]").forEach(a => {
-    catalog[a.dataset.slug] = { title: a.dataset.title, price: Number(a.dataset.price), sizes: [...a.querySelector("select").options].map(o => o.value) };
-  });
+  const catalog = window.CATALOG;
+  // anonymous daily counts: no cookies, no personal data
+  const track = e => {
+    try { navigator.sendBeacon(`${window.STORE.api}/api/event`, JSON.stringify({ e, p: document.body.dataset.slug || "" })); } catch (err) { /* counting is optional */ }
+  };
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem("cart")) || []; } catch (e) { cart = []; }
   cart = cart.filter(i => Object.hasOwn(catalog, i.slug) && catalog[i.slug].sizes.includes(i.size) && i.qty > 0);
@@ -30,7 +31,6 @@
     $("#count").textContent = count();
     $("#total").textContent = total();
     $("#ils").textContent = rate && cart.length ? `You are charged in Israeli shekels: ${ils(totalIls())} (1 USD = ${rate} ILS)` : "";
-    document.querySelectorAll(".ils").forEach(el => { el.textContent = rate ? ` (${ils(unitIls())})` : ""; });
     if (online) $("#checkout").textContent = cart.length && rate ? `Pay ${ils(totalIls())}` : "Pay securely";
     $("#lines").replaceChildren(...cart.map((i, n) => {
       const li = document.createElement("li"), img = document.createElement("img"), text = document.createElement("div"), box = document.createElement("div");
@@ -62,11 +62,11 @@
       if (!select.value) { select.setCustomValidity("Choose a size"); select.reportValidity(); select.setCustomValidity(""); return; }
       const item = cart.find(i => i.slug === a.dataset.slug && i.size === select.value);
       if (item) item.qty = Math.min(10, item.qty + 1); else cart.push({ slug: a.dataset.slug, size: select.value, qty: 1 });
-      draw(); step(false); $("#cart").showModal();
+      track("add"); draw(); step(false); $("#cart").showModal();
     };
   });
   $("#open").onclick = () => { step(false); $("#cart").showModal(); };
-  $("#next").onclick = () => { step(true); $("#pay input").focus({ preventScroll: true }); };
+  $("#next").onclick = () => { track("checkout"); step(true); $("#pay input").focus({ preventScroll: true }); };
   $("#back").onclick = () => step(false);
   $("#close").onclick = () => $("#cart").close();
 
@@ -86,6 +86,7 @@
       const out = await res.json();
       if (out.rate) { rate = out.rate; draw(); }
       if (!out.url) throw new Error(out.error);
+      track("pay");
       location.href = out.url;
     } catch (err) {
       $("#note").textContent = err.message && err.message !== "Failed to fetch" ? err.message : "Could not reach the payment service. Please try again.";
@@ -93,28 +94,52 @@
     }
   };
 
-  let category = "";
-  const cards = [...document.querySelectorAll("article[data-slug]")], chips = [...document.querySelectorAll("[data-filter]")];
-  function filter() {
-    const q = $("#search").value.trim().toLowerCase();
-    let shown = 0;
-    cards.forEach(a => {
-      a.hidden = !((!category || a.dataset.category === category) && (!q || `${a.textContent.split("$")[0]} ${a.dataset.category}`.toLowerCase().includes(q)));
-      if (!a.hidden) shown++;
-    });
-    $("#found").textContent = shown ? `${shown} shirts` : "Nothing matches. Try another word.";
+  if ($("#search")) {
+    let category = "", limit = 24;
+    const cards = [...document.querySelectorAll("article[data-slug]")], chips = [...document.querySelectorAll("[data-filter]")];
+    const filter = () => {
+      const q = $("#search").value.trim().toLowerCase();
+      let found = 0;
+      cards.forEach(a => {
+        const match = (!category || a.dataset.category === category) && (!q || `${a.textContent.split("$")[0]} ${a.dataset.category}`.toLowerCase().includes(q));
+        if (match) found++;
+        a.hidden = !match || found > limit;
+      });
+      $("#more").hidden = found <= limit;
+      $("#found").textContent = found ? `${found} shirts` : "Nothing matches. Try another word.";
+    };
+    chips.forEach(c => { c.onclick = () => { category = c.dataset.filter; limit = 24; chips.forEach(x => x.setAttribute("aria-pressed", x === c)); filter(); }; });
+    $("#search").oninput = () => { limit = 24; filter(); };
+    $("#more").onclick = () => { limit += 24; filter(); };
+    filter();
+
+    const slides = $("#slides"), dots = [...document.querySelectorAll("[data-slide]")];
+    const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
+    const mark = () => dots.forEach((d, n) => d.setAttribute("aria-current", n === current()));
+    dots.forEach((d, n) => { d.onclick = () => slides.scrollTo({ left: n * slides.clientWidth }); });
+    slides.addEventListener("scroll", mark, { passive: true });
+    mark();
   }
-  chips.forEach(c => { c.onclick = () => { category = c.dataset.filter; chips.forEach(x => x.setAttribute("aria-pressed", x === c)); filter(); }; });
-  $("#search").oninput = filter;
-  filter();
 
-  const slides = $("#slides"), dots = [...document.querySelectorAll("[data-slide]")];
-  const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
-  const mark = () => dots.forEach((d, n) => d.setAttribute("aria-current", n === current()));
-  dots.forEach((d, n) => { d.onclick = () => slides.scrollTo({ left: n * slides.clientWidth }); });
-  slides.addEventListener("scroll", mark, { passive: true });
-  mark();
+  const thumbs = [...document.querySelectorAll("[data-photo]")];
+  thumbs.forEach(t => { t.onclick = () => { $("#photo").src = t.dataset.photo; thumbs.forEach(x => x.setAttribute("aria-pressed", x === t)); }; });
+  if ($("#share")) $("#share").onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+      else { await navigator.clipboard.writeText(location.href); $("#share").textContent = "Link copied"; }
+    } catch (err) { /* sharing was cancelled */ }
+  };
 
+  $("#news").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`${window.STORE.api}/api/subscribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("#news-email").value }) });
+      if (!res.ok) throw new Error();
+      e.target.reset(); $("#news-note").textContent = "Thanks, you are on the list.";
+    } catch (err) { $("#news-note").textContent = "That did not work. Please try again later."; }
+  };
+
+  track("view");
   draw();
   fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS").then(r => r.json()).then(d => {
     if (!online && d.rates && d.rates.ILS) { rate = d.rates.ILS; draw(); }

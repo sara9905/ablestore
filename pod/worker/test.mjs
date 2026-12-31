@@ -48,4 +48,20 @@ const good = { ...hook, sign: await w.sign(hook, "secret") };
 for (let i = 0; i < 2; i++) assert.equal((await post("/api/allpay-webhook", good)).status, 200);
 assert.equal(mail.length, 1);
 assert.match(mail[0], /2 x Offline Tee \(M\)/);
+assert.equal((await post("/api/event", { e: "view", p: "offline" })).status, 200);
+assert.equal((await post("/api/event", { e: "nope" })).status, 400);
+assert.equal((await post("/api/subscribe", { email: "bad" })).status, 400);
+assert.equal((await post("/api/subscribe", { email: "a@example.com" })).status, 200);
+const foreign = await w.default.fetch(new Request("https://w.example/api/subscribe",
+  { method: "POST", headers: { Origin: "https://elsewhere.example" }, body: "{}" }), env);
+assert.equal(foreign.status, 403);
+
+// with a mail key the customer gets one confirmation
+env.RESEND_KEY = "k";
+let receipts = [];
+globalThis.fetch = async (url, o) => (receipts.push([url, JSON.parse(o.body)]), Response.json({}));
+rows.get(sent.order_id).notified = 0;
+assert.equal((await post("/api/allpay-webhook", good)).status, 200);
+assert.equal(receipts.length, 1);
+assert.deepEqual(receipts[0][1].to, ["a@example.com"]);
 console.log("worker tests passed");

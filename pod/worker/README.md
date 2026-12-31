@@ -7,3 +7,8 @@
 4. Check `/api/health` answers `{"ok":true,"payments":true}`. Test with Allpay Test Mode on (Google Pay is hidden in test mode).
 
 The store falls back to ordering by email until step 4 succeeds.
+
+## Optional
+
+- `RESEND_KEY` (secret): sends the customer an order confirmation through resend.com. getablestore.com must be verified there first.
+- Daily page and cart counts are in the D1 table `shop_stats`; newsletter signups are in `shop_subscribers`.

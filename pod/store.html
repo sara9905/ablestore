@@ -9,13 +9,13 @@
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/store.css"></head><body>
 <a class="skip" href="#shirts">Skip to the shirts</a>
-<div class="bar"><div class="wrap top"><nav aria-label="Main"><a href="#shirts">Shop</a><a href="#how">How it works</a><a href="/size/">Size guide</a><a href="#faq">FAQ</a></nav>
+<!--bar--><div class="bar"><div class="wrap top"><nav aria-label="Main"><a href="/#shirts">Shop</a><a href="/#how">How it works</a><a href="/size/">Size guide</a><a href="/#faq">FAQ</a></nav>
 <a class="brand" href="/">{name}</a>
-<button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
+<button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div><!--/bar-->
 <section class="slider" aria-label="Featured shirts"><div class="slides" id="slides">
-<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
-<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
-<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
+<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="/img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
+<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="/img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
+<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="/img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
 </div><div class="dots"><button type="button" data-slide="0" aria-label="Show slide 1"></button><button type="button" data-slide="1" aria-label="Show slide 2"></button><button type="button" data-slide="2" aria-label="Show slide 3"></button></div></section>
 <ul class="facts wrap"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul>
 <section class="wrap" id="shirts"><h2 class="title">The shirts</h2>
@@ -25,7 +25,7 @@
 <p id="found" role="status"></p>
 <div class="grid">
 {cards}
-</div></section>
+</div><button type="button" id="more" class="cta dark" hidden>Show more shirts</button></section>
 <section class="band" id="how"><div class="wrap"><h2 class="title">How it works</h2>
 <ol class="steps"><li><strong>Pick your mood</strong>Choose a size, add it to the cart and enter your US address.</li>
 <li><strong>We print it</strong>Your shirt is made after you pay, so nothing sits in a warehouse.</li>
@@ -39,7 +39,7 @@
 <details><summary>Can I return a shirt?</summary><p>Damaged, misprinted, wrong or lost orders are replaced or refunded. Shirts are made for you, so we do not take returns for size or change of mind, except where the law requires it. <a href="/policies/">Full policy</a>.</p></details>
 <details><summary>Not sure about your size?</summary><p>See the <a href="/size/">size guide</a>, or email us before you order: <a href="mailto:{email}">{email}</a>.</p></details>
 </div></section>
-<dialog id="cart" aria-labelledby="cart-title">
+<!--shell--><dialog id="cart" aria-labelledby="cart-title">
 <div class="top"><h2 id="cart-title">Your cart</h2><button type="button" id="close">Close</button></div>
 <button type="button" id="back" class="link" hidden>&larr; Back to cart</button>
 <ul id="lines"></ul>
@@ -62,8 +62,9 @@
 </dialog>
 <footer><div class="wrap foot">
 <div><h2>About {name}</h2><p>Original slogan tees for people who need a break. Printed when you order.</p></div>
-<div><h2>Help</h2><p><a href="/size/">Size guide</a><br><a href="#faq">Questions</a><br><a href="/policies/">Shipping, returns and privacy</a></p></div>
-<div><h2>Contact</h2><p><a href="mailto:{email}">{email}</a></p></div>
+<div><h2>Help</h2><p><a href="/size/">Size guide</a><br><a href="#faq">Questions</a><br><a href="/policies/">Shipping, returns and privacy</a><br><a href="/terms/">Terms</a><br><a href="/about/">About us</a></p></div>
+<div><h2>Contact</h2><p><a href="mailto:{email}">{email}</a></p>
+<form id="news"><label for="news-email">Hear about new designs</label><div class="row"><input id="news-email" name="email" type="email" placeholder="Email" autocomplete="email" required><button type="submit">Sign up</button></div><p id="news-note" role="status">To unsubscribe, email us.</p></form></div>
 </div></footer>
-<script>window.STORE={config}</script><script src="/store.js"></script>
+<script>window.STORE={config}</script><script src="/catalog.js"></script><script src="/store.js"></script><!--/shell-->
 </body></html>

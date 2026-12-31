@@ -113,6 +113,44 @@ async function checkout(req, env) {
   return [{ url: out.payment_url }, 200];
 }
 
+// Daily totals per event and product. Nothing about the visitor is stored.
+async function count(data, env) {
+  const event = ["view", "add", "checkout", "pay"].includes(data?.e) ? data.e : null;
+  if (!event) return [{ error: "Invalid request." }, 400];
+  const list = await products();
+  const page = list && Object.hasOwn(list, data.p) ? data.p : "";
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS shop_stats (day TEXT, event TEXT, page TEXT, n INTEGER, PRIMARY KEY (day, event, page))").run();
+  await env.DB.prepare("INSERT INTO shop_stats VALUES (?,?,?,1) ON CONFLICT (day, event, page) DO UPDATE SET n = n + 1")
+    .bind(new Date().toISOString().slice(0, 10), event, page).run();
+  return [{ ok: true }, 200];
+}
+
+async function subscribe(data, env) {
+  const email = clean(data?.email, 120).toLowerCase();
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return [{ error: "Please check your email address." }, 400];
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS shop_subscribers (email TEXT PRIMARY KEY, created INTEGER)").run();
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM shop_subscribers WHERE created > ?").bind(Date.now() - 3600e3).first();
+  if (recent.n >= 200) return [{ error: "Please try again later." }, 429];
+  await env.DB.prepare("INSERT OR IGNORE INTO shop_subscribers VALUES (?,?)").bind(email, Date.now()).run();
+  return [{ ok: true }, 200];
+}
+
+// Confirmation to the customer. Off until a RESEND_KEY secret is added (resend.com, verified domain).
+async function receipt(env, id, customer, items, paid) {
+  if (!env.RESEND_KEY) return;
+  const text = [`Hi ${customer.name},`, "", `We received your payment (${paid}). Order ${id}:`, "",
+    ...items.map(i => `${i.qty} x ${i.name}`), "",
+    "Your shirt is printed to order. Orders usually arrive 5 to 10 business days after payment.",
+    `Questions: just reply to this email. Policies: ${SITE}/policies/`].join("\n");
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { "Authorization": `Bearer ${env.RESEND_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Ablestore <hello@getablestore.com>", reply_to: "hello@getablestore.com", to: [customer.email], subject: "Your Ablestore order", text }),
+    });
+    if (!res.ok) console.log("receipt failed", res.status);
+  } catch (e) { console.log("receipt failed", e?.message); }
+}
+
 async function webhook(req, env) {
   let p;
   try { p = await req.json(); } catch { return new Response("bad request", { status: 400 }); }
@@ -137,6 +175,7 @@ async function webhook(req, env) {
   try { await env.LEAD_MAIL.send(new EmailMessage(from, env.LEAD_TO, raw)); }
   catch (e) { console.log("email failed", e?.message); return new Response("retry", { status: 500 }); }  // Allpay retries
   await env.DB.prepare("UPDATE shop_orders SET notified = 1 WHERE id = ?").bind(row.id).run();
+  await receipt(env, row.id, c, JSON.parse(row.items), `${p.amount} ${p.currency_payment || p.currency || ""}`.trim());
   return new Response("ok");
 }
 
@@ -157,6 +196,13 @@ export default {
     if (path === "/api/checkout" && req.method === "POST") {
       if (!ready) return reply({ error: "Online payment is not set up yet." }, 503);
       return reply(...await checkout(req, env));
+    }
+    const action = { "/api/event": count, "/api/subscribe": subscribe }[path];
+    if (action && req.method === "POST") {
+      // only the shop's own pages may write
+      if (!headers["Access-Control-Allow-Origin"] || !env.DB) return reply({ error: "Not allowed." }, 403);
+      const data = await req.json().catch(() => null);
+      return reply(...await action(data, env));
     }
     return reply({ error: "Not found" }, 404);
   },
