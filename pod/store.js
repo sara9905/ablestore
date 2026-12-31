@@ -75,6 +75,13 @@
     }
   };
 
+  const slides = $("#slides"), dots = [...document.querySelectorAll("[data-slide]")];
+  const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
+  const mark = () => dots.forEach((d, n) => d.setAttribute("aria-current", n === current()));
+  dots.forEach((d, n) => { d.onclick = () => slides.scrollTo({ left: n * slides.clientWidth }); });
+  slides.addEventListener("scroll", mark, { passive: true });
+  mark();
+
   draw();
   fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS").then(r => r.json()).then(d => {
     if (!online && d.rates && d.rates.ILS) { rate = d.rates.ILS; draw(); }

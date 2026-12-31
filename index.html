@@ -9,16 +9,15 @@
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/store.css"></head><body>
 <a class="skip" href="#shirts">Skip to the shirts</a>
-<div class="bar"><div class="wrap top"><a class="brand" href="/">Ya3ni<span lang="ar" dir="rtl">يعني</span></a>
-<nav aria-label="Main"><a href="#shirts">Shirts</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+<div class="bar"><div class="wrap top"><nav aria-label="Main"><a href="#shirts">Shop</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+<a class="brand" href="/">Ya3ni<span lang="ar" dir="rtl">يعني</span></a>
 <button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
-<section class="hero wrap">
-<div><h1>Arabic words you already say.</h1>
-<p class="lead">Six tees for anyone who grew up hearing these at home, and the friends who picked them up.</p>
-<p><a class="cta" href="#shirts">Shop the six</a></p>
-<ul class="facts"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul></div>
-<div class="stack" aria-hidden="true"><img src="img/maalesh.jpg" alt=""><img src="img/habibi.jpg" alt=""><img src="img/yalla.jpg" alt=""></div>
-</section>
+<section class="slider" aria-label="Featured shirts"><div class="slides" id="slides">
+<div class="slide navy"><div class="wrap"><div><p class="kicker">Arabic words you already say</p><h1 class="big">Yalla.</h1><p>We were leaving an hour ago.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-yalla.webp" alt="Yalla written in Arabic"></div></div>
+<div class="slide forest"><div class="wrap"><div><p class="kicker">Arabic words you already say</p><h2 class="big">Maalesh.</h2><p>It is fine. It is not fine.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-maalesh.webp" alt="Maalesh written in Arabic"></div></div>
+<div class="slide black"><div class="wrap"><div><p class="kicker">Arabic words you already say</p><h2 class="big">Habibi.</h2><p>Also for the parking guy.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-habibi.webp" alt="Habibi written in Arabic"></div></div>
+</div><div class="dots"><button type="button" data-slide="0" aria-label="Show slide 1"></button><button type="button" data-slide="1" aria-label="Show slide 2"></button><button type="button" data-slide="2" aria-label="Show slide 3"></button></div></section>
+<ul class="facts wrap"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul>
 <section class="wrap" id="shirts"><h2 class="title">The shirts</h2>
 <p>Prices in US dollars, charged in Israeli shekels at the day's rate.</p>
 <div class="grid">
@@ -78,6 +77,10 @@
 <p id="note" role="status">We reply with a payment link. Nothing is printed until you pay.</p>
 </form>
 </dialog>
-<footer><p>Made to order. <a href="mailto:hello@getablestore.com">hello@getablestore.com</a> &middot; <a href="/policies/">Shipping, returns and privacy</a></p></footer>
+<footer><div class="wrap foot">
+<div><h2>About Ya3ni</h2><p>Tees with the Arabic words you say every day, explained honestly in English. Printed when you order.</p></div>
+<div><h2>Help</h2><p><a href="#faq">Questions</a><br><a href="/policies/">Shipping, returns and privacy</a></p></div>
+<div><h2>Contact</h2><p><a href="mailto:hello@getablestore.com">hello@getablestore.com</a></p></div>
+</div></footer>
 <script>window.STORE={"api": "https://ablestore-api.dana-sara9905.workers.dev", "email": "hello@getablestore.com"}</script><script src="/store.js"></script>
 </body></html>
