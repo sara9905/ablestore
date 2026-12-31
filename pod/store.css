@@ -51,7 +51,15 @@ footer{margin-top:64px;border-top:1px solid var(--line);color:var(--soft)}
 .filters button{background:#fff;color:var(--ink);border-color:var(--line);padding:6px 14px;border-radius:999px;font-weight:600}
 .filters button[aria-pressed="true"]{background:var(--ink);color:#fff}.filters input{width:auto;flex:1 1 200px;margin:0;border-radius:999px}
 #found{color:var(--soft);margin:12px 0 0}
-.page{display:block;max-width:760px;margin:auto;padding:8px 20px 48px}.page h1{font-size:clamp(36px,7vw,56px);margin:16px 0}.page .title{margin-top:32px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:center}th,td{border:1px solid var(--line);padding:10px 8px}thead th{background:#f9fafb;font-size:14px}
-.cta.dark{background:var(--ink);color:#fff}a[aria-current="page"]{text-decoration:underline}
+.page{display:block;max-width:720px;margin:auto;padding:32px 20px 56px;text-align:center}.page h1{font-size:clamp(36px,7vw,56px);margin:0}
+.page .title{margin-top:40px}.intro,.note{color:var(--soft)}.note{font-size:14px}
+.diagram{display:block;width:min(260px,70%);margin:24px auto}
+.chart{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0000000f}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:13px 6px;border-bottom:1px solid var(--line)}
+thead th{background:var(--ink);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #ffffff26}
+tbody th{font-weight:800;background:#f9fafb}tbody tr:nth-child(even) td{background:#f9fafb}tbody tr:hover td,tbody tr:hover th{background:#fdf1ec}
+tbody tr:last-child>*{border-bottom:0}td:nth-child(4),thead tr:first-child th:last-child{border-left:1px solid var(--line)}
+.how{display:inline-block;text-align:left;padding-left:20px;margin:0}
+.cta.dark{background:var(--ink);color:#fff;border-radius:999px}a[aria-current="page"]{text-decoration:underline}
 @media (max-width:760px){nav{display:flex;grid-row:2;grid-column:1/-1;justify-content:center;flex-wrap:wrap;gap:20px}}
