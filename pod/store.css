@@ -45,9 +45,13 @@ dialog::backdrop{background:#0008}
 #lines button{padding:4px 10px;background:#fff;color:inherit}
 footer{margin-top:64px;border-top:1px solid var(--line);color:var(--soft)}
 .foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}footer h2{color:var(--ink)}
-@media (max-width:760px){nav{display:none}.bar .wrap{grid-template-columns:auto 1fr}.cols,.steps,.foot{grid-template-columns:1fr}
+@media (max-width:760px){.bar .wrap{grid-template-columns:auto 1fr}.brand{grid-row:1;grid-column:1}#open{grid-row:1;grid-column:2}.cols,.steps,.foot{grid-template-columns:1fr}
 .slide .wrap{grid-template-columns:1fr;text-align:center;min-height:0}.slide img{max-height:190px;grid-row:1}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
 .filters button{background:#fff;color:var(--ink);border-color:var(--line);padding:6px 14px;border-radius:999px;font-weight:600}
 .filters button[aria-pressed="true"]{background:var(--ink);color:#fff}.filters input{width:auto;flex:1 1 200px;margin:0;border-radius:999px}
 #found{color:var(--soft);margin:12px 0 0}
+.page{display:block;max-width:760px;margin:auto;padding:8px 20px 48px}.page h1{font-size:clamp(36px,7vw,56px);margin:16px 0}.page .title{margin-top:32px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:center}th,td{border:1px solid var(--line);padding:10px 8px}thead th{background:#f9fafb;font-size:14px}
+.cta.dark{background:var(--ink);color:#fff}a[aria-current="page"]{text-decoration:underline}
+@media (max-width:760px){nav{display:flex;grid-row:2;grid-column:1/-1;justify-content:center;flex-wrap:wrap;gap:20px}}

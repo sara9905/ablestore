@@ -72,9 +72,11 @@ def simple(title, body):
     f'<p><a href="/">Back to {NAME}</a></p><script>localStorage.removeItem("cart")</script>'))
 (OUT / "404.html").write_text(simple("Page not found", f'<p>This page is gone. <a href="/">Go to {NAME}</a></p>'))
 (OUT / "policies" / "index.html").write_text((ROOT / "policies.html").read_text().replace("{name}", NAME).replace("{email}", html.escape(EMAIL)))
+(OUT / "size").mkdir(exist_ok=True)
+(OUT / "size" / "index.html").write_text((ROOT / "size.html").read_text().replace("{name}", NAME).replace("{email}", html.escape(EMAIL)))
 (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /pod/\nSitemap: https://getablestore.com/sitemap.xml\n")
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    '<url><loc>https://getablestore.com/</loc></url><url><loc>https://getablestore.com/policies/</loc></url></urlset>\n')
+    '<url><loc>https://getablestore.com/</loc></url><url><loc>https://getablestore.com/size/</loc></url><url><loc>https://getablestore.com/policies/</loc></url></urlset>\n')
 # Retire the old site's service worker in returning visitors' browsers.
 (OUT / "sw.js").write_text("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));\n")
