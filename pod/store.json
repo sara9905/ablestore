@@ -1,0 +1,48 @@
+{
+  "name": "Ya3ni",
+  "contact_email": "",
+  "products": [
+    {
+      "slug": "yalla",
+      "title": "Yalla Tee",
+      "description": "Yalla: we were leaving an hour ago.",
+      "price": 28,
+      "payment_link": ""
+    },
+    {
+      "slug": "maalesh",
+      "title": "Maalesh Tee",
+      "description": "Maalesh: it is fine. It is not fine.",
+      "price": 28,
+      "payment_link": ""
+    },
+    {
+      "slug": "khalas",
+      "title": "Khalas Tee",
+      "description": "Khalas: end of discussion.",
+      "price": 28,
+      "payment_link": ""
+    },
+    {
+      "slug": "yaani",
+      "title": "Ya3ni Tee",
+      "description": "Ya3ni: I know what I mean.",
+      "price": 28,
+      "payment_link": ""
+    },
+    {
+      "slug": "sahtein",
+      "title": "Sahtein Tee",
+      "description": "Sahtein: now eat one more plate.",
+      "price": 28,
+      "payment_link": ""
+    },
+    {
+      "slug": "habibi",
+      "title": "Habibi Tee",
+      "description": "Habibi: also for the parking guy.",
+      "price": 28,
+      "payment_link": ""
+    }
+  ]
+}
