@@ -81,3 +81,12 @@ def simple(title, body):
 (OUT / "sw.js").write_text("self.addEventListener('install',()=>self.skipWaiting());\n"
     "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));\n")
 print("built", OUT / "index.html")
+
+# Version the stylesheet and script links so browsers never pair a new page with an old file.
+import hashlib
+versions = {f: hashlib.sha256((OUT / f).read_bytes()).hexdigest()[:8] for f in ("store.css", "store.js")}
+for page in ("index.html", "size/index.html", "thanks/index.html", "404.html", "policies/index.html"):
+    text = (OUT / page).read_text()
+    for name, v in versions.items():
+        text = text.replace(f'"/{name}"', f'"/{name}?v={v}"')
+    (OUT / page).write_text(text)
