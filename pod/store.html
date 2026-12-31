@@ -13,13 +13,16 @@
 <a class="brand" href="/">{name}</a>
 <button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
 <section class="slider" aria-label="Featured shirts"><div class="slides" id="slides">
-<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
-<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
-<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
+<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
+<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
+<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop all {count}</a></div><img src="img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
 </div><div class="dots"><button type="button" data-slide="0" aria-label="Show slide 1"></button><button type="button" data-slide="1" aria-label="Show slide 2"></button><button type="button" data-slide="2" aria-label="Show slide 3"></button></div></section>
 <ul class="facts wrap"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul>
 <section class="wrap" id="shirts"><h2 class="title">The shirts</h2>
 <p>Prices in US dollars, charged in Israeli shekels at the day's rate.</p>
+<div class="filters" role="group" aria-label="Filter shirts"><button type="button" data-filter="" aria-pressed="true">All {count}</button>{chips}
+<input type="search" id="search" placeholder="Search: coffee, nap, cat..." aria-label="Search shirts"></div>
+<p id="found" role="status"></p>
 <div class="grid">
 {cards}
 </div></section>

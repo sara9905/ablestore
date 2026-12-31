@@ -5,11 +5,17 @@ import { EmailMessage } from "cloudflare:email";
 
 const SITE = "https://getablestore.com";
 const PRICE = 28;
-const ADULT = ["S", "M", "L", "XL", "2XL", "3XL"];
-const PRODUCTS = {
-  offline: ["Offline Tee", ADULT], leftearly: ["Left Early Tee", ADULT], airplane: ["Airplane Mode Club Tee", ADULT.slice(1)],
-  softlife: ["Soft Life Tee", ADULT], outofoffice: ["Out of Office Tee", ADULT], overthinking: ["Overthinking Team Tee", ADULT],
-};
+// slug -> [title, sizes], published by build_store.py, so new designs need no worker update.
+let shelf = null;
+async function products() {
+  if (shelf && Date.now() - shelf.at < 600e3) return shelf.list;
+  try {
+    const res = await fetch(`${SITE}/catalog.json`);
+    const list = await res.json();
+    if (res.ok && Object.keys(list).length) shelf = { list, at: Date.now() };
+  } catch (e) { console.log("catalog failed", e?.message); }
+  return shelf?.list ?? null;
+}
 const STATES = new Set("AL AK AZ AR CA CO CT DC DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
 
 // Shekels per dollar (European Central Bank reference rate), cached for an hour.
@@ -49,11 +55,11 @@ const table = env => env.DB.prepare(
   "CREATE TABLE IF NOT EXISTS shop_orders (id TEXT PRIMARY KEY, created INTEGER, items TEXT, total REAL, " +
   "customer TEXT, paid INTEGER DEFAULT 0, notified INTEGER DEFAULT 0)").run();
 
-export function readOrder(data) {
+export function readOrder(data, list) {
   const items = [];
   if (!Array.isArray(data?.items) || !data.items.length || data.items.length > 20) return { error: "Your cart is empty." };
   for (const it of data.items) {
-    const p = Object.hasOwn(PRODUCTS, it?.slug) ? PRODUCTS[it.slug] : null;
+    const p = Object.hasOwn(list, it?.slug) ? list[it.slug] : null;
     const qty = Number(it?.qty);
     if (!p || !p[1].includes(it.size) || !Number.isInteger(qty) || qty < 1 || qty > 10) return { error: "Please check your cart." };
     items.push({ name: `${p[0]} (${it.size})`, qty });
@@ -72,7 +78,9 @@ export function readOrder(data) {
 async function checkout(req, env) {
   let data;
   try { data = await req.json(); } catch { return [{ error: "Invalid request." }, 400]; }
-  const o = readOrder(data);
+  const list = await products();
+  if (!list) return [{ error: "The shop is briefly unavailable. Please try again." }, 502];
+  const o = readOrder(data, list);
   if (o.error) return [{ error: o.error }, 400];
   const rate = await usdIls();
   if (!rate) return [{ error: "Could not get today's exchange rate. Please try again." }, 502];

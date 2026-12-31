@@ -6,37 +6,43 @@
       "slug": "offline",
       "title": "Offline Tee",
       "description": "Offline is the new luxury.",
-      "price": 28
+      "price": 28,
+      "category": "Introvert"
     },
     {
       "slug": "leftearly",
       "title": "Left Early Tee",
       "description": "I came. I saw. I left early.",
-      "price": 28
+      "price": 28,
+      "category": "Introvert"
     },
     {
       "slug": "airplane",
       "title": "Airplane Mode Club Tee",
       "description": "Members do not reply.",
-      "price": 28
+      "price": 28,
+      "category": "Rest"
     },
     {
       "slug": "softlife",
       "title": "Soft Life Tee",
       "description": "Soft life, hard deadlines.",
-      "price": 28
+      "price": 28,
+      "category": "Work"
     },
     {
       "slug": "outofoffice",
       "title": "Out of Office Tee",
       "description": "Emotionally, not officially.",
-      "price": 28
+      "price": 28,
+      "category": "Work"
     },
     {
       "slug": "overthinking",
       "title": "Overthinking Team Tee",
       "description": "Training 24/7. No days off.",
-      "price": 28
+      "price": 28,
+      "category": "Overthinking"
     }
   ],
   "api": "https://ablestore-api.dana-sara9905.workers.dev"

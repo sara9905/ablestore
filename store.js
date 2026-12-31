@@ -75,6 +75,21 @@
     }
   };
 
+  let category = "";
+  const cards = [...document.querySelectorAll("article[data-slug]")], chips = [...document.querySelectorAll("[data-filter]")];
+  function filter() {
+    const q = $("#search").value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(a => {
+      a.hidden = !((!category || a.dataset.category === category) && (!q || `${a.textContent.split("$")[0]} ${a.dataset.category}`.toLowerCase().includes(q)));
+      if (!a.hidden) shown++;
+    });
+    $("#found").textContent = shown ? `${shown} shirts` : "Nothing matches. Try another word.";
+  }
+  chips.forEach(c => { c.onclick = () => { category = c.dataset.filter; chips.forEach(x => x.setAttribute("aria-pressed", x === c)); filter(); }; });
+  $("#search").oninput = filter;
+  filter();
+
   const slides = $("#slides"), dots = [...document.querySelectorAll("[data-slide]")];
   const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
   const mark = () => dots.forEach((d, n) => d.setAttribute("aria-current", n === current()));

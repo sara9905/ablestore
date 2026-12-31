@@ -13,38 +13,417 @@
 <a class="brand" href="/">Ablestore</a>
 <button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
 <section class="slider" aria-label="Featured shirts"><div class="slides" id="slides">
-<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
-<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
-<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop the six</a></div><img src="img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
+<div class="slide navy"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h1 class="big">Log off.</h1><p>Offline is the new luxury.</p><a class="cta" href="#shirts">Shop all 100</a></div><img src="img/hero-offline.webp" alt="Print reading: Offline is the new luxury."></div></div>
+<div class="slide black"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Soft life.</h2><p>Hard deadlines.</p><a class="cta" href="#shirts">Shop all 100</a></div><img src="img/hero-softlife.webp" alt="Print reading: Hard deadlines."></div></div>
+<div class="slide forest"><div class="wrap"><div><p class="kicker">Tees for people who need a break</p><h2 class="big">Out of office.</h2><p>Emotionally, at least.</p><a class="cta" href="#shirts">Shop all 100</a></div><img src="img/hero-outofoffice.webp" alt="Print reading: Emotionally, at least."></div></div>
 </div><div class="dots"><button type="button" data-slide="0" aria-label="Show slide 1"></button><button type="button" data-slide="1" aria-label="Show slide 2"></button><button type="button" data-slide="2" aria-label="Show slide 3"></button></div></section>
 <ul class="facts wrap"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul>
 <section class="wrap" id="shirts"><h2 class="title">The shirts</h2>
 <p>Prices in US dollars, charged in Israeli shekels at the day's rate.</p>
+<div class="filters" role="group" aria-label="Filter shirts"><button type="button" data-filter="" aria-pressed="true">All 100</button><button type="button" data-filter="Work" aria-pressed="false">Work</button><button type="button" data-filter="Rest" aria-pressed="false">Rest</button><button type="button" data-filter="Introvert" aria-pressed="false">Introvert</button><button type="button" data-filter="Coffee" aria-pressed="false">Coffee</button><button type="button" data-filter="Snacks" aria-pressed="false">Snacks</button><button type="button" data-filter="Overthinking" aria-pressed="false">Overthinking</button><button type="button" data-filter="Pets" aria-pressed="false">Pets</button><button type="button" data-filter="Fitness" aria-pressed="false">Fitness</button><button type="button" data-filter="Adulting" aria-pressed="false">Adulting</button><button type="button" data-filter="Weekend" aria-pressed="false">Weekend</button>
+<input type="search" id="search" placeholder="Search: coffee, nap, cat..." aria-label="Search shirts"></div>
+<p id="found" role="status"></p>
 <div class="grid">
-<article data-slug="offline" data-title="Offline Tee" data-price="28">
-<img src="img/offline.jpg" alt="Offline Tee: Offline is the new luxury." width="1000" height="1000" loading="lazy">
-<h2>Offline Tee</h2><p>Offline is the new luxury.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="offline" data-title="Offline Tee" data-price="28" data-category="Introvert">
+<img src="img/offline.jpg" alt="Offline Tee: Offline is the new luxury." width="700" height="700" loading="lazy">
+<h3>Offline Tee</h3><p>Offline is the new luxury.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Offline Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
-<article data-slug="leftearly" data-title="Left Early Tee" data-price="28">
-<img src="img/leftearly.jpg" alt="Left Early Tee: I came. I saw. I left early." width="1000" height="1000" loading="lazy">
-<h2>Left Early Tee</h2><p>I came. I saw. I left early.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="leftearly" data-title="Left Early Tee" data-price="28" data-category="Introvert">
+<img src="img/leftearly.jpg" alt="Left Early Tee: I came. I saw. I left early." width="700" height="700" loading="lazy">
+<h3>Left Early Tee</h3><p>I came. I saw. I left early.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Left Early Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
-<article data-slug="airplane" data-title="Airplane Mode Club Tee" data-price="28">
-<img src="img/airplane.jpg" alt="Airplane Mode Club Tee: Members do not reply." width="1000" height="1000" loading="lazy">
-<h2>Airplane Mode Club Tee</h2><p>Members do not reply.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="airplane" data-title="Airplane Mode Club Tee" data-price="28" data-category="Rest">
+<img src="img/airplane.jpg" alt="Airplane Mode Club Tee: Members do not reply." width="700" height="700" loading="lazy">
+<h3>Airplane Mode Club Tee</h3><p>Members do not reply.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Airplane Mode Club Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
-<article data-slug="softlife" data-title="Soft Life Tee" data-price="28">
-<img src="img/softlife.jpg" alt="Soft Life Tee: Soft life, hard deadlines." width="1000" height="1000" loading="lazy">
-<h2>Soft Life Tee</h2><p>Soft life, hard deadlines.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="softlife" data-title="Soft Life Tee" data-price="28" data-category="Work">
+<img src="img/softlife.jpg" alt="Soft Life Tee: Soft life, hard deadlines." width="700" height="700" loading="lazy">
+<h3>Soft Life Tee</h3><p>Soft life, hard deadlines.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Soft Life Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
-<article data-slug="outofoffice" data-title="Out of Office Tee" data-price="28">
-<img src="img/outofoffice.jpg" alt="Out of Office Tee: Emotionally, not officially." width="1000" height="1000" loading="lazy">
-<h2>Out of Office Tee</h2><p>Emotionally, not officially.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="outofoffice" data-title="Out of Office Tee" data-price="28" data-category="Work">
+<img src="img/outofoffice.jpg" alt="Out of Office Tee: Emotionally, not officially." width="700" height="700" loading="lazy">
+<h3>Out of Office Tee</h3><p>Emotionally, not officially.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Out of Office Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
-<article data-slug="overthinking" data-title="Overthinking Team Tee" data-price="28">
-<img src="img/overthinking.jpg" alt="Overthinking Team Tee: Training 24/7. No days off." width="1000" height="1000" loading="lazy">
-<h2>Overthinking Team Tee</h2><p>Training 24/7. No days off.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<article data-slug="overthinking" data-title="Overthinking Team Tee" data-price="28" data-category="Overthinking">
+<img src="img/overthinking.jpg" alt="Overthinking Team Tee: Training 24/7. No days off." width="700" height="700" loading="lazy">
+<h3>Overthinking Team Tee</h3><p>Training 24/7. No days off.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for Overthinking Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="meeting-survivor" data-title="Meeting Survivor Tee" data-price="28" data-category="Work">
+<img src="img/meeting-survivor.jpg" alt="Meeting Survivor Tee: This meeting could have been a nap" width="700" height="700" loading="lazy">
+<h3>Meeting Survivor Tee</h3><p>This meeting could have been a nap</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Meeting Survivor Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="horizontal" data-title="Horizontal Tee" data-price="28" data-category="Rest">
+<img src="img/horizontal.jpg" alt="Horizontal Tee: I am at my best lying down" width="700" height="700" loading="lazy">
+<h3>Horizontal Tee</h3><p>I am at my best lying down</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Horizontal Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="cancelled-plans" data-title="Cancelled Plans Tee" data-price="28" data-category="Introvert">
+<img src="img/cancelled-plans.jpg" alt="Cancelled Plans Tee: My favorite plans are cancelled ones" width="700" height="700" loading="lazy">
+<h3>Cancelled Plans Tee</h3><p>My favorite plans are cancelled ones</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Cancelled Plans Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="coffee-first" data-title="Coffee First Tee" data-price="28" data-category="Coffee">
+<img src="img/coffee-first.jpg" alt="Coffee First Tee: Coffee first questions never" width="700" height="700" loading="lazy">
+<h3>Coffee First Tee</h3><p>Coffee first questions never</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Coffee First Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="fries-loyalty" data-title="Fries Loyalty Tee" data-price="28" data-category="Snacks">
+<img src="img/fries-loyalty.jpg" alt="Fries Loyalty Tee: I am here for the fries" width="700" height="700" loading="lazy">
+<h3>Fries Loyalty Tee</h3><p>I am here for the fries</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Fries Loyalty Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="read-into-it" data-title="Read Into It Tee" data-price="28" data-category="Overthinking">
+<img src="img/read-into-it.jpg" alt="Read Into It Tee: I read into everything" width="700" height="700" loading="lazy">
+<h3>Read Into It Tee</h3><p>I read into everything</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Read Into It Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="dog-first" data-title="Dog First Tee" data-price="28" data-category="Pets">
+<img src="img/dog-first.jpg" alt="Dog First Tee: Sorry i only came to see the dog" width="700" height="700" loading="lazy">
+<h3>Dog First Tee</h3><p>Sorry i only came to see the dog</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Dog First Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="leg-day-later" data-title="Leg Day Later Tee" data-price="28" data-category="Fitness">
+<img src="img/leg-day-later.jpg" alt="Leg Day Later Tee: Leg day is a strong maybe" width="700" height="700" loading="lazy">
+<h3>Leg Day Later Tee</h3><p>Leg day is a strong maybe</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Leg Day Later Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="adult-ish" data-title="Adult Ish Tee" data-price="28" data-category="Adulting">
+<img src="img/adult-ish.jpg" alt="Adult Ish Tee: I would like to speak to an adult above me" width="700" height="700" loading="lazy">
+<h3>Adult Ish Tee</h3><p>I would like to speak to an adult above me</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Adult Ish Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="no-plans" data-title="No Plans Tee" data-price="28" data-category="Weekend">
+<img src="img/no-plans.jpg" alt="No Plans Tee: No plans no pants no problem" width="700" height="700" loading="lazy">
+<h3>No Plans Tee</h3><p>No plans no pants no problem</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for No Plans Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="per-my-last-nap" data-title="Per My Last Nap Tee" data-price="28" data-category="Work">
+<img src="img/per-my-last-nap.jpg" alt="Per My Last Nap Tee: Kindly PER MY LAST NAP" width="700" height="700" loading="lazy">
+<h3>Per My Last Nap Tee</h3><p>Kindly PER MY LAST NAP</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Per My Last Nap Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="professional-napper" data-title="Professional Napper Tee" data-price="28" data-category="Rest">
+<img src="img/professional-napper.jpg" alt="Professional Napper Tee: The Fine Art OF DOING NOTHING" width="700" height="700" loading="lazy">
+<h3>Professional Napper Tee</h3><p>The Fine Art OF DOING NOTHING</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Professional Napper Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="quiet-company" data-title="Quiet Company Tee" data-price="28" data-category="Introvert">
+<img src="img/quiet-company.jpg" alt="Quiet Company Tee: Lovely TO SEE YOU BRIEFLY" width="700" height="700" loading="lazy">
+<h3>Quiet Company Tee</h3><p>Lovely TO SEE YOU BRIEFLY</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Quiet Company Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="iced-always" data-title="Iced Always Tee" data-price="28" data-category="Coffee">
+<img src="img/iced-always.jpg" alt="Iced Always Tee: Iced Coffee IN ANY WEATHER" width="700" height="700" loading="lazy">
+<h3>Iced Always Tee</h3><p>Iced Coffee IN ANY WEATHER</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Iced Always Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="girl-dinner" data-title="Girl Dinner Tee" data-price="28" data-category="Snacks">
+<img src="img/girl-dinner.jpg" alt="Girl Dinner Tee: Dinner IS CHEESE AND CRACKERS" width="700" height="700" loading="lazy">
+<h3>Girl Dinner Tee</h3><p>Dinner IS CHEESE AND CRACKERS</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Girl Dinner Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="rehearsed" data-title="Rehearsed Tee" data-price="28" data-category="Overthinking">
+<img src="img/rehearsed.jpg" alt="Rehearsed Tee: I Rehearsed THIS CONVERSATION TWICE" width="700" height="700" loading="lazy">
+<h3>Rehearsed Tee</h3><p>I Rehearsed THIS CONVERSATION TWICE</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Rehearsed Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="cat-staff" data-title="Cat Staff Tee" data-price="28" data-category="Pets">
+<img src="img/cat-staff.jpg" alt="Cat Staff Tee: Employed FULL TIME BY MY CAT" width="700" height="700" loading="lazy">
+<h3>Cat Staff Tee</h3><p>Employed FULL TIME BY MY CAT</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Cat Staff Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="hot-girl-stroll" data-title="Hot Girl Stroll Tee" data-price="28" data-category="Fitness">
+<img src="img/hot-girl-stroll.jpg" alt="Hot Girl Stroll Tee: A Gentle LITTLE STROLL" width="700" height="700" loading="lazy">
+<h3>Hot Girl Stroll Tee</h3><p>A Gentle LITTLE STROLL</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Hot Girl Stroll Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="tax-season" data-title="Tax Season Tee" data-price="28" data-category="Adulting">
+<img src="img/tax-season.jpg" alt="Tax Season Tee: Romanticizing MY LAUNDRY" width="700" height="700" loading="lazy">
+<h3>Tax Season Tee</h3><p>Romanticizing MY LAUNDRY</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Tax Season Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="weekend-edition" data-title="Weekend Edition Tee" data-price="28" data-category="Weekend">
+<img src="img/weekend-edition.jpg" alt="Weekend Edition Tee: The Weekend EDITION OF ME" width="700" height="700" loading="lazy">
+<h3>Weekend Edition Tee</h3><p>The Weekend EDITION OF ME</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Weekend Edition Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="reply-all" data-title="Reply All Tee" data-price="28" data-category="Work">
+<img src="img/reply-all.jpg" alt="Reply All Tee: reply all regret all" width="700" height="700" loading="lazy">
+<h3>Reply All Tee</h3><p>reply all regret all</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Reply All Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="nap-queen-era" data-title="Nap Queen Era Tee" data-price="28" data-category="Rest">
+<img src="img/nap-queen-era.jpg" alt="Nap Queen Era Tee: in my napping era" width="700" height="700" loading="lazy">
+<h3>Nap Queen Era Tee</h3><p>in my napping era</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Nap Queen Era Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="stay-home" data-title="Stay Home Tee" data-price="28" data-category="Introvert">
+<img src="img/stay-home.jpg" alt="Stay Home Tee: staying in is going out" width="700" height="700" loading="lazy">
+<h3>Stay Home Tee</h3><p>staying in is going out</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Stay Home Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="oat-milk-opinions" data-title="Oat Milk Opinions Tee" data-price="28" data-category="Coffee">
+<img src="img/oat-milk-opinions.jpg" alt="Oat Milk Opinions Tee: oat milk and opinions" width="700" height="700" loading="lazy">
+<h3>Oat Milk Opinions Tee</h3><p>oat milk and opinions</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Oat Milk Opinions Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="snack-friend" data-title="Snack Friend Tee" data-price="28" data-category="Snacks">
+<img src="img/snack-friend.jpg" alt="Snack Friend Tee: snacks before facts" width="700" height="700" loading="lazy">
+<h3>Snack Friend Tee</h3><p>snacks before facts</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Snack Friend Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="its-fine" data-title="Its Fine Tee" data-price="28" data-category="Overthinking">
+<img src="img/its-fine.jpg" alt="Its Fine Tee: it&#x27;s fine probably" width="700" height="700" loading="lazy">
+<h3>Its Fine Tee</h3><p>it&#x27;s fine probably</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Its Fine Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="dog-walks" data-title="Dog Walks Tee" data-price="28" data-category="Pets">
+<img src="img/dog-walks.jpg" alt="Dog Walks Tee: walk club for two" width="700" height="700" loading="lazy">
+<h3>Dog Walks Tee</h3><p>walk club for two</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Dog Walks Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="pilates-maybe" data-title="Pilates Maybe Tee" data-price="28" data-category="Fitness">
+<img src="img/pilates-maybe.jpg" alt="Pilates Maybe Tee: stretching the truth" width="700" height="700" loading="lazy">
+<h3>Pilates Maybe Tee</h3><p>stretching the truth</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Pilates Maybe Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="plant-parent" data-title="Plant Parent Tee" data-price="28" data-category="Adulting">
+<img src="img/plant-parent.jpg" alt="Plant Parent Tee: plant parent on probation" width="700" height="700" loading="lazy">
+<h3>Plant Parent Tee</h3><p>plant parent on probation</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Plant Parent Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="friday-feeling" data-title="Friday Feeling Tee" data-price="28" data-category="Weekend">
+<img src="img/friday-feeling.jpg" alt="Friday Feeling Tee: friday on my mind" width="700" height="700" loading="lazy">
+<h3>Friday Feeling Tee</h3><p>friday on my mind</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Friday Feeling Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="muted-team" data-title="Muted Team Tee" data-price="28" data-category="Work">
+<img src="img/muted-team.jpg" alt="Muted Team Tee: Professionally muted since monday" width="700" height="700" loading="lazy">
+<h3>Muted Team Tee</h3><p>Professionally muted since monday</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Muted Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="nap-team" data-title="Nap Team Tee" data-price="28" data-category="Rest">
+<img src="img/nap-team.jpg" alt="Nap Team Tee: All state nap championship" width="700" height="700" loading="lazy">
+<h3>Nap Team Tee</h3><p>All state nap championship</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Nap Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="indoor-team" data-title="Indoor Team Tee" data-price="28" data-category="Introvert">
+<img src="img/indoor-team.jpg" alt="Indoor Team Tee: Varsity indoors undefeated" width="700" height="700" loading="lazy">
+<h3>Indoor Team Tee</h3><p>Varsity indoors undefeated</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Indoor Team Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="espresso-team" data-title="Espresso Team Tee" data-price="28" data-category="Coffee">
+<img src="img/espresso-team.jpg" alt="Espresso Team Tee: Double shot jog? i meant latte" width="700" height="700" loading="lazy">
+<h3>Espresso Team Tee</h3><p>Double shot jog? i meant latte</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Espresso Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="snack-squad" data-title="Snack Squad Tee" data-price="28" data-category="Snacks">
+<img src="img/snack-squad.jpg" alt="Snack Squad Tee: Official snack inspector" width="700" height="700" loading="lazy">
+<h3>Snack Squad Tee</h3><p>Official snack inspector</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Snack Squad Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="what-if" data-title="What If Tee" data-price="28" data-category="Overthinking">
+<img src="img/what-if.jpg" alt="What If Tee: Department of what if hmm open all night" width="700" height="700" loading="lazy">
+<h3>What If Tee</h3><p>Department of what if hmm open all night</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for What If Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="cat-team" data-title="Cat Team Tee" data-price="28" data-category="Pets">
+<img src="img/cat-team.jpg" alt="Cat Team Tee: Head coach meow nobody listens" width="700" height="700" loading="lazy">
+<h3>Cat Team Tee</h3><p>Head coach meow nobody listens</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Cat Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="rest-day-team" data-title="Rest Day Team Tee" data-price="28" data-category="Fitness">
+<img src="img/rest-day-team.jpg" alt="Rest Day Team Tee: University of rest day every day" width="700" height="700" loading="lazy">
+<h3>Rest Day Team Tee</h3><p>University of rest day every day</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Rest Day Team Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="bills-team" data-title="Bills Team Tee" data-price="28" data-category="Adulting">
+<img src="img/bills-team.jpg" alt="Bills Team Tee: Member of the bills paid late league" width="700" height="700" loading="lazy">
+<h3>Bills Team Tee</h3><p>Member of the bills paid late league</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Bills Team Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="saturday-team" data-title="Saturday Team Tee" data-price="28" data-category="Weekend">
+<img src="img/saturday-team.jpg" alt="Saturday Team Tee: Saturday off duty club" width="700" height="700" loading="lazy">
+<h3>Saturday Team Tee</h3><p>Saturday off duty club</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Saturday Team Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="inbox-zero-hope" data-title="Inbox Zero Hope Tee" data-price="28" data-category="Work">
+<img src="img/inbox-zero-hope.jpg" alt="Inbox Zero Hope Tee: Inbox zero society 0? still hoping" width="700" height="700" loading="lazy">
+<h3>Inbox Zero Hope Tee</h3><p>Inbox zero society 0? still hoping</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Inbox Zero Hope Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="early-bedtime" data-title="Early Bedtime Tee" data-price="28" data-category="Rest">
+<img src="img/early-bedtime.jpg" alt="Early Bedtime Tee: Early bedtime club 9pm no exceptions" width="700" height="700" loading="lazy">
+<h3>Early Bedtime Tee</h3><p>Early bedtime club 9pm no exceptions</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Early Bedtime Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="small-talk" data-title="Small Talk Tee" data-price="28" data-category="Introvert">
+<img src="img/small-talk.jpg" alt="Small Talk Tee: No small talk hi. bye." width="700" height="700" loading="lazy">
+<h3>Small Talk Tee</h3><p>No small talk hi. bye.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Small Talk Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="second-cup" data-title="Second Cup Tee" data-price="28" data-category="Coffee">
+<img src="img/second-cup.jpg" alt="Second Cup Tee: SECOND CUP SOCIETY No. 2 THE FIRST WAS PRACTICE" width="700" height="700" loading="lazy">
+<h3>Second Cup Tee</h3><p>SECOND CUP SOCIETY No. 2 THE FIRST WAS PRACTICE</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Second Cup Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="pickle-fan" data-title="Pickle Fan Tee" data-price="28" data-category="Snacks">
+<img src="img/pickle-fan.jpg" alt="Pickle Fan Tee: Pickle appreciation dept. yum extra on the side" width="700" height="700" loading="lazy">
+<h3>Pickle Fan Tee</h3><p>Pickle appreciation dept. yum extra on the side</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Pickle Fan Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="before-sleep" data-title="Before Sleep Tee" data-price="28" data-category="Overthinking">
+<img src="img/before-sleep.jpg" alt="Before Sleep Tee: 3 a.m.: replay 2014, plan a speech, sleep." width="700" height="700" loading="lazy">
+<h3>Before Sleep Tee</h3><p>3 a.m.: replay 2014, plan a speech, sleep.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Before Sleep Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="treat-dealer" data-title="Treat Dealer Tee" data-price="28" data-category="Pets">
+<img src="img/treat-dealer.jpg" alt="Treat Dealer Tee: Licensed treat dealer sit. good human" width="700" height="700" loading="lazy">
+<h3>Treat Dealer Tee</h3><p>Licensed treat dealer sit. good human</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Treat Dealer Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="walking-club" data-title="Walking Club Tee" data-price="28" data-category="Fitness">
+<img src="img/walking-club.jpg" alt="Walking Club Tee: Slow running club 0.5k we finished" width="700" height="700" loading="lazy">
+<h3>Walking Club Tee</h3><p>Slow running club 0.5k we finished</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Walking Club Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="new-sponge" data-title="New Sponge Tee" data-price="28" data-category="Adulting">
+<img src="img/new-sponge.jpg" alt="New Sponge Tee: Homeowner of feelings wow a new sponge" width="700" height="700" loading="lazy">
+<h3>New Sponge Tee</h3><p>Homeowner of feelings wow a new sponge</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for New Sponge Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="sunday-scaries" data-title="Sunday Scaries Tee" data-price="28" data-category="Weekend">
+<img src="img/sunday-scaries.jpg" alt="Sunday Scaries Tee: Sunday scaries support sos monday is a rumor" width="700" height="700" loading="lazy">
+<h3>Sunday Scaries Tee</h3><p>Sunday scaries support sos monday is a rumor</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Sunday Scaries Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="productive-day" data-title="Productive Day Tee" data-price="28" data-category="Work">
+<img src="img/productive-day.jpg" alt="Productive Day Tee: Workday: open laptop, drink coffee, do the thing." width="700" height="700" loading="lazy">
+<h3>Productive Day Tee</h3><p>Workday: open laptop, drink coffee, do the thing.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Productive Day Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="sunday-plan" data-title="Sunday Plan Tee" data-price="28" data-category="Rest">
+<img src="img/sunday-plan.jpg" alt="Sunday Plan Tee: Sunday: wake up, snack, go back to bed." width="700" height="700" loading="lazy">
+<h3>Sunday Plan Tee</h3><p>Sunday: wake up, snack, go back to bed.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Sunday Plan Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="party-plan" data-title="Party Plan Tee" data-price="28" data-category="Introvert">
+<img src="img/party-plan.jpg" alt="Party Plan Tee: At the party: find the dog, eat the dip, leave quietly." width="700" height="700" loading="lazy">
+<h3>Party Plan Tee</h3><p>At the party: find the dog, eat the dip, leave quietly.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Party Plan Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="morning-order" data-title="Morning Order Tee" data-price="28" data-category="Coffee">
+<img src="img/morning-order.jpg" alt="Morning Order Tee: Morning: coffee, more coffee, personality." width="700" height="700" loading="lazy">
+<h3>Morning Order Tee</h3><p>Morning: coffee, more coffee, personality.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Morning Order Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="grocery-run" data-title="Grocery Run Tee" data-price="28" data-category="Snacks">
+<img src="img/grocery-run.jpg" alt="Grocery Run Tee: Groceries: vegetables, good intentions, cookies." width="700" height="700" loading="lazy">
+<h3>Grocery Run Tee</h3><p>Groceries: vegetables, good intentions, cookies.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Grocery Run Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="double-text" data-title="Double Text Tee" data-price="28" data-category="Overthinking">
+<img src="img/double-text.jpg" alt="Double Text Tee: double text (noun): an act of bravery followed by deep regret." width="700" height="700" loading="lazy">
+<h3>Double Text Tee</h3><p>double text (noun): an act of bravery followed by deep regret.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Double Text Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="dog-mom-day" data-title="Dog Mom Day Tee" data-price="28" data-category="Pets">
+<img src="img/dog-mom-day.jpg" alt="Dog Mom Day Tee: Today: walk dog, feed dog, tell dog everything." width="700" height="700" loading="lazy">
+<h3>Dog Mom Day Tee</h3><p>Today: walk dog, feed dog, tell dog everything.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Dog Mom Day Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="gym-plan" data-title="Gym Plan Tee" data-price="28" data-category="Fitness">
+<img src="img/gym-plan.jpg" alt="Gym Plan Tee: Gym: buy outfit, take photo, work out." width="700" height="700" loading="lazy">
+<h3>Gym Plan Tee</h3><p>Gym: buy outfit, take photo, work out.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Gym Plan Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="life-admin" data-title="Life Admin Tee" data-price="28" data-category="Adulting">
+<img src="img/life-admin.jpg" alt="Life Admin Tee: Life admin: make list, admire list, ignore list." width="700" height="700" loading="lazy">
+<h3>Life Admin Tee</h3><p>Life admin: make list, admire list, ignore list.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Life Admin Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="lake-days" data-title="Lake Days Tee" data-price="28" data-category="Weekend">
+<img src="img/lake-days.jpg" alt="Lake Days Tee: lake days wet hair" width="700" height="700" loading="lazy">
+<h3>Lake Days Tee</h3><p>lake days wet hair</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Lake Days Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="circle-back" data-title="Circle Back Tee" data-price="28" data-category="Work">
+<img src="img/circle-back.jpg" alt="Circle Back Tee: circle back (verb): to hope everyone forgets this ever happened." width="700" height="700" loading="lazy">
+<h3>Circle Back Tee</h3><p>circle back (verb): to hope everyone forgets this ever happened.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Circle Back Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="bedrot" data-title="Bedrot Tee" data-price="28" data-category="Rest">
+<img src="img/bedrot.jpg" alt="Bedrot Tee: recharging (noun): lying very still and calling it self care." width="700" height="700" loading="lazy">
+<h3>Bedrot Tee</h3><p>recharging (noun): lying very still and calling it self care.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Bedrot Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="social-battery" data-title="Social Battery Tee" data-price="28" data-category="Introvert">
+<img src="img/social-battery.jpg" alt="Social Battery Tee: social battery (noun): a small thing that dies right after hello." width="700" height="700" loading="lazy">
+<h3>Social Battery Tee</h3><p>social battery (noun): a small thing that dies right after hello.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Social Battery Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="pre-coffee" data-title="Pre Coffee Tee" data-price="28" data-category="Coffee">
+<img src="img/pre-coffee.jpg" alt="Pre Coffee Tee: pre-coffee (adjective): awake in body only." width="700" height="700" loading="lazy">
+<h3>Pre Coffee Tee</h3><p>pre-coffee (adjective): awake in body only.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Pre Coffee Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="second-dinner" data-title="Second Dinner Tee" data-price="28" data-category="Snacks">
+<img src="img/second-dinner.jpg" alt="Second Dinner Tee: second dinner (noun): a meal that does not count if eaten standing up." width="700" height="700" loading="lazy">
+<h3>Second Dinner Tee</h3><p>second dinner (noun): a meal that does not count if eaten standing up.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Second Dinner Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="breathe" data-title="Breathe Tee" data-price="28" data-category="Overthinking">
+<img src="img/breathe.jpg" alt="Breathe Tee: breathe out it was one email" width="700" height="700" loading="lazy">
+<h3>Breathe Tee</h3><p>breathe out it was one email</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Breathe Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="zoomies" data-title="Zoomies Tee" data-price="28" data-category="Pets">
+<img src="img/zoomies.jpg" alt="Zoomies Tee: zoomies (noun): sudden joy at full speed, usually indoors." width="700" height="700" loading="lazy">
+<h3>Zoomies Tee</h3><p>zoomies (noun): sudden joy at full speed, usually indoors.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Zoomies Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="cardio" data-title="Cardio Tee" data-price="28" data-category="Fitness">
+<img src="img/cardio.jpg" alt="Cardio Tee: cardio (noun): running to the door when the food arrives." width="700" height="700" loading="lazy">
+<h3>Cardio Tee</h3><p>cardio (noun): running to the door when the food arrives.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Cardio Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="errand" data-title="Errand Tee" data-price="28" data-category="Adulting">
+<img src="img/errand.jpg" alt="Errand Tee: errand (noun): a tiny quest that eats the whole day." width="700" height="700" loading="lazy">
+<h3>Errand Tee</h3><p>errand (noun): a tiny quest that eats the whole day.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Errand Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="unreachable" data-title="Unreachable Tee" data-price="28" data-category="Weekend">
+<img src="img/unreachable.jpg" alt="Unreachable Tee: Hello, my status is unreachable." width="700" height="700" loading="lazy">
+<h3>Unreachable Tee</h3><p>Hello, my status is unreachable.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Unreachable Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="five-oclock" data-title="Five Oclock Tee" data-price="28" data-category="Work">
+<img src="img/five-oclock.jpg" alt="Five Oclock Tee: clocked out in my heart" width="700" height="700" loading="lazy">
+<h3>Five Oclock Tee</h3><p>clocked out in my heart</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Five Oclock Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="slow-mornings" data-title="Slow Mornings Tee" data-price="28" data-category="Rest">
+<img src="img/slow-mornings.jpg" alt="Slow Mornings Tee: slow mornings no alarms" width="700" height="700" loading="lazy">
+<h3>Slow Mornings Tee</h3><p>slow mornings no alarms</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Slow Mornings Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="irish-goodbye" data-title="Irish Goodbye Tee" data-price="28" data-category="Introvert">
+<img src="img/irish-goodbye.jpg" alt="Irish Goodbye Tee: i was here briefly" width="700" height="700" loading="lazy">
+<h3>Irish Goodbye Tee</h3><p>i was here briefly</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Irish Goodbye Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="treat-myself" data-title="Treat Myself Tee" data-price="28" data-category="Coffee">
+<img src="img/treat-myself.jpg" alt="Treat Myself Tee: little treat big feelings" width="700" height="700" loading="lazy">
+<h3>Treat Myself Tee</h3><p>little treat big feelings</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Treat Myself Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="peach-season" data-title="Peach Season Tee" data-price="28" data-category="Snacks">
+<img src="img/peach-season.jpg" alt="Peach Season Tee: peach season sticky hands" width="700" height="700" loading="lazy">
+<h3>Peach Season Tee</h3><p>peach season sticky hands</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Peach Season Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="spiraling-politely" data-title="Spiraling Politely Tee" data-price="28" data-category="Overthinking">
+<img src="img/spiraling-politely.jpg" alt="Spiraling Politely Tee: Hello, my status is spiraling politely." width="700" height="700" loading="lazy">
+<h3>Spiraling Politely Tee</h3><p>Hello, my status is spiraling politely.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Spiraling Politely Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="golden-hour-walk" data-title="Golden Hour Walk Tee" data-price="28" data-category="Pets">
+<img src="img/golden-hour-walk.jpg" alt="Golden Hour Walk Tee: good boy golden hour" width="700" height="700" loading="lazy">
+<h3>Golden Hour Walk Tee</h3><p>good boy golden hour</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Golden Hour Walk Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="outside-time" data-title="Outside Time Tee" data-price="28" data-category="Fitness">
+<img src="img/outside-time.jpg" alt="Outside Time Tee: touching sky brb" width="700" height="700" loading="lazy">
+<h3>Outside Time Tee</h3><p>touching sky brb</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Outside Time Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="doing-my-best" data-title="Doing My Best Tee" data-price="28" data-category="Adulting">
+<img src="img/doing-my-best.jpg" alt="Doing My Best Tee: Hello, my status is doing my best." width="700" height="700" loading="lazy">
+<h3>Doing My Best Tee</h3><p>Hello, my status is doing my best.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Doing My Best Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="brunch" data-title="Brunch Tee" data-price="28" data-category="Weekend">
+<img src="img/brunch.jpg" alt="Brunch Tee: Brunch, then a lie down." width="700" height="700" loading="lazy">
+<h3>Brunch Tee</h3><p>Brunch, then a lie down.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Brunch Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="buffering-status" data-title="Buffering Status Tee" data-price="28" data-category="Work">
+<img src="img/buffering-status.jpg" alt="Buffering Status Tee: Hello, my status is buffering." width="700" height="700" loading="lazy">
+<h3>Buffering Status Tee</h3><p>Hello, my status is buffering.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Buffering Status Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="low-battery" data-title="Low Battery Tee" data-price="28" data-category="Rest">
+<img src="img/low-battery.jpg" alt="Low Battery Tee: Hello, my status is on 2%." width="700" height="700" loading="lazy">
+<h3>Low Battery Tee</h3><p>Hello, my status is on 2%.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Low Battery Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="out-of-words" data-title="Out Of Words Tee" data-price="28" data-category="Introvert">
+<img src="img/out-of-words.jpg" alt="Out Of Words Tee: Hello, my status is out of words." width="700" height="700" loading="lazy">
+<h3>Out Of Words Tee</h3><p>Hello, my status is out of words.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Out Of Words Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="brewing" data-title="Brewing Tee" data-price="28" data-category="Coffee">
+<img src="img/brewing.jpg" alt="Brewing Tee: Hello, my status is still brewing." width="700" height="700" loading="lazy">
+<h3>Brewing Tee</h3><p>Hello, my status is still brewing.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Brewing Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="cheese" data-title="Cheese Tee" data-price="28" data-category="Snacks">
+<img src="img/cheese.jpg" alt="Cheese Tee: Cheese, my whole personality." width="700" height="700" loading="lazy">
+<h3>Cheese Tee</h3><p>Cheese, my whole personality.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Cheese Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="maybe" data-title="Maybe Tee" data-price="28" data-category="Overthinking">
+<img src="img/maybe.jpg" alt="Maybe Tee: Maybe, let me think about it forever." width="700" height="700" loading="lazy">
+<h3>Maybe Tee</h3><p>Maybe, let me think about it forever.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Maybe Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="covered-in-fur" data-title="Covered In Fur Tee" data-price="28" data-category="Pets">
+<img src="img/covered-in-fur.jpg" alt="Covered In Fur Tee: Hello, my status is covered in fur." width="700" height="700" loading="lazy">
+<h3>Covered In Fur Tee</h3><p>Hello, my status is covered in fur.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Covered In Fur Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="sore-from-stairs" data-title="Sore From Stairs Tee" data-price="28" data-category="Fitness">
+<img src="img/sore-from-stairs.jpg" alt="Sore From Stairs Tee: Hello, my status is sore from stairs." width="700" height="700" loading="lazy">
+<h3>Sore From Stairs Tee</h3><p>Hello, my status is sore from stairs.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Sore From Stairs Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="budget" data-title="Budget Tee" data-price="28" data-category="Adulting">
+<img src="img/budget.jpg" alt="Budget Tee: Budget, i have never met her." width="700" height="700" loading="lazy">
+<h3>Budget Tee</h3><p>Budget, i have never met her.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Budget Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="weekend-plan" data-title="Weekend Plan Tee" data-price="28" data-category="Weekend">
+<img src="img/weekend-plan.jpg" alt="Weekend Plan Tee: Weekend: sleep in, brunch, nothing else." width="700" height="700" loading="lazy">
+<h3>Weekend Plan Tee</h3><p>Weekend: sleep in, brunch, nothing else.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Weekend Plan Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="sleepy" data-title="Sleepy Tee" data-price="28" data-category="Rest">
+<img src="img/sleepy.jpg" alt="Sleepy Tee: Sleepy, please lower your voice." width="700" height="700" loading="lazy">
+<h3>Sleepy Tee</h3><p>Sleepy, please lower your voice.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Sleepy Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="quiet" data-title="Quiet Tee" data-price="28" data-category="Introvert">
+<img src="img/quiet.jpg" alt="Quiet Tee: Quiet, doing it on purpose." width="700" height="700" loading="lazy">
+<h3>Quiet Tee</h3><p>Quiet, doing it on purpose.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Quiet Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="latte" data-title="Latte Tee" data-price="28" data-category="Coffee">
+<img src="img/latte.jpg" alt="Latte Tee: Latte, is a love language." width="700" height="700" loading="lazy">
+<h3>Latte Tee</h3><p>Latte, is a love language.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Latte Tee"><option value="">Size</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
+<article data-slug="meow" data-title="Meow Tee" data-price="28" data-category="Pets">
+<img src="img/meow.jpg" alt="Meow Tee: Meow, translation: now." width="700" height="700" loading="lazy">
+<h3>Meow Tee</h3><p>Meow, translation: now.</p><p class="price">$28<span class="ils"></span> &middot; unisex tee</p>
+<div class="row"><select aria-label="Size for Meow Tee"><option value="">Size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select><button type="button" class="add">Add to cart</button></div></article>
 </div></section>
 <section class="band" id="how"><div class="wrap"><h2 class="title">How it works</h2>
 <ol class="steps"><li><strong>Pick your mood</strong>Choose a size, add it to the cart and enter your US address.</li>

@@ -1,27 +1,56 @@
 """Build the store into the repository root (GitHub Pages). Usage: python3 pod/build_store.py"""
-import html, json, pathlib, shutil
+import html, json, pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).parent
+sys.path.insert(0, str(ROOT))
+from catalog import designs
 OUT = ROOT.parent
 CFG = json.loads((ROOT / "store.json").read_text())
 NAME, EMAIL = CFG["name"], CFG["contact_email"]
 for d in ("img", "policies", "thanks"):
     (OUT / d).mkdir(exist_ok=True)
 
-cards = []
-for p in CFG["products"]:
+def slogan(d):
+    p = d["parts"]
+    if d["style"] == "checklist":
+        return f"{p[0].capitalize()}: {', '.join(p[1:])}."
+    if d["style"] == "dictionary":
+        return f"{p[0]} ({p[1]}): {p[2]}"
+    if d["style"] == "status":
+        return f"Hello, my status is {p[0]}."
+    if d["style"] == "echo":
+        return f"{p[0].capitalize()}, {p[1]}."
+    text = " ".join(p)
+    return text.capitalize() if text.isupper() else text
+
+# the six first, then one from each category in turn so the grid stays varied
+groups = {}
+for d in designs():
+    groups.setdefault(d["category"], []).append({"slug": d["slug"], "title": d["title"] + " Tee", "description": slogan(d),
+        "price": 28, "category": d["category"], "shirt": d["shirt"]})
+mixed = [g[n] for n in range(max(map(len, groups.values()))) for g in groups.values() if n < len(g)]
+products = CFG["products"] + mixed
+
+cards, catalog = [], {}
+for p in products:
     slug = p["slug"]
     shutil.copy(ROOT / "mockups" / f"{slug}.jpg", OUT / "img" / f"{slug}.jpg")
     t, d = html.escape(p["title"]), html.escape(p["description"])
-    sizes = ["M", "L", "XL", "2XL", "3XL"] if slug == "airplane" else ["S", "M", "L", "XL", "2XL", "3XL"]
+    sizes = ["S", "M", "L", "XL", "2XL", "3XL"]
+    if slug == "airplane" or p.get("shirt") == "maroon":  # no size S in this color
+        sizes = sizes[1:]
+    catalog[slug] = [p["title"], sizes]
     opts = "".join(f"<option>{s}</option>" for s in sizes)
-    cards.append(f'''<article data-slug="{slug}" data-title="{t}" data-price="{p["price"]}">
-<img src="img/{slug}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
-<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]}<span class="ils"></span> &middot; unisex tee</p>
+    cards.append(f'''<article data-slug="{slug}" data-title="{t}" data-price="{p["price"]}" data-category="{p["category"]}">
+<img src="img/{slug}.jpg" alt="{t}: {d}" width="700" height="700" loading="lazy">
+<h3>{t}</h3><p>{d}</p><p class="price">${p["price"]}<span class="ils"></span> &middot; unisex tee</p>
 <div class="row"><select aria-label="Size for {t}"><option value="">Size</option>{opts}</select><button type="button" class="add">Add to cart</button></div></article>''')
+assert len(catalog) == len(products), "duplicate slug"
+(OUT / "catalog.json").write_text(json.dumps(catalog, separators=(",", ":")))
+chips = "".join(f'<button type="button" data-filter="{c}" aria-pressed="false">{c}</button>' for c in groups)
 
 page = (ROOT / "store.html").read_text()
-for k, v in {"{name}": NAME, "{email}": html.escape(EMAIL), "{cards}": "\n".join(cards),
+for k, v in {"{name}": NAME, "{email}": html.escape(EMAIL), "{cards}": "\n".join(cards), "{chips}": chips, "{count}": str(len(cards)),
              "{config}": json.dumps({"api": CFG["api"], "email": EMAIL})}.items():
     page = page.replace(k, v)
 (OUT / "index.html").write_text(page)

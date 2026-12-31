@@ -21,12 +21,12 @@ const hmac = text => createHmac("sha256", "secret").update(text).digest("hex");
 assert.equal(await w.sign({ b: 0, a: "x", e: "", f: null, t: true, items: [{ price: 28, name: "n" }], sign: "z" }, "secret"),
   hmac("a=x\nb=0\nitems.0.name=n\nitems.0.price=28\nt=1"));
 
-let sent;
-globalThis.fetch = async (url, o) => { if (url.includes("frankfurter")) return Response.json({ rates: { ILS: 3.378 } }); sent = JSON.parse(o.body); return Response.json({ payment_url: "https://allpay.to/pay/1" }); };
 const customer = { name: "A B", email: "a@example.com", address1: "1 Main St", city: "Austin", state: "tx", zip: "78701" };
 const post = (path, body) => w.default.fetch(new Request("https://w.example" + path,
   { method: "POST", headers: { Origin: "https://getablestore.com" }, body: JSON.stringify(body) }), env);
 
+let sent;
+globalThis.fetch = async (url, o) => { if (url.endsWith("catalog.json")) return new Response(fs.readFileSync(new URL("../../catalog.json", import.meta.url))); if (url.includes("frankfurter")) return Response.json({ rates: { ILS: 3.378 } }); sent = JSON.parse(o.body); return Response.json({ payment_url: "https://allpay.to/pay/1" }); };
 for (const bad of [{ items: [{ slug: "airplane", size: "S", qty: 1 }], customer },
   { items: [{ slug: "offline", size: "M", qty: -1 }], customer },
   { items: [{ slug: "__proto__", size: "M", qty: 1 }], customer },
