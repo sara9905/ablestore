@@ -63,3 +63,11 @@ tbody tr:last-child>*{border-bottom:0}td:nth-child(4),thead tr:first-child th:la
 .how{display:inline-block;text-align:left;padding-left:20px;margin:0}
 .cta.dark{background:var(--ink);color:#fff;border-radius:999px}a[aria-current="page"]{text-decoration:underline}
 @media (max-width:760px){nav{display:flex;grid-row:2;grid-column:1/-1;justify-content:center;flex-wrap:wrap;gap:20px}}
+#lines li{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#lines img{width:76px;height:76px;object-fit:cover;border:1px solid var(--line);border-radius:8px}
+#lines strong,#lines span{display:block}#lines span{color:var(--soft);font-size:14px}.qty{display:flex;gap:6px}
+.checkout .qty{display:none}#next{width:100%}#next:disabled{opacity:.5}
+button.link{background:none;border:0;color:inherit;padding:0;font-weight:600;text-decoration:underline}
+#pay h3{margin:16px 0 0}
+dialog .top{display:flex;justify-content:space-between;align-items:center;gap:12px}dialog h2{margin:0}
+#close{padding:6px 14px;background:#fff;color:var(--ink);border-color:var(--line)}#back{margin-top:10px}

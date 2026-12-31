@@ -41,10 +41,13 @@
 </div></section>
 <dialog id="cart" aria-labelledby="cart-title">
 <div class="top"><h2 id="cart-title">Your cart</h2><button type="button" id="close">Close</button></div>
+<button type="button" id="back" class="link" hidden>&larr; Back to cart</button>
 <ul id="lines"></ul>
 <p>Shipping (US): free</p><p class="price">Total: $<span id="total">0</span></p>
 <p id="ils"></p>
-<form id="pay">
+<button type="button" id="next">Checkout</button>
+<form id="pay" hidden>
+<h3>Your details</h3>
 <input name="name" placeholder="Full name" aria-label="Full name" autocomplete="name" required>
 <input name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
 <input name="phone" type="tel" placeholder="Phone (optional)" aria-label="Phone" autocomplete="tel">

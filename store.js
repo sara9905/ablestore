@@ -16,6 +16,15 @@
   const totalIls = () => Math.round(count() * unitIls() * 100) / 100;
   const total = () => cart.reduce((s, i) => s + i.qty * catalog[i.slug].price, 0);
 
+  // step 1 is the cart, step 2 asks for the customer's details
+  function step(details) {
+    $("#cart").classList.toggle("checkout", details);
+    $("#pay").hidden = $("#back").hidden = !details;
+    $("#next").hidden = details;
+    $("#cart-title").textContent = details ? "Checkout" : "Your cart";
+    $("#cart").scrollTop = 0;
+  }
+
   function draw() {
     localStorage.setItem("cart", JSON.stringify(cart));
     $("#count").textContent = count();
@@ -24,20 +33,27 @@
     document.querySelectorAll(".ils").forEach(el => { el.textContent = rate ? ` (${ils(unitIls())})` : ""; });
     if (online) $("#checkout").textContent = cart.length && rate ? `Pay ${ils(totalIls())}` : "Pay securely";
     $("#lines").replaceChildren(...cart.map((i, n) => {
-      const li = document.createElement("li"), text = document.createElement("span"), box = document.createElement("span");
-      text.textContent = `${i.qty} x ${catalog[i.slug].title} (${i.size})`;
-      for (const [label, step] of [["-", -1], ["+", 1]]) {
+      const li = document.createElement("li"), img = document.createElement("img"), text = document.createElement("div"), box = document.createElement("div");
+      const name = document.createElement("strong"), info = document.createElement("span"), product = catalog[i.slug];
+      img.src = `/img/${i.slug}.jpg`; img.alt = product.title; img.width = img.height = 76;
+      name.textContent = product.title;
+      info.textContent = `Size ${i.size} \u00B7 Qty ${i.qty} \u00B7 $${i.qty * product.price}`;
+      text.append(name, info);
+      box.className = "qty";
+      for (const [label, delta] of [["-", -1], ["+", 1]]) {
         const b = document.createElement("button");
         b.type = "button"; b.textContent = label;
-        b.setAttribute("aria-label", `${step > 0 ? "Add" : "Remove"} one ${catalog[i.slug].title}`);
-        b.onclick = () => { cart[n].qty = Math.min(10, cart[n].qty + step); if (!cart[n].qty) cart.splice(n, 1); draw(); };
-        box.append(b, " ");
+        b.setAttribute("aria-label", `${delta > 0 ? "Add" : "Remove"} one ${product.title}`);
+        b.onclick = () => { cart[n].qty = Math.min(10, cart[n].qty + delta); if (!cart[n].qty) cart.splice(n, 1); draw(); };
+        box.append(b);
       }
-      li.append(text, box);
+      li.append(img, text, box);
       return li;
     }));
     if (!cart.length) $("#lines").textContent = "Your cart is empty.";
     $("#checkout").disabled = !cart.length;
+    $("#next").disabled = !cart.length;
+    if (!cart.length) step(false);
   }
 
   document.querySelectorAll("article[data-slug]").forEach(a => {
@@ -46,10 +62,12 @@
       if (!select.value) { select.setCustomValidity("Choose a size"); select.reportValidity(); select.setCustomValidity(""); return; }
       const item = cart.find(i => i.slug === a.dataset.slug && i.size === select.value);
       if (item) item.qty = Math.min(10, item.qty + 1); else cart.push({ slug: a.dataset.slug, size: select.value, qty: 1 });
-      draw(); $("#cart").showModal();
+      draw(); step(false); $("#cart").showModal();
     };
   });
-  $("#open").onclick = () => $("#cart").showModal();
+  $("#open").onclick = () => { step(false); $("#cart").showModal(); };
+  $("#next").onclick = () => { step(true); $("#pay input").focus({ preventScroll: true }); };
+  $("#back").onclick = () => step(false);
   $("#close").onclick = () => $("#cart").close();
 
   $("#pay").onsubmit = async e => {
