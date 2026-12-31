@@ -8,14 +8,14 @@ CFG = json.loads((ROOT / "store.json").read_text())
 
 cards = []
 for p in CFG["products"]:
-    shutil.copy(ROOT / "designs" / f"{p['slug']}-preview.jpg", OUT / "img" / f"{p['slug']}.jpg")
+    shutil.copy(ROOT / "mockups" / f"{p['slug']}.jpg", OUT / "img" / f"{p['slug']}.jpg")
     t, d = html.escape(p["title"]), html.escape(p["description"])
     if p["payment_link"]:
         buy = f'<a class="buy" href="{html.escape(p["payment_link"])}">Buy &middot; ${p["price"]}</a>'
     else:
         buy = '<span class="buy off">Not on sale yet</span>'
-    cards.append(f'''<article><img src="img/{p['slug']}.jpg" alt="{t}: {d}" width="1500" height="1800" loading="lazy">
-<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]} &middot; unisex tee</p>{buy}</article>''')
+    cards.append(f'''<article><img src="img/{p['slug']}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
+<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]} &middot; unisex tee, sizes {"M" if p["slug"] == "sahtein" else "S"} to 2XL</p>{buy}</article>''')
 
 email = CFG["contact_email"]
 contact = f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>' if email else ""
