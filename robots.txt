@@ -1,7 +1,3 @@
 User-agent: *
-Allow: /
-Disallow: /_pages/
-Disallow: /worker/
-Disallow: /monitor/
-
+Disallow: /pod/
 Sitemap: https://getablestore.com/sitemap.xml

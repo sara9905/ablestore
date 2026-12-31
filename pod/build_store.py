@@ -1,8 +1,8 @@
-"""Build the static store into site/. Usage: python3 build_store.py"""
+"""Build the static store into the repository root. Usage: python3 build_store.py"""
 import html, json, pathlib, shutil
 
 ROOT = pathlib.Path(__file__).parent
-OUT = ROOT / "site"
+OUT = ROOT.parent  # GitHub Pages serves the repository root
 CFG = json.loads((ROOT / "store.json").read_text())
 (OUT / "img").mkdir(parents=True, exist_ok=True)
 
@@ -22,6 +22,7 @@ contact = f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>' if e
 (OUT / "index.html").write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{CFG["name"]}: Arabic words you already say</title>
+<link rel="canonical" href="https://getablestore.com/">
 <meta name="description" content="T-shirts with the Arabic words you say every day, explained honestly in English.">
 <style>
 :root{{color-scheme:light}}*{{box-sizing:border-box}}
@@ -43,4 +44,9 @@ h2{{margin:12px 0 0;font-size:21px}}article p{{margin:4px 0}}.price{{font-weight
 <footer><p>Made to order. {contact}</p></footer>
 </body></html>
 ''')
+(OUT / "404.html").write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title><p>This page is gone. <a href="/">Go to {CFG["name"]}</a></p></html>\n')
+(OUT / "robots.txt").write_text("User-agent: *\nDisallow: /pod/\nSitemap: https://getablestore.com/sitemap.xml\n")
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://getablestore.com/</loc></url></urlset>\n')
+# Retire the old site's service worker in returning visitors' browsers.
+(OUT / "sw.js").write_text("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));\n")
 print("built", OUT / "index.html")
