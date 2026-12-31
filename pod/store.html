@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{name}: Arabic words you already say</title>
+<link rel="canonical" href="https://getablestore.com/">
+<meta name="description" content="T-shirts with the Arabic words you say every day, explained honestly in English.">
+<link rel="stylesheet" href="/store.css"></head><body>
+<header><div class="top"><span class="brand">{name}</span><button type="button" id="open">Cart (<span id="count">0</span>)</button></div>
+<h1>Arabic words you already say.</h1>
+<p>Printed when you order it. For anyone who grew up hearing these at home, and the friends who picked them up.</p>
+<p><strong>US shipping only, free.</strong></p></header>
+<main>
+{cards}
+</main>
+<dialog id="cart" aria-labelledby="cart-title">
+<div class="top"><h2 id="cart-title">Your cart</h2><button type="button" id="close">Close</button></div>
+<ul id="lines"></ul>
+<p>Shipping (US): free</p><p class="price">Total: $<span id="total">0</span></p>
+<form id="pay">
+<input name="name" placeholder="Full name" aria-label="Full name" autocomplete="name" required>
+<input name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+<input name="phone" type="tel" placeholder="Phone (optional)" aria-label="Phone" autocomplete="tel">
+<input name="address1" placeholder="Street address" aria-label="Street address" autocomplete="address-line1" required>
+<input name="address2" placeholder="Apartment, unit (optional)" aria-label="Apartment or unit" autocomplete="address-line2">
+<input name="city" placeholder="City" aria-label="City" autocomplete="address-level2" required>
+<div class="row"><input name="state" placeholder="State (e.g. CA)" aria-label="State" autocomplete="address-level1" maxlength="2" pattern="[A-Za-z]{2}" required>
+<input name="zip" placeholder="ZIP code" aria-label="ZIP code" autocomplete="postal-code" inputmode="numeric" pattern="\d{5}(-\d{4})?" required></div>
+<button type="submit" id="checkout">Send order by email</button>
+<p id="note" role="status">We reply with a payment link. Nothing is printed until you pay.</p>
+</form>
+</dialog>
+<footer><p>Made to order. <a href="mailto:{email}">{email}</a> &middot; <a href="/policies/">Shipping, returns and privacy</a></p></footer>
+<script>window.STORE={config}</script><script src="/store.js"></script>
+</body></html>

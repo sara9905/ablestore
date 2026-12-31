@@ -6,43 +6,38 @@
       "slug": "yalla",
       "title": "Yalla Tee",
       "description": "Yalla: we were leaving an hour ago.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     },
     {
       "slug": "maalesh",
       "title": "Maalesh Tee",
       "description": "Maalesh: it is fine. It is not fine.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     },
     {
       "slug": "khalas",
       "title": "Khalas Tee",
       "description": "Khalas: end of discussion.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     },
     {
       "slug": "yaani",
       "title": "Ya3ni Tee",
       "description": "Ya3ni: I know what I mean.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     },
     {
       "slug": "sahtein",
       "title": "Sahtein Tee",
       "description": "Sahtein: now eat one more plate.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     },
     {
       "slug": "habibi",
       "title": "Habibi Tee",
       "description": "Habibi: also for the parking guy.",
-      "price": 28,
-      "payment_link": ""
+      "price": 28
     }
-  ]
+  ],
+  "api": "https://ablestore-api.dana-sara9905.workers.dev"
 }
