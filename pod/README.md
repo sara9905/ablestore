@@ -12,4 +12,4 @@ Shop 30317016, Bella+Canvas 3001 (blueprint 12), Monster Digital (29), front pri
 Product IDs: Yalla 6b367ba425db58b1130e6a2a, Maalesh 6b367ba4ec63f2a58c0a72ab, Khalas 6b367ba575f061ddc302fcf5,
 Ya3ni 6b367ba50fb0aafaae0b04b4, Sahtein 6b367ba636bb272c6d0eb213 (no size S), Habibi 6b367ba636bb272c6d0eb214.
 
-Quoted 2026-12-31: tee $11.77 (2XL $14.38); standard shipping US $5.35, Germany $13.49. Price $28.
+Sizes go to 3XL. Quoted 2026-12-31: tee $11.77 (2XL $14.38, 3XL $16.77); standard shipping US $5.35, Germany $13.49. Price $28.

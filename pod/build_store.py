@@ -15,7 +15,7 @@ for p in CFG["products"]:
     else:
         buy = '<span class="buy off">Not on sale yet</span>'
     cards.append(f'''<article><img src="img/{p['slug']}.jpg" alt="{t}: {d}" width="1000" height="1000" loading="lazy">
-<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]} &middot; unisex tee, sizes {"M" if p["slug"] == "sahtein" else "S"} to 2XL</p>{buy}</article>''')
+<h2>{t}</h2><p>{d}</p><p class="price">${p["price"]} &middot; unisex tee, sizes {"M" if p["slug"] == "sahtein" else "S"} to 3XL</p>{buy}</article>''')
 
 email = CFG["contact_email"]
 contact = f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>' if email else ""
