@@ -25,6 +25,10 @@ for k, v in {"{name}": NAME, "{email}": html.escape(EMAIL), "{cards}": "\n".join
              "{config}": json.dumps({"api": CFG["api"], "email": EMAIL})}.items():
     page = page.replace(k, v)
 (OUT / "index.html").write_text(page)
+(OUT / "fonts").mkdir(exist_ok=True)
+shutil.copy(ROOT / "brand" / "anton.woff2", OUT / "fonts" / "anton.woff2")
+for f in ("favicon.svg", "og.jpg"):
+    shutil.copy(ROOT / "brand" / f, OUT / f)
 (OUT / "store.js").write_text((ROOT / "store.js").read_text())
 (OUT / "store.css").write_text((ROOT / "store.css").read_text())
 

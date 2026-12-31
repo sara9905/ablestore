@@ -3,14 +3,40 @@
 <title>{name}: Arabic words you already say</title>
 <link rel="canonical" href="https://getablestore.com/">
 <meta name="description" content="T-shirts with the Arabic words you say every day, explained honestly in English.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="{name}: Arabic words you already say"><meta property="og:description" content="Tees with the Arabic words you say every day. Free US shipping.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://getablestore.com/"><meta property="og:image" content="https://getablestore.com/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/store.css"></head><body>
-<header><div class="top"><span class="brand">{name}</span><button type="button" id="open">Cart (<span id="count">0</span>)</button></div>
-<h1>Arabic words you already say.</h1>
-<p>Printed when you order it. For anyone who grew up hearing these at home, and the friends who picked them up.</p>
-<p><strong>US shipping only, free.</strong> Prices in US dollars, charged in Israeli shekels at the day's rate.</p></header>
-<main>
+<a class="skip" href="#shirts">Skip to the shirts</a>
+<div class="bar"><div class="wrap top"><a class="brand" href="/">{name}<span lang="ar" dir="rtl">يعني</span></a>
+<nav aria-label="Main"><a href="#shirts">Shirts</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+<button type="button" id="open">Cart (<span id="count">0</span>)</button></div></div>
+<section class="hero wrap">
+<div><h1>Arabic words you already say.</h1>
+<p class="lead">Six tees for anyone who grew up hearing these at home, and the friends who picked them up.</p>
+<p><a class="cta" href="#shirts">Shop the six</a></p>
+<ul class="facts"><li>Free US shipping</li><li>Printed to order</li><li>Sizes up to 3XL</li></ul></div>
+<div class="stack" aria-hidden="true"><img src="img/maalesh.jpg" alt=""><img src="img/habibi.jpg" alt=""><img src="img/yalla.jpg" alt=""></div>
+</section>
+<section class="wrap" id="shirts"><h2 class="title">The shirts</h2>
+<p>Prices in US dollars, charged in Israeli shekels at the day's rate.</p>
+<div class="grid">
 {cards}
-</main>
+</div></section>
+<section class="band" id="how"><div class="wrap"><h2 class="title">How it works</h2>
+<ol class="steps"><li><strong>Pick your word</strong>Choose a size, add it to the cart and enter your US address.</li>
+<li><strong>We print it</strong>Your shirt is made after you pay, so nothing sits in a warehouse.</li>
+<li><strong>It ships free</strong>Orders usually arrive 5 to 10 business days after payment.</li></ol></div></section>
+<section class="wrap cols" id="faq"><div><h2 class="title">The shirt</h2>
+<ul><li>Bella+Canvas 3001 unisex jersey tee</li><li>Airlume combed, ring-spun cotton; our colors are solid, 100% cotton</li>
+<li>Lightweight: 4.2 oz/yd² (142 g/m²)</li><li>Crew neck, retail fit, tear-away label</li></ul></div>
+<div><h2 class="title">Questions</h2>
+<details><summary>Do you ship outside the US?</summary><p>Not yet. We ship to US addresses only.</p></details>
+<details><summary>What currency will I be charged in?</summary><p>Israeli shekels, at the rate shown in your cart. Your bank may add a conversion or foreign transaction fee.</p></details>
+<details><summary>Can I return a shirt?</summary><p>Damaged, misprinted, wrong or lost orders are replaced or refunded. Shirts are made for you, so we do not take returns for size or change of mind, except where the law requires it. <a href="/policies/">Full policy</a>.</p></details>
+<details><summary>Not sure about your size?</summary><p>Email us before you order: <a href="mailto:{email}">{email}</a>.</p></details>
+</div></section>
 <dialog id="cart" aria-labelledby="cart-title">
 <div class="top"><h2 id="cart-title">Your cart</h2><button type="button" id="close">Close</button></div>
 <ul id="lines"></ul>
